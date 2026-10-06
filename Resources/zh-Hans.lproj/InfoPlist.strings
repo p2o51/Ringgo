@@ -1,5 +1,7 @@
 /* Ringgo — generated from Scripts/l10n/l10n.json. */
 
+"NSMicrophoneUsageDescription" = "录屏时如果打开了麦克风,Ringgo 需要麦克风权限来录下你的声音。";
+"NSPhotoLibraryAddUsageDescription" = "录制实况照片时,Ringgo 需要把它添加到「照片」里。";
 "CFBundleDisplayName" = "Ringgo";
 "CFBundleName" = "Ringgo";
 "NSCalendarsUsageDescription" = "扫描到日程二维码(vEvent)时,Ringgo 需要访问日历来帮你添加日程。";

@@ -55,6 +55,35 @@ public final class TrayShotItem: ObservableObject, Identifiable {
     }
     var editorState: EditorState?
 
+    /// F25 录制产物(视频 / GIF / 实况照片)。nil = 截图。
+    /// 录制产物一律是磁盘文件(体积大),不持有内存 Data,也不进标注编辑器、不钉图。
+    struct Recording {
+        let format: SettingsStore.RecordFormat
+        var duration: Double
+        /// 实况照片已存进「照片」App。
+        let savedToPhotos: Bool
+        /// 本次录制的临时工作目录(母带、配对文件、未保存的产物);托盘项移除时整个删掉。
+        let workDirectory: URL
+        /// 交付物当前位置:已保存 = 截图文件夹,未保存 = 工作目录。
+        var mediaURL: URL
+        /// false = 只存进了「照片」,没有能另存的单文件(💾 改为打开「照片」)。
+        let exportable: Bool
+        /// 预览播放用(实况照片 = 配对 MOV;nil = mediaURL)。
+        var previewURL: URL?
+
+        init(format: SettingsStore.RecordFormat, duration: Double, savedToPhotos: Bool,
+             workDirectory: URL, mediaURL: URL, exportable: Bool, previewURL: URL? = nil) {
+            self.format = format
+            self.duration = duration
+            self.savedToPhotos = savedToPhotos
+            self.workDirectory = workDirectory
+            self.mediaURL = mediaURL
+            self.exportable = exportable
+            self.previewURL = previewURL
+        }
+    }
+    @Published var recording: Recording?
+
     init(thumbnail: CGImage, pointSize: CGSize, data: Data, ext: String, fileURL: URL?,
          originGlobal: CGRect? = nil) {
         self.thumbnail = thumbnail
@@ -76,8 +105,14 @@ public final class TrayShotItem: ObservableObject, Identifiable {
         dragTempURL = nil // 旧临时文件内容已过期
     }
 
+    /// 剪辑后刷新录制卡片(缩略图、时长)。
+    func updateRecording(thumbnail: CGImage?, duration: Double) {
+        if let thumbnail { self.thumbnail = thumbnail }
+        recording?.duration = duration
+    }
+
     func beginSpill() -> SpillRequest? {
-        guard !spillPending, spillURL == nil, let residentData else { return nil }
+        guard recording == nil, !spillPending, spillURL == nil, let residentData else { return nil }
         spillPending = true
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("RinggoTray", isDirectory: true)
@@ -102,6 +137,10 @@ public final class TrayShotItem: ObservableObject, Identifiable {
         storageRevision &+= 1
         spillPending = false
         discardSpillFile()
+        // 录制的工作目录只剩临时文件(已保存的产物早挪到截图文件夹了)
+        if let work = recording?.workDirectory {
+            try? FileManager.default.removeItem(at: work)
+        }
     }
 
     private func discardSpillFile() {
@@ -135,6 +174,8 @@ public final class QuickAccessTray: ObservableObject {
     var onOpenItem: ((TrayShotItem) -> Void)?
     /// F23:📌 = 钉图(coordinator 注入)。
     var onPinItem: ((TrayShotItem) -> Void)?
+    /// 托盘项被移除(coordinator 用来关掉对应的录制预览窗)。
+    var onItemRemoved: ((TrayShotItem) -> Void)?
 
     private let settings: SettingsStore
     private var panel: NSPanel?
@@ -183,6 +224,7 @@ public final class QuickAccessTray: ObservableObject {
         dismissStates.removeValue(forKey: item.id)
         individuallyPausedItemIDs.remove(item.id)
         items.removeAll { $0.id == item.id }
+        onItemRemoved?(item)
         item.discardTemporaryStorage()
         if items.count <= Self.visibleStackCount { expanded = false }
         layoutPanel()
@@ -195,7 +237,10 @@ public final class QuickAccessTray: ObservableObject {
         dismissStates.removeAll()
         individuallyPausedItemIDs.removeAll()
         items.removeAll()
-        for item in removedItems { item.discardTemporaryStorage() }
+        for item in removedItems {
+            onItemRemoved?(item)
+            item.discardTemporaryStorage()
+        }
         expanded = false
         layoutPanel()
     }
@@ -206,12 +251,35 @@ public final class QuickAccessTray: ObservableObject {
             NSWorkspace.shared.activateFileViewerSelecting([url])
             return
         }
+        if let recording = item.recording, !recording.exportable {
+            // 只存进了「照片」的实况照片:没有单文件可存,直接打开「照片」
+            if let photos = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Photos") {
+                NSWorkspace.shared.openApplication(at: photos, configuration: .init())
+            }
+            return
+        }
         _ = save(item)
     }
 
     @discardableResult
     private func save(_ item: TrayShotItem) -> URL? {
         let directory = settings.shotSaveDirectoryURL
+        if var recording = item.recording {
+            // 录制产物已在磁盘(工作目录):按模板挪进截图文件夹
+            guard recording.exportable else { return nil }
+            do {
+                let destination = try RecordingController.uniqueDestination(
+                    ext: item.ext, in: directory, template: settings.shotFilenameTemplate)
+                try RecordingExporter.moveReplacing(recording.mediaURL, to: destination)
+                recording.mediaURL = destination
+                item.recording = recording
+                item.fileURL = destination
+                return destination
+            } catch {
+                ShotPipeline.presentSaveError(error, directory: directory)
+                return nil
+            }
+        }
         do {
             item.fileURL = try ShotPipeline.writeData(item.data, ext: item.ext,
                                                       directory: directory,
@@ -247,14 +315,21 @@ public final class QuickAccessTray: ObservableObject {
     func contextMenu(for item: TrayShotItem) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
-        menu.addItem(TrayClosureMenuItem(
-            title: L10n.t("tray.annotate", "标注"), systemImage: "pencil.tip.crop.circle") {
-                [weak self, weak item] in guard let item else { return }; self?.onOpenItem?(item)
-            })
-        menu.addItem(TrayClosureMenuItem(
-            title: L10n.t("tray.pin", "钉在屏幕上"), systemImage: "pin") {
-                [weak self, weak item] in guard let item else { return }; self?.onPinItem?(item)
-            })
+        if item.recording != nil {
+            menu.addItem(TrayClosureMenuItem(
+                title: L10n.t("tray.preview", "预览"), systemImage: "play.rectangle") {
+                    [weak self, weak item] in guard let item else { return }; self?.onOpenItem?(item)
+                })
+        } else {
+            menu.addItem(TrayClosureMenuItem(
+                title: L10n.t("tray.annotate", "标注"), systemImage: "pencil.tip.crop.circle") {
+                    [weak self, weak item] in guard let item else { return }; self?.onOpenItem?(item)
+                })
+            menu.addItem(TrayClosureMenuItem(
+                title: L10n.t("tray.pin", "钉在屏幕上"), systemImage: "pin") {
+                    [weak self, weak item] in guard let item else { return }; self?.onPinItem?(item)
+                })
+        }
         menu.addItem(.separator())
         menu.addItem(TrayClosureMenuItem(
             title: L10n.t("tray.menu.copy_one", "复制这个文件"), systemImage: "doc.on.doc") {
@@ -346,6 +421,11 @@ public final class QuickAccessTray: ObservableObject {
     /// 比 NSFilePromiseProvider 兼容面广)。失败报错并返回 nil(不启动拖拽)。
     func fileURLForDrag(_ item: TrayShotItem) -> URL? {
         if let url = item.fileURL, FileManager.default.fileExists(atPath: url.path) { return url }
+        if let recording = item.recording {
+            // 录制产物本来就在磁盘上;只存进「照片」的实况照片拖出配对视频
+            return FileManager.default.fileExists(atPath: recording.mediaURL.path)
+                ? recording.mediaURL : nil
+        }
         if let url = item.dragTempURL, FileManager.default.fileExists(atPath: url.path) { return url }
         let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("RinggoDrag", isDirectory: true)
@@ -512,13 +592,16 @@ public final class QuickAccessTray: ObservableObject {
         // 停靠在可见区(visibleFrame):托盘层级高于 Dock,用整屏 frame 会压住 Dock 角落图标
         let frame = screenFrame ?? NSScreen.main?.frame ?? .zero
         let anchor = NSScreen.screens.first(where: { $0.frame == frame })?.visibleFrame ?? frame
-        let margin: CGFloat = 16
+        // margin 量的是「卡片边缘 → 可见区边缘」;窗口四周还有一圈透明的阴影留白
+        // (TrayRootView.shadowInsets),窗口原点要把这圈留白让出去,卡片才落在原位。
+        let margin: CGFloat = 18
+        let insets = TrayRootView.shadowInsets
         let x: CGFloat
         switch settings.shotTrayCorner {
-        case .bottomLeft: x = anchor.minX + margin
-        case .bottomRight: x = anchor.maxX - margin - size.width
+        case .bottomLeft: x = anchor.minX + margin - insets.leading
+        case .bottomRight: x = anchor.maxX - margin - size.width + insets.trailing
         }
-        panel.setFrame(CGRect(x: x, y: anchor.minY + margin,
+        panel.setFrame(CGRect(x: x, y: anchor.minY + margin - insets.bottom,
                               width: size.width, height: size.height),
                        display: true)
         if !hiddenForCapture {
@@ -537,11 +620,17 @@ struct TrayRootView: View {
     @ObservedObject var tray: QuickAccessTray
     let reduceEffects: Bool
 
-    private static let cardWidth: CGFloat = 192
-    private static let cardHeight: CGFloat = 122
+    private static var cardWidth: CGFloat { TrayCardView.size.width }
+    private static var cardHeight: CGFloat { TrayCardView.size.height }
     /// 平时紧凑 / 悬停扇开 的错位间距(v2.1 用户反馈:平时也要看得出层数)。
     private static let idleOffset: CGFloat = 18
     private static let fanOffset: CGFloat = 34
+
+    /// 阴影留白(v3,2026-09-29 用户反馈「周边很生硬」):窗口必须比卡片大出投影的
+    /// 完整衰减范围。旧版只留 12pt,而弥散影 radius 18 + y 8 要 ~26pt 才淡到 0,
+    /// 投影被窗口矩形边界整整齐齐切断 = 卡片周围一圈灰色硬边。
+    /// 底部最多(投影向下偏),两侧兼顾悬停放大;透明像素不吃点击。
+    static let shadowInsets = EdgeInsets(top: 22, leading: 34, bottom: 42, trailing: 34)
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var motionReduced: Bool { reduceEffects || reduceMotion }
@@ -555,16 +644,17 @@ struct TrayRootView: View {
                 expandedList
             } else {
                 collapsedStack
+                    .onHover { tray.panelHovered = $0 }
+                    .padding(Self.shadowInsets)
             }
         }
-        .padding(12)
-        .onHover { tray.panelHovered = $0 }
     }
 
     private var collapsedStack: some View {
         let visible = Array(tray.items.prefix(QuickAccessTray.visibleStackCount))
         let hiddenCount = tray.items.count - visible.count
-        let spacing = tray.panelHovered ? Self.fanOffset : Self.idleOffset
+        let fanned = tray.panelHovered
+        let spacing = fanned ? Self.fanOffset : Self.idleOffset
         // 高度按扇开状态预留(空白区不吃点击,SwiftUI 命中测试放行):
         // 窗口 frame 不用随悬停伸缩,动画只发生在内容层
         let reservedHeight = Self.cardHeight
@@ -572,9 +662,11 @@ struct TrayRootView: View {
         return ZStack(alignment: .bottom) {
             ForEach(Array(visible.enumerated().reversed()), id: \.element.id) { index, item in
                 let hovered = tray.hoveredCardID == item.id
-                TrayCardView(item: item, tray: tray, interactive: true)
-                    .scaleEffect(hovered ? 1.05
-                                 : 1 - CGFloat(index) * (tray.panelHovered ? 0.015 : 0.03),
+                TrayCardView(item: item, tray: tray, interactive: true,
+                             depth: hovered ? 0 : index, fanned: fanned, lifted: hovered,
+                             motionReduced: motionReduced)
+                    .scaleEffect(hovered ? 1.03
+                                 : 1 - CGFloat(index) * (fanned ? 0.015 : 0.035),
                                  anchor: .bottom)
                     .offset(y: -CGFloat(index) * spacing)
                     // 悬停升顶:默认新图在上(index 小 z 大),被指到的直接拔到 100
@@ -589,91 +681,182 @@ struct TrayRootView: View {
             }
         }
         .frame(width: Self.cardWidth, height: reservedHeight, alignment: .bottom)
-        .animation(spring, value: tray.panelHovered)
-        .animation(spring, value: tray.hoveredCardID)
-        .animation(spring, value: tray.items.map(\.id))
+        // 「+n」固定在预留区右上角:不随扇开移动——跟着堆叠顶走的话,鼠标一靠近
+        // 触发扇开,徽标就从指针底下逃走了
         .overlay(alignment: .topTrailing) {
             if hiddenCount > 0 {
                 Button {
                     tray.setExpanded(true)
                 } label: {
-                    Text("+\(hiddenCount)")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(.regularMaterial, in: Capsule())
+                    Text(verbatim: "+\(hiddenCount)")
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .padding(.horizontal, 8)
+                        .frame(height: 22)
+                        .trayChromeGlass(in: Capsule())
+                        .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TrayPressStyle())
                 .help(L10n.t("tray.expand", "展开全部"))
                 .offset(x: 6, y: -6)
+                .transition(.opacity)
             }
         }
+        .animation(spring, value: fanned)
+        .animation(spring, value: tray.hoveredCardID)
+        .animation(spring, value: tray.items.map(\.id))
     }
 
     private var expandedList: some View {
-        VStack(alignment: .trailing, spacing: 8) {
+        let listHeight = min(CGFloat(tray.items.count) * (Self.cardHeight + 10) + 16, 540)
+        let viewportHeight = listHeight + Self.shadowInsets.bottom - 8
+        return VStack(alignment: .trailing, spacing: 2) {
             Button {
                 tray.setExpanded(false)
             } label: {
                 Label(L10n.t("tray.collapse", "收起"), systemImage: "chevron.down")
-                    .font(.caption)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(.regularMaterial, in: Capsule())
+                    .font(.system(size: 11, weight: .semibold))
+                    .padding(.horizontal, 10)
+                    .frame(height: 24)
+                    .trayChromeGlass(in: Capsule())
+                    .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
-            ScrollView {
-                LazyVStack(spacing: 8) {
+            .buttonStyle(TrayPressStyle())
+            .padding(.trailing, Self.shadowInsets.trailing)
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVStack(spacing: 10) {
                     ForEach(tray.items) { item in
-                        TrayCardView(item: item, tray: tray, interactive: true)
+                        TrayCardView(item: item, tray: tray, interactive: true,
+                                     motionReduced: motionReduced)
                     }
                 }
+                // 阴影留白放在滚动内容里:ScrollView 会按自身边界裁剪,
+                // 留白在外面等于白留
+                .padding(.horizontal, Self.shadowInsets.leading)
+                .padding(.top, 8)
+                .padding(.bottom, Self.shadowInsets.bottom - 8)
             }
-            .frame(width: Self.cardWidth,
-                   height: min(CGFloat(tray.items.count) * (Self.cardHeight + 8), 520))
+            .frame(width: Self.cardWidth + Self.shadowInsets.leading + Self.shadowInsets.trailing,
+                   height: viewportHeight)
+            // 上下边缘渐隐(定长,只落在留白里):滚动时卡片与投影柔和地没入,
+            // 不在视口边界上一刀切;不滚动时不碰卡片本身
+            .mask(
+                LinearGradient(stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: .black, location: 8 / viewportHeight),
+                    .init(color: .black, location: 1 - 30 / viewportHeight),
+                    .init(color: .clear, location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+            )
+            .onHover { tray.panelHovered = $0 }
         }
+        .padding(.top, Self.shadowInsets.top)
     }
 }
 
-/// 单张托盘卡:缩略图 + 悬停动作(💾 / ×)+ 整卡拖出。
+/// 单张托盘卡:缩略图 + 悬停动作(✏️ 💾 📌 / 左上 ×)+ 整卡拖出。
 /// 命中链:动作按钮区由 TrayDragNSView.hitTest 主动放行(exclusion),
 /// 否则 AppKit 会把点击全喂给拖拽层,SwiftUI 按钮永远点不到。
+///
+/// v3 外观(2026-09-29):缩略图满铺圆角卡——非 16:10 的图(竖图、长条图)两侧
+/// 不再是灰色材质框,而是同图放大模糊铺底,前景完整显示原图;多层软投影
+/// (贴地 hairline + 中距 + 大弥散),悬停时整卡抬起、投影加深。
 private struct TrayCardView: View {
     @ObservedObject var item: TrayShotItem
     let tray: QuickAccessTray
     let interactive: Bool
+    /// 堆叠里被压在后面的层数(0 = 最上层 / 被指到的那张):后层略压暗出纵深。
+    var depth: Int = 0
+    var fanned: Bool = false
+    /// 悬停升顶(投影加深,像被拿起来)。
+    var lifted: Bool = false
+    var motionReduced: Bool = false
 
     @State private var hovering = false
 
-    /// 底部动作条在卡片(SwiftUI 左上原点)里的矩形;拖拽层按它放行点击。
-    /// (四键 ✏️💾📌× = 24×4 + 6×3 间距 = 114,留余量取 128)
-    static let actionsRect = CGRect(x: (192 - 128) / 2, y: 122 - 44, width: 128, height: 40)
+    static let size = CGSize(width: 200, height: 126)
+    static let cornerRadius: CGFloat = 12
+    private static let buttonSize: CGFloat = 28
+    private static let closeSize: CGFloat = 22
+
+    /// 放行给 SwiftUI 按钮的矩形(卡片内 SwiftUI 左上原点坐标;拖拽层按它放行点击)。
+    /// 底部动作胶囊:三键 28×3 + 间距 2×2 + 内边距 3×2 = 94,留余量取 108×40。
+    static let actionsRect = CGRect(x: (size.width - 108) / 2, y: size.height - 8 - 40,
+                                    width: 108, height: 40)
+    /// 左上角关闭钮(22pt 圆,6pt 内缩),命中区放宽到 32。
+    static let closeRect = CGRect(x: 1, y: 1, width: 32, height: 32)
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+    }
 
     var body: some View {
         ZStack {
-            Image(decorative: item.thumbnail, scale: 1)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 176, height: 100)
-                .padding(8)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(.white.opacity(0.25), lineWidth: 0.5)
-                )
-                // 双层软投影(v2.2 用户反馈「阴影很硬」):贴地一层浅的 + 弥散一层大的
-                .shadow(color: .black.opacity(0.10), radius: 3, y: 1)
-                .shadow(color: .black.opacity(0.16), radius: 18, y: 8)
+            thumbnail
+            // 悬停压暗:上下两端各一道渐变,保证白色按钮在亮图上也读得清
+            LinearGradient(stops: [
+                .init(color: .black.opacity(0.30), location: 0),
+                .init(color: .black.opacity(0), location: 0.34),
+                .init(color: .black.opacity(0), location: 0.52),
+                .init(color: .black.opacity(0.46), location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+            .opacity(interactive && hovering ? 1 : 0)
+            .allowsHitTesting(false)
+            // 后层压暗(扇开时减弱,好让被压住的图看得清)
+            Color.black
+                .opacity(Double(depth) * (fanned ? 0.04 : 0.09))
+                .allowsHitTesting(false)
+        }
+        .frame(width: Self.size.width, height: Self.size.height)
+        .clipShape(shape)
+        .overlay(
+            // 内高光描边:上亮下暗,给卡片一个玻璃般的边
+            shape.strokeBorder(
+                LinearGradient(colors: [.white.opacity(0.38), .white.opacity(0.10)],
+                               startPoint: .top, endPoint: .bottom),
+                lineWidth: 0.5)
+        )
+        .background(cardShadow)
+        .overlay {
             if interactive {
                 TrayDragSurface(item: item, tray: tray, actionsVisible: hovering)
             }
-            if interactive && hovering {
-                actions
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 10)
+        }
+        .overlay(alignment: .bottomLeading) {
+            // 录制角标:时长 / GIF / LIVE。悬停时让位给动作条
+            if let recording = item.recording, !(interactive && hovering) {
+                HStack(spacing: 4) {
+                    Image(systemName: recording.format == .video ? "play.fill" : recording.format.symbol)
+                        .font(.system(size: 8.5, weight: .bold))
+                    Text(verbatim: RecordingBadge.text(for: recording))
+                        .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
+                }
+                .padding(.horizontal, 7)
+                .frame(height: 20)
+                .trayGlass(in: Capsule())
+                .padding(7)
+                .allowsHitTesting(false)
+                .transition(.opacity)
             }
         }
-        .frame(width: 192, height: 122)
+        .overlay(alignment: .topLeading) {
+            if interactive && hovering {
+                closeButton
+                    .padding(6)
+                    .transition(.opacity)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if interactive && hovering {
+                actions
+                    .padding(.bottom, 8)
+                    .transition(motionReduced
+                                ? .opacity
+                                : .opacity.combined(with: .offset(y: 4)))
+            }
+        }
+        .animation(motionReduced ? nil : .easeOut(duration: 0.16), value: hovering)
+        .frame(width: Self.size.width, height: Self.size.height)
         .onHover { isHovering in
             hovering = isHovering
             // 升顶信号(v2):进 = 记我;出 = 只清自己(别把别张刚设的清掉)
@@ -685,53 +868,157 @@ private struct TrayCardView: View {
         }
     }
 
+    /// 底图:同图放大模糊铺满 + 前景等比完整显示。模糊层 opaque 避免边缘发虚透底;
+    /// 前景在留边时带一点投影,和模糊底分出层次(16:10 附近的图留边为零,看不出来)。
+    private var thumbnail: some View {
+        ZStack {
+            Color(nsColor: .windowBackgroundColor)
+            Image(decorative: item.thumbnail, scale: 1)
+                .resizable()
+                .scaledToFill()
+                .frame(width: Self.size.width, height: Self.size.height)
+                .blur(radius: 16, opaque: true)
+                .saturation(1.15)
+                .overlay(Color.black.opacity(0.10))
+            Image(decorative: item.thumbnail, scale: 1)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: Self.size.width, height: Self.size.height)
+                .shadow(color: .black.opacity(0.22), radius: 5, y: 1)
+        }
+    }
+
+    /// 三层投影画在与卡片同形的底板上(不是给整个内容加 .shadow,
+    /// 否则前景图、渐变各自再投一遍影)。底板颜色取卡片底色,圆角抗锯齿处不漏黑边。
+    private var cardShadow: some View {
+        shape
+            .fill(Color(nsColor: .windowBackgroundColor))
+            .shadow(color: .black.opacity(0.16), radius: 0.5, y: 0.5)
+            .shadow(color: .black.opacity(lifted ? 0.14 : 0.10), radius: lifted ? 8 : 5,
+                    y: lifted ? 4 : 2)
+            .shadow(color: .black.opacity(lifted ? 0.26 : 0.18), radius: lifted ? 22 : 16,
+                    y: lifted ? 14 : 9)
+    }
+
+    private var closeButton: some View {
+        Button {
+            tray.remove(item)
+        } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 9, weight: .bold))
+                .frame(width: Self.closeSize, height: Self.closeSize)
+                .trayGlass(in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(TrayPressStyle())
+        .help(L10n.t("tray.remove", "移除(文件不动)"))
+        .accessibilityLabel(L10n.t("tray.remove", "移除(文件不动)"))
+    }
+
     private var actions: some View {
-        HStack(spacing: 6) {
-            Button {
-                tray.onOpenItem?(item)
-            } label: {
-                Image(systemName: "pencil.tip.crop.circle")
-                    .font(.system(size: 11, weight: .semibold))
-                    .frame(width: 24, height: 24)
-                    .background(.regularMaterial, in: Circle())
+        HStack(spacing: 2) {
+            if let recording = item.recording {
+                TrayIconButton(systemImage: "play.fill", label: L10n.t("tray.preview", "预览")) {
+                    tray.onOpenItem?(item)
+                }
+                if recording.exportable {
+                    saveButton
+                } else {
+                    TrayIconButton(systemImage: "photo.on.rectangle",
+                                   label: L10n.t("tray.open_photos", "在「照片」中查看")) {
+                        tray.saveOrReveal(item)
+                    }
+                }
+            } else {
+                TrayIconButton(systemImage: "pencil.tip.crop.circle",
+                               label: L10n.t("tray.annotate", "标注")) {
+                    tray.onOpenItem?(item)
+                }
+                saveButton
+                TrayIconButton(systemImage: "pin", label: L10n.t("tray.pin", "钉在屏幕上")) {
+                    tray.onPinItem?(item)
+                }
             }
-            .buttonStyle(.plain)
-            .help(L10n.t("tray.annotate", "标注"))
+        }
+        .padding(3)
+        .trayGlass(in: Capsule())
+    }
 
-            Button {
-                tray.saveOrReveal(item)
-            } label: {
-                Image(systemName: item.fileURL == nil ? "square.and.arrow.down" : "folder")
-                    .font(.system(size: 11, weight: .semibold))
-                    .frame(width: 24, height: 24)
-                    .background(.regularMaterial, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .help(item.fileURL == nil
-                  ? L10n.t("tray.save", "保存")
-                  : L10n.t("tray.reveal", "在 Finder 中显示"))
+    private var saveButton: some View {
+        TrayIconButton(systemImage: item.fileURL == nil ? "square.and.arrow.down" : "folder",
+                       label: item.fileURL == nil
+                           ? L10n.t("tray.save", "保存")
+                           : L10n.t("tray.reveal", "在 Finder 中显示")) {
+            tray.saveOrReveal(item)
+        }
+    }
+}
 
-            Button {
-                tray.onPinItem?(item)
-            } label: {
-                Image(systemName: "pin")
-                    .font(.system(size: 11, weight: .semibold))
-                    .frame(width: 24, height: 24)
-                    .background(.regularMaterial, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .help(L10n.t("tray.pin", "钉在屏幕上"))
+/// 托盘悬停动作的圆形图标钮:悬停出淡白底,按下微缩。
+private struct TrayIconButton: View {
+    let systemImage: String
+    let label: String
+    let action: () -> Void
 
-            Button {
-                tray.remove(item)
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .semibold))
-                    .frame(width: 24, height: 24)
-                    .background(.regularMaterial, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .help(L10n.t("tray.remove", "移除(文件不动)"))
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 12, weight: .semibold))
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(.white.opacity(hovered ? 0.18 : 0)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(TrayPressStyle())
+        .onHover { hovered = $0 }
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
+/// 按下微缩 + 轻微压暗(替代 .plain 按钮毫无按压反馈)。
+private struct TrayPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.9 : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+private extension View {
+    /// 托盘外围控件(「+n」「收起」)底:它们压在桌面/别的窗口上,背景深浅不定,
+    /// 用系统自适应玻璃 + 主文字色(深色玻璃在浅色网页上会被冲淡,白字看不清)。
+    @ViewBuilder
+    func trayChromeGlass(in shape: some Shape) -> some View {
+        if #available(macOS 26.0, *) {
+            glassEffect(.regular, in: shape)
+        } else {
+            background(.regularMaterial, in: shape)
+                .overlay(shape.stroke(Color.primary.opacity(0.12), lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.14), radius: 6, y: 2)
+        }
+    }
+}
+
+extension View {
+    /// 叠在截图上的浮层控件底(托盘卡、钉图共用):永远是深色玻璃 + 白字——
+    /// 跟随系统浅色时白底白图会糊成一片。macOS 26+ Liquid Glass,旧系统深色薄材质。
+    @ViewBuilder
+    func trayGlass(in shape: some Shape) -> some View {
+        let base = self.foregroundStyle(.white)
+        if #available(macOS 26.0, *) {
+            base
+                .glassEffect(.regular.tint(.black.opacity(0.42)), in: shape)
+                .environment(\.colorScheme, .dark)
+        } else {
+            base
+                .background(.ultraThinMaterial, in: shape)
+                .background(Color.black.opacity(0.28), in: shape)
+                .overlay(shape.stroke(.white.opacity(0.16), lineWidth: 0.5))
+                .environment(\.colorScheme, .dark)
         }
     }
 }
@@ -764,7 +1051,7 @@ private struct TrayDragSurface: NSViewRepresentable {
         view.provideContextMenu = { tray.contextMenu(for: item) }
         view.onContextMenuPresented = { tray.setContextMenuPresented($0) }
         view.actionsVisible = actionsVisible
-        view.actionsRectTopLeft = TrayCardView.actionsRect
+        view.passthroughRectsTopLeft = [TrayCardView.actionsRect, TrayCardView.closeRect]
     }
 
     private func fittedPreviewSize(for item: TrayShotItem) -> CGSize {
@@ -788,8 +1075,8 @@ final class TrayDragNSView: NSView, NSDraggingSource {
     var onContextMenuPresented: (Bool) -> Void = { _ in }
     /// 悬停中(动作按钮可见)才对按钮区放行点击。
     var actionsVisible = false
-    /// 动作按钮区(SwiftUI 左上原点坐标;hitTest 内换算)。
-    var actionsRectTopLeft: CGRect = .zero
+    /// 动作按钮区(SwiftUI 左上原点坐标;hitTest 内换算):底部胶囊 + 左上关闭钮。
+    var passthroughRectsTopLeft: [CGRect] = []
     /// 编辑器 Drag Me:内容是被动展示,整块都归拖拽层(子 NSHostingView 不抢事件)。
     var interceptsAllHits = false
 
@@ -808,7 +1095,8 @@ final class TrayDragNSView: NSView, NSDraggingSource {
             let local = convert(point, from: superview)
             // 非 flipped NSView:y 从底往上;换算 SwiftUI 顶原点矩形
             let flippedY = bounds.height - local.y
-            if actionsRectTopLeft.contains(CGPoint(x: local.x, y: flippedY)) {
+            let point = CGPoint(x: local.x, y: flippedY)
+            if passthroughRectsTopLeft.contains(where: { $0.contains(point) }) {
                 return nil
             }
         }

@@ -87,6 +87,69 @@ final class QuickAccessTrayTests: XCTestCase {
         tray.removeAll()
     }
 
+    // MARK: F25 录制产物
+
+    @MainActor
+    func testRecordingItemNeverSpillsItsEmptyData() throws {
+        let (item, work) = try makeRecordingItem(exportable: true)
+        defer { try? FileManager.default.removeItem(at: work) }
+        XCTAssertNil(item.beginSpill())
+    }
+
+    @MainActor
+    func testSavingRecordingMovesFileIntoSaveDirectory() throws {
+        let (item, work) = try makeRecordingItem(exportable: true)
+        let saveDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("RinggoTraySaveTest-\(UUID().uuidString)", isDirectory: true)
+        let settings = SettingsStore()
+        let previous = settings.shotSaveDirectory
+        settings.shotSaveDirectory = saveDir.path
+        defer {
+            settings.shotSaveDirectory = previous
+            try? FileManager.default.removeItem(at: saveDir)
+            try? FileManager.default.removeItem(at: work)
+        }
+        let tray = QuickAccessTray(settings: settings)
+        let originalMedia = try XCTUnwrap(item.recording?.mediaURL)
+
+        tray.saveOrReveal(item)
+
+        let saved = try XCTUnwrap(item.fileURL)
+        XCTAssertEqual(saved.deletingLastPathComponent().standardizedFileURL.path,
+                       saveDir.standardizedFileURL.path)
+        XCTAssertEqual(saved.pathExtension, "gif")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: saved.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: originalMedia.path))
+        XCTAssertEqual(item.recording?.mediaURL, saved)
+        XCTAssertEqual(tray.fileURLForDrag(item), saved)
+    }
+
+    @MainActor
+    func testUnsavedRecordingDragsFromWorkDirectoryAndDiscardCleansIt() throws {
+        let (item, work) = try makeRecordingItem(exportable: false)
+        let tray = QuickAccessTray(settings: SettingsStore())
+        XCTAssertEqual(tray.fileURLForDrag(item), item.recording?.mediaURL)
+
+        item.discardTemporaryStorage()
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: work.path))
+    }
+
+    @MainActor
+    private func makeRecordingItem(exportable: Bool) throws -> (TrayShotItem, URL) {
+        let work = FileManager.default.temporaryDirectory
+            .appendingPathComponent("RinggoRecordingTest-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        let media = work.appendingPathComponent(exportable ? "clip.gif" : "LivePhoto.mov")
+        try Data([0x47, 0x49, 0x46]).write(to: media)
+        let item = TrayShotItem(thumbnail: makeImage(), pointSize: CGSize(width: 2, height: 2),
+                                data: Data(), ext: exportable ? "gif" : "mov", fileURL: nil)
+        item.recording = .init(format: exportable ? .gif : .livePhoto, duration: 2,
+                               savedToPhotos: !exportable, workDirectory: work,
+                               mediaURL: media, exportable: exportable)
+        return (item, work)
+    }
+
     @MainActor
     private func makeItem(byte: UInt8) -> TrayShotItem {
         TrayShotItem(thumbnail: makeImage(), pointSize: CGSize(width: 2, height: 2),

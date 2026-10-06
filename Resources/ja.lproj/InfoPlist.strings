@@ -1,5 +1,7 @@
 /* Ringgo — generated from Scripts/l10n/l10n.json. */
 
+"NSMicrophoneUsageDescription" = "画面収録でマイクをオンにした場合、Ringgo はあなたの声を録音するためにマイクへのアクセスが必要です。";
+"NSPhotoLibraryAddUsageDescription" = "Live Photos を収録したとき、Ringgo はそれを「写真」に追加する必要があります。";
 "CFBundleDisplayName" = "Ringgo";
 "CFBundleName" = "Ringgo";
 "NSCalendarsUsageDescription" = "予定の QR コード（vEvent）を読み取ったときに、Ringgo が予定を追加するためにカレンダーへのアクセスが必要です。";

@@ -32,6 +32,7 @@
 | F13 | 设置 + 首次欢迎引导 | 切片A/B | **已实现(2026-07-03)** |
 | F14 | 四点渐变微光 + 涟漪(质感层) | 切片E | **已实现(2026-07-03,SwiftUI Shader)** |
 | F15 | 可视化(文字/图片)+ 图片编辑(nano banana,AI Mode) | 增强 | **已实现(2026-07-03)** |
+| F25 | 录制:视频 / GIF / 实况照片(热键 ⌘⇧6 + 菜单栏,控制条选格式) | 增强 | **已实现(2026-09-30,设计稿 docs/spark/2026-09-30-recording-design.md)** |
 | — | 非目标:整段落跨屏抓取、账号登录、历史记录同步 | out | 明确不做(见 §5) |
 
 ---
@@ -159,6 +160,13 @@
 - **迷你工具条 v3**:.text = [翻译][可视化],.image = [翻译][可视化][编辑](图片选区自 v2 无按钮后重新有了工具条);多键并存 → v2 整胶囊 accent 高亮改为**按钮级 accent 前景高亮**(胶囊内塞小胶囊依旧不做)。
 - **选区类型切换(「改选」chip,2026-07-04)**:迷你工具条动作胶囊左侧隔 8pt 加一枚**独立小胶囊**(次要前景,语义是「换选法」不是「做事情」)——文字选区 → 「改选图片」(图上文字被 OCR 误选时,外接框外扩 8pt 转可调矩形并立即图搜);图片选区 → 「改选文字」(框内词——词中心落框内——按阅读序整体选中发文字搜索,`SelectionEngine.words(inRect:)`);框内没有已知词 → **定向补刀 OCR**(F17,2026-07-04):裁剪选区、小图放大(≤4×,目标 ~512px)后单独重识别——整屏识别对小字/低对比字会漏(Vision 对大图降采样;实测毛玻璃侧栏文字的识别成功率随台前调度侧条显隐变化,机制 = 背后背景变 → 像素对比度变),补刀几乎必中;补刀期间 chip 图标位转圈。补刀词经 OCRWordMerger 并入词表(IoU>0.5 去重、id 重排、block 偏移)并被记忆,整屏 OCR 晚到时重新并入 + 选区按词框映射保住(不冲掉刚定格的选区)。真没有文字(或补刀也空)→ chip 原地**摇头动画**(±5pt 三个来回,减弱动态跳过)+ 上方浮出「未识别到文字」玻璃气泡 1.6s 自动隐去,选区原地不动;编辑输入展开时 chip 让位隐藏。
 
+### F25 · 录制(视频 / GIF / 实况照片,2026-09-30)
+- **入口**:全局热键(默认 ⌘⇧6,设置可改,与圈选/截图热键互查冲突)、菜单栏「录制屏幕…」、`c2s://record`。同一入口三段语义:空闲 = 进框选;就绪 = 开始;录制中 = 停止。
+- **框选**:复用截图覆盖层(拖拽 = 区域、点击 = 窗口框、⏎ = 全屏),不闪白;选完进**就绪**:框外压暗 + 白色虚线框 + 选区下方玻璃控制条(格式 视频 / GIF / 实况 · 系统声音 · 麦克风 · 光标 · 开始 · ×),格式与开关记住上次。
+- **录制中**:只留一圈红框(框外不压暗、不吃鼠标);控制条 = 计时 · 暂停/继续 · 重录 · 丢弃 · 停止;菜单栏出现红色「■ 0:12」录制钮,点一下停止。控制条、外框、托盘都属于 Ringgo,SCStream 按应用排除,**一律不入镜**。
+- **产物**:视频 = MP4(H.264 长边 ≤4096 / HEVC 原尺寸,30/60fps,两路声音混成一条音轨);GIF = 按设置帧率取帧、连续相同帧合并、无限循环、不带声音;实况照片按设置:存进「照片」(JPEG + MOV 配对)/ 单文件 Motion Photo(JPEG 末尾内嵌 MP4,Google 格式)/ 两者。进托盘(角标:时长 / GIF / LIVE),点卡片 = 预览窗(视频可用系统剪辑条剪头尾,覆盖原文件)。落盘规则与截图共用(文件夹、模板、自动保存、复制到剪贴板 = 文件 URL)。
+- **声音**:系统声音(macOS 13+ SCStream)、麦克风(macOS 15+ SCStream 同钟采集;旧系统开关置灰);GIF 格式两个开关都置灰。
+
 ---
 
 ## 3. 权限矩阵
@@ -168,6 +176,8 @@
 | 屏幕录制(TCC) | F2 抓屏必需 | `CGPreflight/RequestScreenCaptureAccess`;`SCShareableContent` 做能力探针;macOS 周期性重新授权是既定行为 |
 | 辅助功能(AX) | 仅"双击 Shift"开启时 | 默认关,不申请;主热键/蓄力/**三指双击(只读帧)都不需要** |
 | 通讯录 / 日历 | 扫 vCard / vEvent 码执行时 | **必须在 Info.plist 加 UsageDescription**,否则崩 |
+| 麦克风 | F25 录制打开麦克风时 | Info.plist `NSMicrophoneUsageDescription` + Hardened Runtime entitlement `com.apple.security.device.audio-input`(Resources/Ringgo.entitlements,build-app.sh 两条签名线都带);第一次点控制条麦克风开关时申请 |
+| 照片(仅添加) | F25 实况照片存进「照片」时 | `NSPhotoLibraryAddUsageDescription` + entitlement `com.apple.security.personal-information.photos-library`;`requestAuthorization(for: .addOnly)`;被拒 → 退回单文件 Motion Photo 并提示 |
 | 输入监控 | 不需要 | 不用 CGEventTap 做主链路;**三指双击读 MT 帧走私有 C API、不走 IOHIDManager,同样不需要**(Karabiner 需 IM 是因走 driver extension/HID,非同路) |
 | App Sandbox | **必须关闭** | 三指双击用私有 MultitouchSupport 要求非沙盒(与直分发一致);代价 = **铁定不能上 Mac App Store**(确定结果,非风险) |
 

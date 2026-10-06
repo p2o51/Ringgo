@@ -22,6 +22,8 @@ public struct SettingsView: View {
                 .tabItem { Label(L10n.t("settings.tab.search", "搜索"), systemImage: "magnifyingglass") }
             ScreenshotTab()
                 .tabItem { Label(L10n.t("settings.tab.screenshot", "截图"), systemImage: "camera.viewfinder") }
+            RecordingTab()
+                .tabItem { Label(L10n.t("settings.tab.recording", "录制"), systemImage: "record.circle") }
             PermissionsTab()
                 .tabItem { Label(L10n.t("settings.tab.permissions", "权限"), systemImage: "lock.shield") }
             AboutTab()
@@ -50,9 +52,13 @@ private struct ScreenshotTab: View {
                     defaultModifiers: 768,
                     resetHelp: L10n.t("settings.shot.hotkey_reset", "还原为 ⌘⇧X"),
                     conflictCheck: { keyCode, modifiers in
-                        (keyCode == settings.hotkeyKeyCode && modifiers == settings.hotkeyModifiers)
-                            ? L10n.t("settings.shot.hotkey_conflict", "和圈选热键撞了,换一个。")
-                            : nil
+                        if keyCode == settings.hotkeyKeyCode && modifiers == settings.hotkeyModifiers {
+                            return L10n.t("settings.shot.hotkey_conflict", "和圈选热键撞了,换一个。")
+                        }
+                        if keyCode == settings.recordHotkeyKeyCode && modifiers == settings.recordHotkeyModifiers {
+                            return L10n.t("settings.hotkey_conflict_record", "和录制热键撞了,换一个。")
+                        }
+                        return nil
                     })
             }
 
@@ -176,6 +182,115 @@ private struct ScreenshotTab: View {
     }
 }
 
+// MARK: - 录制(F25)
+
+@MainActor
+private struct RecordingTab: View {
+    @EnvironmentObject private var settings: SettingsStore
+
+    var body: some View {
+        Form {
+            Section(L10n.t("settings.record.section.trigger", "录制")) {
+                HotkeyRecorderRow(
+                    label: L10n.t("settings.record.hotkey_label", "录制热键"),
+                    helperIdle: L10n.t("settings.record.hotkey_caption",
+                                       "框选区域后在控制条上选格式;录制中再按一次就停止。菜单栏图标里也能开始。"),
+                    keyCode: $settings.recordHotkeyKeyCode,
+                    modifiers: $settings.recordHotkeyModifiers,
+                    defaultKeyCode: 22,
+                    defaultModifiers: 768,
+                    resetHelp: L10n.t("settings.record.hotkey_reset", "还原为 ⌘⇧6"),
+                    conflictCheck: { keyCode, modifiers in
+                        if keyCode == settings.hotkeyKeyCode && modifiers == settings.hotkeyModifiers {
+                            return L10n.t("settings.shot.hotkey_conflict", "和圈选热键撞了,换一个。")
+                        }
+                        if keyCode == settings.shotHotkeyKeyCode && modifiers == settings.shotHotkeyModifiers {
+                            return L10n.t("settings.shot.hotkey_conflict_reverse", "和截图热键撞了,换一个。")
+                        }
+                        return nil
+                    })
+                Toggle(L10n.t("record.cursor", "显示光标"), isOn: $settings.recordShowCursor)
+                Text(L10n.t("settings.record.output_caption",
+                            "录好的文件和截图存在同一个文件夹,文件名模板、自动保存、复制到剪贴板也跟「截图」一致。"))
+                    .settingsCaption()
+            }
+
+            Section(L10n.t("record.format.video", "视频")) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Picker(L10n.t("settings.record.codec_label", "编码"),
+                           selection: $settings.recordVideoCodec) {
+                        ForEach(SettingsStore.RecordVideoCodec.allCases) { codec in
+                            Text(codec.label).tag(codec)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 300)
+                    Text(L10n.t("settings.record.codec_caption",
+                                "H.264 哪儿都能播,长边最大 4096 像素;HEVC 体积更小,5K 屏也能按原尺寸录。"))
+                        .settingsCaption()
+                }
+                Picker(L10n.t("settings.record.fps_label", "帧率"), selection: $settings.recordVideoFPS) {
+                    Text(verbatim: "30 fps").tag(30)
+                    Text(verbatim: "60 fps").tag(60)
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 220)
+            }
+
+            Section("GIF") {
+                Picker(L10n.t("settings.record.fps_label", "帧率"), selection: $settings.recordGIFFPS) {
+                    ForEach([10, 15, 20, 30], id: \.self) { fps in
+                        Text(verbatim: "\(fps) fps").tag(fps)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 300)
+                VStack(alignment: .leading, spacing: 3) {
+                    Picker(L10n.t("settings.record.gif_scale_label", "尺寸"),
+                           selection: $settings.recordGIFScale) {
+                        ForEach(SettingsStore.RecordGIFScale.allCases) { scale in
+                            Text(scale.label).tag(scale)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 300)
+                    Text(L10n.t("settings.record.gif_caption",
+                                "画面没变化的帧会自动合并,静止多的录屏能小很多。GIF 不带声音。"))
+                        .settingsCaption()
+                }
+            }
+
+            Section(L10n.t("settings.record.section.live", "实况照片")) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Picker(L10n.t("settings.record.live_label", "存到"),
+                           selection: $settings.recordLivePhotoTarget) {
+                        ForEach(SettingsStore.LivePhotoTarget.allCases) { target in
+                            Text(target.label).tag(target)
+                        }
+                    }
+                    Text(liveCaption)
+                        .settingsCaption()
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var liveCaption: String {
+        switch settings.recordLivePhotoTarget {
+        case .photosLibrary:
+            return L10n.t("settings.record.live_photos_caption",
+                          "在苹果设备上按住就能播放,会随 iCloud 同步到 iPhone。第一次会问你要「照片」的添加权限。")
+        case .motionPhoto:
+            return L10n.t("settings.record.live_motion_caption",
+                          "一个 .jpg 文件里内嵌一段视频,方便发给别人;Google 相册、安卓能播放,苹果「照片」只显示静态图。")
+        case .both:
+            return L10n.t("settings.record.live_both_caption",
+                          "存进「照片」的同时,在截图文件夹里再放一个单文件 Motion Photo。")
+        }
+    }
+}
+
 // MARK: - 通用
 
 @MainActor
@@ -196,9 +311,13 @@ private struct GeneralTab: View {
                     defaultModifiers: 768,
                     resetHelp: L10n.t("hotkey.reset_help", "还原为 ⌘⇧S"),
                     conflictCheck: { keyCode, modifiers in
-                        (keyCode == settings.shotHotkeyKeyCode && modifiers == settings.shotHotkeyModifiers)
-                            ? L10n.t("settings.shot.hotkey_conflict_reverse", "和截图热键撞了,换一个。")
-                            : nil
+                        if keyCode == settings.shotHotkeyKeyCode && modifiers == settings.shotHotkeyModifiers {
+                            return L10n.t("settings.shot.hotkey_conflict_reverse", "和截图热键撞了,换一个。")
+                        }
+                        if keyCode == settings.recordHotkeyKeyCode && modifiers == settings.recordHotkeyModifiers {
+                            return L10n.t("settings.hotkey_conflict_record", "和录制热键撞了,换一个。")
+                        }
+                        return nil
                     })
             }
 
@@ -479,7 +598,7 @@ private struct PermissionsTab: View {
                 PermissionRow(
                     icon: "rectangle.dashed.badge.record",
                     title: L10n.t("settings.perm.screen_title", "屏幕录制"),
-                    detail: L10n.t("settings.perm.screen_detail", "圈选时截取一帧当前屏幕；不录像，也不会自动上传。"),
+                    detail: L10n.t("settings.perm.screen_detail", "圈选、截图时只截一帧；只有按下「开始录制」才会录屏。都不会自动上传。"),
                     granted: screenGranted,
                     actionTitle: L10n.t("common.go_authorize", "前往授权…")
                 ) {

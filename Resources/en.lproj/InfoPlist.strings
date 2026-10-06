@@ -1,5 +1,7 @@
 /* Ringgo — generated from Scripts/l10n/l10n.json. */
 
+"NSMicrophoneUsageDescription" = "When you turn on the microphone for a screen recording, Ringgo needs microphone access to record your voice.";
+"NSPhotoLibraryAddUsageDescription" = "When you record a Live Photo, Ringgo needs to add it to Photos.";
 "CFBundleDisplayName" = "Ringgo";
 "CFBundleName" = "Ringgo";
 "NSCalendarsUsageDescription" = "When a calendar QR code (vEvent) is scanned, Ringgo needs Calendar access to add the event for you.";

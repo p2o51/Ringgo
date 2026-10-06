@@ -108,14 +108,26 @@
 "editor.text_placeholder" = "输入文字…";
 /* F22 zoom-to-fit button */
 "editor.zoom_fit" = "适应";
+/* F22 floating zoom control tooltip */
+"editor.zoom_in" = "放大";
+/* F22 floating zoom control tooltip */
+"editor.zoom_out" = "缩小";
+/* F22 toolbar style button (opens palette popover) */
+"editor.style" = "颜色与粗细";
+/* F22 toolbar undo button */
+"editor.undo" = "撤销";
+/* F22 toolbar redo button */
+"editor.redo" = "重做";
+/* S5 editor ask field send button */
+"editor.ai.send" = "发送";
 /* F22 bottom bar button when cropRect set */
 "editor.crop_reset" = "取消裁剪";
 /* F22 bottom bar tooltip */
 "editor.copy" = "拷贝";
 /* F22 bottom bar tooltip */
 "editor.share" = "分享…";
-/* F22 bottom bar drag-out pill */
-"editor.drag_me" = "≡ 拖我 ≡";
+/* F22 floating drag-out handle (grip icon drawn separately) */
+"editor.drag_me" = "拖我";
 /* F22 undo action name */
 "editor.undo.add" = "添加标注";
 /* F22 undo action name */
@@ -138,7 +150,7 @@
 "editor.pin" = "钉在屏幕上";
 /* S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode */
 "editor.ai.translate" = "翻译整图";
-/* S5 editor AI chip: focuses the ask field */
+/* S5 editor ask field accessibility label */
 "editor.ai.ask" = "提问";
 /* S5 editor AI row ask-field placeholder */
 "editor.ai.placeholder" = "问点什么,图和问题一起发出去…";
@@ -289,7 +301,7 @@
 /* permission row title */
 "settings.perm.screen_title" = "屏幕录制";
 /* permission row detail */
-"settings.perm.screen_detail" = "圈选时截取一帧当前屏幕；不录像，也不会自动上传。";
+"settings.perm.screen_detail" = "圈选、截图时只截一帧；只有按下「开始录制」才会录屏。都不会自动上传。";
 /* hint row */
 "settings.perm.screen_restart_hint" = "允许后需要重新启动 Ringgo 才会生效。";
 /* section header */
@@ -333,7 +345,7 @@
 /* card title */
 "welcome.perm.title" = "屏幕录制权限";
 /* card detail */
-"welcome.perm.detail" = "仅在你主动唤起时截取一帧；不录像，也不会自动上传。";
+"welcome.perm.detail" = "只在你主动唤起时截一帧；只有按下「开始录制」才会录屏。都不会自动上传。";
 /* button */
 "welcome.perm.authorize" = "授权…";
 /* hint row */
@@ -504,3 +516,129 @@
 "multitouch.err.init_failed" = "三指触控初始化失败。";
 /* error description */
 "lens.err.encoding_failed" = "图片编码失败。";
+/* generic toggle a11y value */
+"common.on" = "开";
+/* generic toggle a11y value */
+"common.off" = "关";
+/* F25 record hotkey registration failure */
+"hotkey.err.register_record" = "录制热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
+/* F25 menu bar item */
+"menu.record" = "录制屏幕…";
+/* F25 menu bar item while recording */
+"menu.record_stop" = "停止录制";
+/* F25 control bar × tooltip */
+"record.cancel" = "取消(Esc)";
+/* F25 control bar / settings toggle */
+"record.cursor" = "显示光标";
+/* F25 control bar trash tooltip */
+"record.discard" = "丢弃这段录制";
+/* F25 export failure; %@ = GIF/JPEG/MP4… */
+"record.err.encode" = "%@ 生成失败。";
+/* F25 recorder: no frames */
+"record.err.no_frames" = "没录到任何画面。";
+/* F25 exporter: no video track */
+"record.err.no_video" = "录制文件里没有画面。";
+/* F25 Photos add-only permission denied */
+"record.err.photos_denied" = "没有「照片」的添加权限,实况照片存不进去。可以在「系统设置 → 隐私与安全性 → 照片」里打开。";
+/* F25 Photos write failed */
+"record.err.photos_failed" = "实况照片存入「照片」失败。";
+/* F25 error alert title */
+"record.err.title" = "录制出了点问题";
+/* F25 AVAssetWriter setup failed */
+"record.err.writer_setup" = "录制文件创建失败。";
+/* F25 AVAssetWriter append/finish failed */
+"record.err.writing" = "录制写入失败。";
+/* F25 control bar while exporting */
+"record.finishing_gif" = "正在生成 GIF…";
+/* F25 control bar while exporting */
+"record.finishing_live" = "正在生成实况照片…";
+/* F25 control bar while exporting */
+"record.finishing_video" = "正在保存视频…";
+/* F25 format segment (short) */
+"record.format.live" = "实况";
+/* F25 Live segment tooltip */
+"record.format.live_help" = "实况照片:建议录 3 秒左右,关键帧取正中间";
+/* F25 format segment / settings section */
+"record.format.video" = "视频";
+/* F25 selection overlay hint pill */
+"record.hint" = "拖拽选择录制区域 · 点击录制窗口 · ⏎ 全屏 · Esc 取消";
+/* F25 mic permission denied */
+"record.mic_denied" = "Ringgo 没有麦克风权限。可以在「系统设置 → 隐私与安全性 → 麦克风」里打开。";
+/* F25 control bar toggle */
+"record.microphone" = "麦克风";
+/* F25 mic toggle disabled tooltip */
+"record.microphone_requires_15" = "录麦克风需要 macOS 15 或更新版本";
+/* F25 control bar */
+"record.pause" = "暂停";
+/* F25 preview window button */
+"record.preview.trim" = "剪辑";
+/* F25 preview trim tooltip */
+"record.preview.trim_help" = "拖动黄色边框剪掉开头和结尾,剪完覆盖原文件";
+/* F25 control bar */
+"record.restart" = "重新录制";
+/* F25 control bar */
+"record.resume" = "继续";
+/* F25 control bar primary button */
+"record.start" = "开始录制";
+/* F25 control bar tooltip */
+"record.start_help" = "开始录制(⏎)";
+/* F25 menu bar status item tooltip */
+"record.status_tooltip" = "正在录制 · 点一下停止";
+/* F25 control bar / status item */
+"record.stop" = "停止";
+/* F25 control bar tooltip */
+"record.stop_help" = "停止录制(再按一次录制快捷键也行)";
+/* F25 control bar toggle */
+"record.system_audio" = "系统声音";
+/* hotkey recorder conflict */
+"settings.hotkey_conflict_record" = "和录制热键撞了,换一个。";
+/* F25 settings caption */
+"settings.record.codec_caption" = "H.264 哪儿都能播,长边最大 4096 像素;HEVC 体积更小,5K 屏也能按原尺寸录。";
+/* F25 codec segment */
+"settings.record.codec_h264" = "H.264(兼容)";
+/* F25 codec segment */
+"settings.record.codec_hevc" = "HEVC(更小)";
+/* F25 settings */
+"settings.record.codec_label" = "编码";
+/* F25 settings */
+"settings.record.fps_label" = "帧率";
+/* F25 settings caption */
+"settings.record.gif_caption" = "画面没变化的帧会自动合并,静止多的录屏能小很多。GIF 不带声音。";
+/* F25 settings */
+"settings.record.gif_scale_label" = "尺寸";
+/* F25 GIF scale segment */
+"settings.record.gif_scale_retina" = "高清(2x)";
+/* F25 GIF scale segment */
+"settings.record.gif_scale_standard" = "标准(1x)";
+/* F25 settings caption */
+"settings.record.hotkey_caption" = "框选区域后在控制条上选格式;录制中再按一次就停止。菜单栏图标里也能开始。";
+/* F25 settings */
+"settings.record.hotkey_label" = "录制热键";
+/* F25 settings */
+"settings.record.hotkey_reset" = "还原为 ⌘⇧6";
+/* F25 Live Photo target */
+"settings.record.live_both" = "两者都要";
+/* F25 settings caption */
+"settings.record.live_both_caption" = "存进「照片」的同时,在截图文件夹里再放一个单文件 Motion Photo。";
+/* F25 settings */
+"settings.record.live_label" = "存到";
+/* F25 Live Photo target */
+"settings.record.live_motion" = "单文件 Motion Photo";
+/* F25 settings caption */
+"settings.record.live_motion_caption" = "一个 .jpg 文件里内嵌一段视频,方便发给别人;Google 相册、安卓能播放,苹果「照片」只显示静态图。";
+/* F25 Live Photo target */
+"settings.record.live_photos" = "存进「照片」App";
+/* F25 settings caption */
+"settings.record.live_photos_caption" = "在苹果设备上按住就能播放,会随 iCloud 同步到 iPhone。第一次会问你要「照片」的添加权限。";
+/* F25 settings caption */
+"settings.record.output_caption" = "录好的文件和截图存在同一个文件夹,文件名模板、自动保存、复制到剪贴板也跟「截图」一致。";
+/* F25 settings section */
+"settings.record.section.live" = "实况照片";
+/* F25 settings section */
+"settings.record.section.trigger" = "录制";
+/* settings tab */
+"settings.tab.recording" = "录制";
+/* F25 tray action for Live Photo saved only to Photos */
+"tray.open_photos" = "在「照片」中查看";
+/* F25 tray action / context menu for recordings */
+"tray.preview" = "预览";

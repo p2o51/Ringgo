@@ -8,6 +8,8 @@ struct ShotOverlayRootView: View {
     let capture: CaptureResult
     @ObservedObject var viewModel: ShotSelectionViewModel
     let reduceEffects: Bool
+    /// 底部提示(nil = 截图默认;F25 录制框选有自己的文案)。
+    var hint: String? = nil
 
     @State private var flashOpacity: Double = 0
 
@@ -92,7 +94,7 @@ struct ShotOverlayRootView: View {
     @ViewBuilder
     private func hintPill(size: CGSize) -> some View {
         if viewModel.marquee == nil && !viewModel.flashing {
-            Text(L10n.t("shot.hint", "拖拽截取区域 · 点击截取窗口 · ⏎ 全屏 · Esc 取消"))
+            Text(hint ?? L10n.t("shot.hint", "拖拽截取区域 · 点击截取窗口 · ⏎ 全屏 · Esc 取消"))
                 .font(.system(size: 12))
                 .foregroundStyle(.white.opacity(0.92))
                 .padding(.horizontal, 14)

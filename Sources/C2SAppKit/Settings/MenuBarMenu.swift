@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// 菜单栏菜单(ui-style §4.7):立即圈选 / 权限警示 / 设置… / 退出。
+/// 菜单栏菜单(ui-style §4.7):立即圈选 / 截图 / 录制 / 权限警示 / 设置… / 退出。
 public struct MenuBarMenu: View {
     @EnvironmentObject var coordinator: AppCoordinator
     @EnvironmentObject var settings: SettingsStore
@@ -25,6 +25,11 @@ public struct MenuBarMenu: View {
             coordinator.shotFullScreenNow(afterMenuFade: true)
         }
 
+        // F25 录制:框选 → 控制条选格式 → 开始;菜单项跟着会话状态变
+        Button(recordTitle) { coordinator.recordNow() }
+            .keyboardShortcut("6", modifiers: [.command, .shift])
+            .disabled(coordinator.recordingStatus == .busy)
+
         Divider()
 
         if !coordinator.capture.hasScreenRecordingPermission {
@@ -42,5 +47,13 @@ public struct MenuBarMenu: View {
         Divider()
 
         Button(L10n.t("menu.quit", "退出 Ringgo")) { NSApplication.shared.terminate(nil) }
+    }
+
+    private var recordTitle: String {
+        switch coordinator.recordingStatus {
+        case .idle, .busy: return L10n.t("menu.record", "录制屏幕…")
+        case .ready: return L10n.t("record.start", "开始录制")
+        case .recording: return L10n.t("menu.record_stop", "停止录制")
+        }
     }
 }

@@ -99,12 +99,16 @@ done
 #
 # Developer ID 只能由正式发布流水线显式选择，避免终端里残留的
 # C2S_SIGN_IDENTITY 让日常本机构建悄悄切换身份。
+# Hardened Runtime 的资源访问声明(麦克风、「照片」)两条签名线都要带,
+# 否则录屏开麦克风 / 实况照片写图库会被系统静默拒绝。
+ENTITLEMENTS="Resources/Ringgo.entitlements"
 if [ "$SIGNING_MODE" = "local" ]; then
-  codesign --force --options runtime --sign - \
+  codesign --force --options runtime --entitlements "$ENTITLEMENTS" --sign - \
     --requirements '=designated => identifier "dev.ringgo.Ringgo"' \
     "$APP"
 else
-  codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP"
+  codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" \
+    --sign "$SIGN_IDENTITY" "$APP"
 fi
 codesign --verify --deep --strict --verbose=2 "$APP"
 echo "✅ 构建完成: $APP ($(lipo -archs "$APP/Contents/MacOS/Ringgo" 2>/dev/null || echo "$(uname -m)"))"

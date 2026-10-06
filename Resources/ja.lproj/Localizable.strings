@@ -108,14 +108,26 @@
 "editor.text_placeholder" = "テキストを入力…";
 /* F22 zoom-to-fit button */
 "editor.zoom_fit" = "フィット";
+/* F22 floating zoom control tooltip */
+"editor.zoom_in" = "拡大";
+/* F22 floating zoom control tooltip */
+"editor.zoom_out" = "縮小";
+/* F22 toolbar style button (opens palette popover) */
+"editor.style" = "色と太さ";
+/* F22 toolbar undo button */
+"editor.undo" = "取り消す";
+/* F22 toolbar redo button */
+"editor.redo" = "やり直す";
+/* S5 editor ask field send button */
+"editor.ai.send" = "送信";
 /* F22 bottom bar button when cropRect set */
 "editor.crop_reset" = "切り取りを解除";
 /* F22 bottom bar tooltip */
 "editor.copy" = "コピー";
 /* F22 bottom bar tooltip */
 "editor.share" = "共有…";
-/* F22 bottom bar drag-out pill */
-"editor.drag_me" = "≡ ドラッグ ≡";
+/* F22 floating drag-out handle (grip icon drawn separately) */
+"editor.drag_me" = "ドラッグ";
 /* F22 undo action name */
 "editor.undo.add" = "注釈を追加";
 /* F22 undo action name */
@@ -138,7 +150,7 @@
 "editor.pin" = "画面にピン留め";
 /* S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode */
 "editor.ai.translate" = "画像を翻訳";
-/* S5 editor AI chip: focuses the ask field */
+/* S5 editor ask field accessibility label */
 "editor.ai.ask" = "質問";
 /* S5 editor AI row ask-field placeholder */
 "editor.ai.placeholder" = "質問を入力 — 画像と一緒に送信されます…";
@@ -289,7 +301,7 @@
 /* permission row title */
 "settings.perm.screen_title" = "画面収録";
 /* permission row detail */
-"settings.perm.screen_detail" = "選択を開始したときに画面を 1 フレームだけキャプチャします。録画はせず、自動でアップロードもしません。";
+"settings.perm.screen_detail" = "選択とスクリーンショットでは 1 フレームだけキャプチャし、画面収録は「収録開始」を押したときだけ行います。自動でアップロードすることはありません。";
 /* hint row */
 "settings.perm.screen_restart_hint" = "許可した後、有効にするには Ringgo を再起動してください。";
 /* section header */
@@ -333,7 +345,7 @@
 /* card title */
 "welcome.perm.title" = "画面収録の許可";
 /* card detail */
-"welcome.perm.detail" = "自分で呼び出したときにのみ 1 フレームをキャプチャします。録画はせず、自動でアップロードもしません。";
+"welcome.perm.detail" = "自分で呼び出したときにのみ 1 フレームをキャプチャし、画面収録は「収録開始」を押したときだけ行います。自動でアップロードすることはありません。";
 /* button */
 "welcome.perm.authorize" = "許可する…";
 /* hint row */
@@ -504,3 +516,129 @@
 "multitouch.err.init_failed" = "3 本指タッチの初期化に失敗しました。";
 /* error description */
 "lens.err.encoding_failed" = "画像のエンコードに失敗しました。";
+/* generic toggle a11y value */
+"common.on" = "オン";
+/* generic toggle a11y value */
+"common.off" = "オフ";
+/* F25 record hotkey registration failure */
+"hotkey.err.register_record" = "収録ショートカットを登録できませんでした（OSStatus %d）。ほかのアプリが使っている可能性があります。設定で別の組み合わせを選んでください。";
+/* F25 menu bar item */
+"menu.record" = "画面を収録…";
+/* F25 menu bar item while recording */
+"menu.record_stop" = "収録を停止";
+/* F25 control bar × tooltip */
+"record.cancel" = "キャンセル（Esc）";
+/* F25 control bar / settings toggle */
+"record.cursor" = "カーソルを表示";
+/* F25 control bar trash tooltip */
+"record.discard" = "この収録を破棄";
+/* F25 export failure; %@ = GIF/JPEG/MP4… */
+"record.err.encode" = "%@ を作成できませんでした。";
+/* F25 recorder: no frames */
+"record.err.no_frames" = "何も収録されませんでした。";
+/* F25 exporter: no video track */
+"record.err.no_video" = "収録ファイルに映像がありません。";
+/* F25 Photos add-only permission denied */
+"record.err.photos_denied" = "「写真」への追加が許可されていないため、Live Photo を保存できませんでした。「システム設定 → プライバシーとセキュリティ → 写真」で許可できます。";
+/* F25 Photos write failed */
+"record.err.photos_failed" = "Live Photo を「写真」に保存できませんでした。";
+/* F25 error alert title */
+"record.err.title" = "収録で問題が発生しました";
+/* F25 AVAssetWriter setup failed */
+"record.err.writer_setup" = "収録ファイルを作成できませんでした。";
+/* F25 AVAssetWriter append/finish failed */
+"record.err.writing" = "収録を書き込めませんでした。";
+/* F25 control bar while exporting */
+"record.finishing_gif" = "GIF を作成中…";
+/* F25 control bar while exporting */
+"record.finishing_live" = "Live Photo を作成中…";
+/* F25 control bar while exporting */
+"record.finishing_video" = "ビデオを保存中…";
+/* F25 format segment (short) */
+"record.format.live" = "Live";
+/* F25 Live segment tooltip */
+"record.format.live_help" = "Live Photo：3 秒前後がおすすめ。キー写真は中央のフレームです";
+/* F25 format segment / settings section */
+"record.format.video" = "ビデオ";
+/* F25 selection overlay hint pill */
+"record.hint" = "ドラッグで範囲を選択 · クリックでウインドウ · ⏎ 全画面 · Esc でキャンセル";
+/* F25 mic permission denied */
+"record.mic_denied" = "Ringgo にマイクへのアクセスが許可されていません。「システム設定 → プライバシーとセキュリティ → マイク」で許可できます。";
+/* F25 control bar toggle */
+"record.microphone" = "マイク";
+/* F25 mic toggle disabled tooltip */
+"record.microphone_requires_15" = "マイクの収録には macOS 15 以降が必要です";
+/* F25 control bar */
+"record.pause" = "一時停止";
+/* F25 preview window button */
+"record.preview.trim" = "トリミング";
+/* F25 preview trim tooltip */
+"record.preview.trim_help" = "黄色い枠をドラッグして最初と最後をカットします。完了すると元のファイルに上書きされます";
+/* F25 control bar */
+"record.restart" = "撮り直す";
+/* F25 control bar */
+"record.resume" = "再開";
+/* F25 control bar primary button */
+"record.start" = "収録開始";
+/* F25 control bar tooltip */
+"record.start_help" = "収録を開始（⏎）";
+/* F25 menu bar status item tooltip */
+"record.status_tooltip" = "収録中 · クリックで停止";
+/* F25 control bar / status item */
+"record.stop" = "停止";
+/* F25 control bar tooltip */
+"record.stop_help" = "収録を停止（収録ショートカットをもう一度押しても停止できます）";
+/* F25 control bar toggle */
+"record.system_audio" = "システムオーディオ";
+/* hotkey recorder conflict */
+"settings.hotkey_conflict_record" = "収録ショートカットと重なっています。別の組み合わせにしてください。";
+/* F25 settings caption */
+"settings.record.codec_caption" = "H.264 はどこでも再生でき、長辺は最大 4096 px。HEVC はファイルが小さく、5K 画面もそのままの解像度で収録できます。";
+/* F25 codec segment */
+"settings.record.codec_h264" = "H.264（互換性）";
+/* F25 codec segment */
+"settings.record.codec_hevc" = "HEVC（小さい）";
+/* F25 settings */
+"settings.record.codec_label" = "コーデック";
+/* F25 settings */
+"settings.record.fps_label" = "フレームレート";
+/* F25 settings caption */
+"settings.record.gif_caption" = "変化のないフレームは自動でまとめるので、静止の多い収録はかなり小さくなります。GIF に音声は入りません。";
+/* F25 settings */
+"settings.record.gif_scale_label" = "サイズ";
+/* F25 GIF scale segment */
+"settings.record.gif_scale_retina" = "高精細（2x）";
+/* F25 GIF scale segment */
+"settings.record.gif_scale_standard" = "標準（1x）";
+/* F25 settings caption */
+"settings.record.hotkey_caption" = "範囲を選んだらコントロールバーで形式を選択。収録中にもう一度押すと停止します。メニューバーのアイコンからも開始できます。";
+/* F25 settings */
+"settings.record.hotkey_label" = "収録ショートカット";
+/* F25 settings */
+"settings.record.hotkey_reset" = "⌘⇧6 に戻す";
+/* F25 Live Photo target */
+"settings.record.live_both" = "両方";
+/* F25 settings caption */
+"settings.record.live_both_caption" = "「写真」に保存し、スクリーンショットのフォルダにも単一ファイルの Motion Photo を置きます。";
+/* F25 settings */
+"settings.record.live_label" = "保存先";
+/* F25 Live Photo target */
+"settings.record.live_motion" = "単一ファイルの Motion Photo";
+/* F25 settings caption */
+"settings.record.live_motion_caption" = "動画を埋め込んだ 1 つの .jpg。共有しやすい形式です。Google フォトや Android では再生でき、Apple の「写真」では静止画として表示されます。";
+/* F25 Live Photo target */
+"settings.record.live_photos" = "「写真」App";
+/* F25 settings caption */
+"settings.record.live_photos_caption" = "Apple デバイスで長押しすると再生され、iCloud で iPhone に同期されます。初回は「写真」への追加の許可を求められます。";
+/* F25 settings caption */
+"settings.record.output_caption" = "収録はスクリーンショットと同じフォルダに保存され、ファイル名テンプレート、自動保存、クリップボードの設定も共通です。";
+/* F25 settings section */
+"settings.record.section.live" = "Live Photos";
+/* F25 settings section */
+"settings.record.section.trigger" = "収録";
+/* settings tab */
+"settings.tab.recording" = "収録";
+/* F25 tray action for Live Photo saved only to Photos */
+"tray.open_photos" = "「写真」で表示";
+/* F25 tray action / context menu for recordings */
+"tray.preview" = "プレビュー";

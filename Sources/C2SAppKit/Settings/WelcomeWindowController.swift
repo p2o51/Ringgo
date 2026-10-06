@@ -281,7 +281,7 @@ private struct WelcomeView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(L10n.t("welcome.perm.title", "屏幕录制权限"))
                             .font(.system(size: 13, weight: .semibold))
-                        Text(L10n.t("welcome.perm.detail", "仅在你主动唤起时截取一帧；不录像，也不会自动上传。"))
+                        Text(L10n.t("welcome.perm.detail", "只在你主动唤起时截一帧；只有按下「开始录制」才会录屏。都不会自动上传。"))
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

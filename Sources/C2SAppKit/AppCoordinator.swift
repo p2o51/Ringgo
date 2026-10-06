@@ -12,6 +12,9 @@ public final class AppCoordinator: ObservableObject {
 
     @Published public private(set) var phase: Phase = .idle
     @Published public private(set) var multitouchStatus: MultitouchTriggerStatus = .disabled
+    /// F25 录制会话状态(菜单栏据此切换「录制屏幕…」/「开始录制」/「停止录制」)。
+    public enum RecordingStatus: Equatable { case idle, ready, recording, busy }
+    @Published public private(set) var recordingStatus: RecordingStatus = .idle
 
     public let settings: SettingsStore
     public let capture = CaptureService()
@@ -29,6 +32,9 @@ public final class AppCoordinator: ObservableObject {
     /// F22 标注编辑器(托盘点击/✏️ 进入)。
     private lazy var editorManager = AnnotationEditorManager(settings: settings, tray: tray,
                                                              pinManager: pinManager)
+    /// F25 录制(GIF / 视频 / 实况照片)与托盘里录制产物的预览窗。
+    private lazy var recording = RecordingController(settings: settings)
+    private lazy var recordingPreview = RecordingPreviewManager()
 
     /// 当前覆盖层会话模式(触发点定死;spec §1 热键定意图)。
     private var overlayMode: OverlayMode = .search
@@ -77,7 +83,24 @@ public final class AppCoordinator: ObservableObject {
             // spec S3:覆盖层还在(圈选 📸 后点托盘)→ 先退覆盖层再开编辑器,
             // 否则编辑器窗口开在 .screenSaver 覆盖层下面不可见(非会话期 no-op)
             self.dismissOverlay(immediate: true)
-            self.editorManager.open(item)
+            if item.recording != nil {
+                self.recordingPreview.open(item) // 录制产物:播放 / 剪辑,不进标注编辑器
+            } else {
+                self.editorManager.open(item)
+            }
+        }
+        tray.onItemRemoved = { [weak self] item in self?.recordingPreview.close(itemID: item.id) }
+        recordingPreview.onItemChanged = { [weak self] in self?.tray.refreshLayout() }
+        recording.onDeliver = { [weak self] item, screenFrame in
+            self?.tray.add(item, on: screenFrame)
+        }
+        recording.onPhaseChange = { [weak self] phase in
+            switch phase {
+            case .idle: self?.recordingStatus = .idle
+            case .ready: self?.recordingStatus = .ready
+            case .recording: self?.recordingStatus = .recording
+            case .starting, .finishing: self?.recordingStatus = .busy
+            }
         }
         tray.onPinItem = { [weak self] item in self?.pinManager.pin(item: item) }
         pinManager.onAnnotate = { [weak self] item in
@@ -105,6 +128,9 @@ public final class AppCoordinator: ObservableObject {
 
     /// F20 菜单栏「截图」/ `c2s://shot`。
     public func shotNow() { handle(.shotMenu) }
+
+    /// F25 菜单栏「录制屏幕 / 停止录制」/ `c2s://record`(与录制热键同一语义)。
+    public func recordNow() { handle(.recordMenu) }
 
     /// F20 直拍当前屏全屏(菜单栏「截取全屏」/ `c2s://shot?mode=full`,不进覆盖层)。
     /// afterMenuFade:菜单触发延迟 ~180ms 等菜单淡出,避免拍到残影(spec S1)。
@@ -211,6 +237,23 @@ public final class AppCoordinator: ObservableObject {
             beginCapture(mode: .shot)
         case .shotFullScreen:
             shotFullScreenNow()
+        case .recordHotkey, .recordMenu:
+            // 录制会话里:就绪 = 开始,录制中 = 停止;启动/收尾中忽略
+            switch recording.phase {
+            case .ready, .recording:
+                recording.primaryAction()
+                return
+            case .starting, .finishing:
+                return
+            case .idle:
+                break
+            }
+            if phase == .overlayActive {
+                let wasRecord = overlayMode == .record
+                dismissOverlay(immediate: !wasRecord)
+                if wasRecord { return } // 同模式再按 = 关
+            }
+            beginCapture(mode: .record)
         case .chargeBegan:
             // 蓄力的 ~250ms 里并行预抓屏 → 松手即冻结、零空窗(features F1)。
             // 无屏幕录制权限时绝不投机:captureScreenUnderMouse 会触发 TCC 授权弹窗,
@@ -280,6 +323,10 @@ public final class AppCoordinator: ObservableObject {
     private func presentOverlay(with result: CaptureResult) {
         if overlayMode == .shot {
             presentShotOverlay(with: result)
+            return
+        }
+        if overlayMode == .record {
+            presentRecordOverlay(with: result)
             return
         }
         phase = .overlayActive
@@ -352,6 +399,34 @@ public final class AppCoordinator: ObservableObject {
 
         // 命中列表:CGWindowList 同步、便宜,z-order 有文档保证(spec §8)
         overlay.updateShotWindows(WindowSnapshotBuilder.pickables(for: result.context))
+    }
+
+    // MARK: - F25 录制框选(复用截图覆盖层:拖拽 = 区域、点击 = 窗口、⏎ = 全屏)
+
+    private func presentRecordOverlay(with result: CaptureResult) {
+        phase = .overlayActive
+        currentCapture = result
+        let full = CGRect(origin: .zero, size: result.context.pointSize)
+
+        var cb = OverlayWindowController.ShotCallbacks()
+        cb.onRegion = { [weak self] rect in self?.prepareRecording(region: rect) }
+        cb.onWindow = { [weak self] win in self?.prepareRecording(region: win.frame) }
+        cb.onFullScreen = { [weak self] in self?.prepareRecording(region: full) }
+        cb.onDismiss = { [weak self] in self?.dismissOverlay() }
+        overlay.presentShot(capture: result, callbacks: cb, reduceEffects: settings.reduceEffects,
+                            hint: L10n.t("record.hint",
+                                         "拖拽选择录制区域 · 点击录制窗口 · ⏎ 全屏 · Esc 取消"),
+                            flash: false)
+        overlay.updateShotWindows(WindowSnapshotBuilder.pickables(for: result.context))
+    }
+
+    /// 选好区域:冻结覆盖层退场,转入录制就绪(外框 + 控制条)。焦点先留在 Ringgo
+    /// (控制条要接 ⏎ / Esc),开始录制或取消时才还给原来的应用。
+    private func prepareRecording(region: CGRect) {
+        guard let cap = currentCapture else { return }
+        let returnFocusTo = previousApp
+        dismissOverlay(immediate: true, restoreFocus: false)
+        recording.prepare(region: region, context: cap.context, returnFocusTo: returnFocusTo)
     }
 
     /// 快门后的覆盖层退场:留 ~150ms 给闪白动画(减弱动态 = 立即)。
@@ -435,7 +510,7 @@ public final class AppCoordinator: ObservableObject {
         dismissOverlayAfterShutterFlash()
     }
 
-    private func dismissOverlay(immediate: Bool = false) {
+    private func dismissOverlay(immediate: Bool = false, restoreFocus: Bool = true) {
         guard phase == .overlayActive else { return }
         ocrTask?.cancel()
         ocrTask = nil
@@ -458,7 +533,7 @@ public final class AppCoordinator: ObservableObject {
         overlay.dismiss(immediate: immediate)
         phase = .idle
         tray.restoreAfterCapture() // 幂等;shot 会话期间被压住的托盘在此恢复
-        previousApp?.activate()
+        if restoreFocus { previousApp?.activate() }
         previousApp = nil
     }
 

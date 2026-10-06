@@ -80,8 +80,13 @@ final class EditorModel: ObservableObject {
     /// 全分辨率压平/编码进行中：视图显示进度并锁住编辑，避免导出快照后
     /// 用户继续改图造成“界面是新版、落盘是旧版”的竞态。
     @Published var isExporting = false
-    /// 适应窗口时的百分比(视图按几何回填)。
-    var fitPercent: CGFloat = 100
+    /// 适应窗口时的百分比(视图按几何回填)。必须 @Published:画布首帧按它
+    /// 算缩放,普通属性回填后不触发重绘 = 打开时卡在 100% 溢出窗口。
+    @Published var fitPercent: CGFloat = 100
+    /// 工具栏撤销/重做按钮的可用态(UndoManager 不是 ObservableObject,靠通知同步)。
+    @Published private(set) var canUndo = false
+    @Published private(set) var canRedo = false
+    nonisolated(unsafe) private var undoObservers: [NSObjectProtocol] = []
     static let zoomSteps: [CGFloat] = [25, 50, 75, 100, 150, 200, 300, 400]
 
     init(source: CGImage, pointSize: CGSize, displayName: String,
@@ -95,6 +100,36 @@ final class EditorModel: ObservableObject {
             pixelSize: CGSize(width: source.width, height: source.height))
         self.document = doc
         self.committedDocument = committed ?? doc
+        // groupsByEvent 下注册撤销后要等本轮事件结束才关组,所以关组/撤销/重做
+        // 都要刷新一次;通知只来自本文档自己的 UndoManager。
+        let names: [Notification.Name] = [.NSUndoManagerDidCloseUndoGroup,
+                                          .NSUndoManagerDidUndoChange,
+                                          .NSUndoManagerDidRedoChange]
+        undoObservers = names.map { name in
+            NotificationCenter.default.addObserver(forName: name, object: undoManager,
+                                                   queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshUndoState() }
+            }
+        }
+    }
+
+    deinit {
+        undoObservers.forEach(NotificationCenter.default.removeObserver)
+    }
+
+    private func refreshUndoState() {
+        if canUndo != undoManager.canUndo { canUndo = undoManager.canUndo }
+        if canRedo != undoManager.canRedo { canRedo = undoManager.canRedo }
+    }
+
+    func undo() {
+        guard undoManager.canUndo else { return }
+        undoManager.undo()
+    }
+
+    func redo() {
+        guard undoManager.canRedo else { return }
+        undoManager.redo()
     }
 
     var isDirty: Bool { document != committedDocument }

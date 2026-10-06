@@ -210,40 +210,56 @@ private struct PinView: View {
 
     @State private var hovering = false
 
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
+    }
+
     var body: some View {
         Image(decorative: image, scale: 1)
             .resizable()
             .interpolation(.high)
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .clipShape(shape)
             .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .strokeBorder(.white.opacity(0.35), lineWidth: 0.5)
+                // 内高光描边(与托盘卡同一语言);悬停时略亮,提示「可拖、可双击」
+                shape.strokeBorder(.white.opacity(hovering ? 0.5 : 0.3), lineWidth: 0.5)
             )
-            .overlay(alignment: .topTrailing) {
+            .overlay(alignment: .topLeading) {
+                // 关闭钮与托盘卡一致放左上(macOS 关闭控件的惯用位),深色玻璃白字
                 if hovering {
                     Button(action: onClose) {
                         Image(systemName: "xmark")
-                            .font(.system(size: 10, weight: .semibold))
-                            .frame(width: 20, height: 20)
-                            .background(.regularMaterial, in: Circle())
+                            .font(.system(size: 9, weight: .bold))
+                            .frame(width: 22, height: 22)
+                            .trayGlass(in: Circle())
+                            .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .padding(6)
+                    .padding(7)
                     .help(L10n.t("pin.close", "关闭钉图"))
+                    .accessibilityLabel(L10n.t("pin.close", "关闭钉图"))
                     .transition(.opacity)
                 }
             }
+            .animation(.easeOut(duration: 0.15), value: hovering)
             .onHover { hovering = $0 }
             // 双击不走 SwiftUI 手势:会把整图区域标记为交互内容,拖动就死了;
             // 双击/拖动统一由 PinWindow.mouseDown 处理(审查)
             .contextMenu {
                 if let onAnnotate {
-                    Button(L10n.t("pin.annotate", "标注…")) { onAnnotate() }
+                    Button { onAnnotate() } label: {
+                        Label(L10n.t("pin.annotate", "标注…"), systemImage: "pencil.tip.crop.circle")
+                    }
                 }
-                Button(L10n.t("pin.copy", "拷贝")) { onCopy() }
-                Button(L10n.t("pin.save", "保存文件")) { onSave() }
+                Button { onCopy() } label: {
+                    Label(L10n.t("pin.copy", "拷贝"), systemImage: "doc.on.doc")
+                }
+                Button { onSave() } label: {
+                    Label(L10n.t("pin.save", "保存文件"), systemImage: "square.and.arrow.down")
+                }
                 Divider()
-                Button(L10n.t("pin.close", "关闭钉图")) { onClose() }
+                Button { onClose() } label: {
+                    Label(L10n.t("pin.close", "关闭钉图"), systemImage: "xmark")
+                }
             }
     }
 }

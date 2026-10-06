@@ -117,20 +117,24 @@ final class AnnotationEditorManager: NSObject {
             onAsk: { [weak self] text in self?.sendAsk(itemID: item.id, text: text) })
 
         let hosting = NSHostingView(rootView: root)
+        // SwiftUI .toolbar 桥接成真正的 NSToolbar:红绿灯与工具同一行,
+        // macOS 26 自动套 Liquid Glass(macOS 14+ API,与部署目标一致)
+        hosting.sceneBridgingOptions = [.toolbars]
         let visible = NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
         let pointSize = CGSize(width: model.document.pixelSize.width / model.pixelsPerPoint,
                                height: model.document.pixelSize.height / model.pixelsPerPoint)
-        let width = min(max(pointSize.width + 80, 760), visible.width * 0.85)
-        let height = min(max(pointSize.height + 150, 520), visible.height * 0.85)
+        // 画布四周留白 72 + 底部悬浮控件让位 ~84 + 工具栏 52
+        let width = min(max(pointSize.width + 96, 860), visible.width * 0.85)
+        let height = min(max(pointSize.height + 190, 560), visible.height * 0.85)
 
         let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: width, height: height),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable,
                                           .fullSizeContentView],
                               backing: .buffered, defer: false)
         window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
+        window.toolbarStyle = .unified
         window.title = model.displayName
-        window.minSize = CGSize(width: 640, height: 420)
+        window.minSize = CGSize(width: 760, height: 460)
         window.contentView = hosting
         window.center()
         window.isReleasedWhenClosed = false
@@ -153,12 +157,25 @@ final class AnnotationEditorManager: NSObject {
                 let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
                 // 文字编辑态放行一切(输入框自己的 ⌘Z/Delete)
                 if model.editingTextID != nil { return }
+                // 提问框在打字时,编辑类按键归输入框:否则在框里按退格会删掉选中的
+                // 标注、⌘Z 撤的是画布而不是刚打的字。只在框里确有内容时放行——
+                // SwiftUI 会让首个输入框自动聚焦,空框也放行的话,开窗直接 ⌘C
+                // 会落进空输入框、图没复制上(同 c32b981 覆盖层 ⌘C 的教训)
+                if let field = box.window.firstResponder as? NSTextView {
+                    let isCopy = flags == [.command] && key == "c"
+                    let isTextEdit = (key == "z" && flags.contains(.command))
+                        || (flags.isEmpty && [51, 117, 53].contains(event.keyCode))
+                    if (isCopy && field.selectedRange().length > 0)
+                        || (isTextEdit && !field.string.isEmpty) {
+                        return
+                    }
+                }
                 switch (flags, key, event.keyCode) {
                 case ([.command], "z", _):
-                    if model.undoManager.canUndo { model.undoManager.undo() }
+                    model.undo()
                     consume = true
                 case ([.command, .shift], "z", _):
-                    if model.undoManager.canRedo { model.undoManager.redo() }
+                    model.redo()
                     consume = true
                 case ([.command], "c", _):
                     self.copyFlattened(itemID: box.item.id)

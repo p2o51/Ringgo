@@ -40,6 +40,71 @@ public final class SettingsStore: ObservableObject {
         }
     }
 
+    /// F25 录制格式(控制条上选,记住上次的选择)。
+    public enum RecordFormat: String, CaseIterable, Identifiable {
+        case video, gif, livePhoto
+        public var id: String { rawValue }
+        public var label: String {
+            switch self {
+            case .video: return L10n.t("record.format.video", "视频")
+            case .gif: return "GIF"
+            case .livePhoto: return L10n.t("record.format.live", "实况")
+            }
+        }
+        public var symbol: String {
+            switch self {
+            case .video: return "video"
+            case .gif: return "photo.stack"
+            case .livePhoto: return "livephoto"
+            }
+        }
+        /// GIF 天生没有声音;实况照片按 iPhone 习惯保留声音。
+        public var supportsAudio: Bool { self != .gif }
+    }
+
+    /// F25 视频编码:H.264 到处都能播(长边硬上限 4096);HEVC 同画质更小、支持 5K 原尺寸。
+    public enum RecordVideoCodec: String, CaseIterable, Identifiable {
+        case h264, hevc
+        public var id: String { rawValue }
+        public var label: String {
+            switch self {
+            case .h264: return L10n.t("settings.record.codec_h264", "H.264(兼容)")
+            case .hevc: return L10n.t("settings.record.codec_hevc", "HEVC(更小)")
+            }
+        }
+    }
+
+    /// F25 GIF 尺寸:标准 = 按点尺寸(1x,体积小);高清 = Retina 像素(2x)。
+    public enum RecordGIFScale: String, CaseIterable, Identifiable {
+        case standard, retina
+        public var id: String { rawValue }
+        public var label: String {
+            switch self {
+            case .standard: return L10n.t("settings.record.gif_scale_standard", "标准(1x)")
+            case .retina: return L10n.t("settings.record.gif_scale_retina", "高清(2x)")
+            }
+        }
+    }
+
+    /// F25 实况照片导出去向(用户拍板:设置里可选)。
+    public enum LivePhotoTarget: String, CaseIterable, Identifiable {
+        /// 苹果实况照片(JPEG + MOV 配对)存进「照片」App。
+        case photosLibrary
+        /// 单文件 Motion Photo(JPEG 末尾内嵌 MP4,Google 格式)。
+        case motionPhoto
+        case both
+        public var id: String { rawValue }
+        public var label: String {
+            switch self {
+            case .photosLibrary: return L10n.t("settings.record.live_photos", "存进「照片」App")
+            case .motionPhoto: return L10n.t("settings.record.live_motion", "单文件 Motion Photo")
+            case .both: return L10n.t("settings.record.live_both", "两者都要")
+            }
+        }
+        public var savesToPhotos: Bool { self != .motionPhoto }
+        public var writesMotionPhoto: Bool { self != .photosLibrary }
+    }
+
     private enum Keys {
         static let hotkeyKeyCode = "c2s.hotkeyKeyCode"
         static let hotkeyModifiers = "c2s.hotkeyModifiers"
@@ -61,6 +126,17 @@ public final class SettingsStore: ObservableObject {
         static let shotTrayCorner = "c2s.shotTrayCorner"
         static let shotTrayAutoDismiss = "c2s.shotTrayAutoDismiss"
         static let shotTrayAutoDismissSeconds = "c2s.shotTrayAutoDismissSeconds"
+        static let recordHotkeyKeyCode = "c2s.recordHotkeyKeyCode"
+        static let recordHotkeyModifiers = "c2s.recordHotkeyModifiers"
+        static let recordFormat = "c2s.recordFormat"
+        static let recordSystemAudio = "c2s.recordSystemAudio"
+        static let recordMicrophone = "c2s.recordMicrophone"
+        static let recordShowCursor = "c2s.recordShowCursor"
+        static let recordVideoFPS = "c2s.recordVideoFPS"
+        static let recordVideoCodec = "c2s.recordVideoCodec"
+        static let recordGIFFPS = "c2s.recordGIFFPS"
+        static let recordGIFScale = "c2s.recordGIFScale"
+        static let recordLivePhotoTarget = "c2s.recordLivePhotoTarget"
     }
 
     @Published public var hotkeyKeyCode: UInt32 = 1 {        // kVK_ANSI_S
@@ -137,6 +213,43 @@ public final class SettingsStore: ObservableObject {
     }
     @Published public var shotTrayAutoDismissSeconds: Int = 5 {
         didSet { persist(shotTrayAutoDismissSeconds, forKey: Keys.shotTrayAutoDismissSeconds) }
+    }
+
+    // MARK: - F25 录制(GIF / 视频 / 实况照片)
+
+    @Published public var recordHotkeyKeyCode: UInt32 = 22 {    // kVK_ANSI_6
+        didSet { persist(Int(recordHotkeyKeyCode), forKey: Keys.recordHotkeyKeyCode) }
+    }
+    @Published public var recordHotkeyModifiers: UInt32 = 768 { // cmd | shift(Carbon)
+        didSet { persist(Int(recordHotkeyModifiers), forKey: Keys.recordHotkeyModifiers) }
+    }
+    /// 上次在控制条上选的格式(下次框选沿用)。
+    @Published public var recordFormat: RecordFormat = .video {
+        didSet { persist(recordFormat.rawValue, forKey: Keys.recordFormat) }
+    }
+    @Published public var recordSystemAudio: Bool = false {
+        didSet { persist(recordSystemAudio, forKey: Keys.recordSystemAudio) }
+    }
+    @Published public var recordMicrophone: Bool = false {
+        didSet { persist(recordMicrophone, forKey: Keys.recordMicrophone) }
+    }
+    @Published public var recordShowCursor: Bool = true {
+        didSet { persist(recordShowCursor, forKey: Keys.recordShowCursor) }
+    }
+    @Published public var recordVideoFPS: Int = 60 {
+        didSet { persist(recordVideoFPS, forKey: Keys.recordVideoFPS) }
+    }
+    @Published public var recordVideoCodec: RecordVideoCodec = .h264 {
+        didSet { persist(recordVideoCodec.rawValue, forKey: Keys.recordVideoCodec) }
+    }
+    @Published public var recordGIFFPS: Int = 15 {
+        didSet { persist(recordGIFFPS, forKey: Keys.recordGIFFPS) }
+    }
+    @Published public var recordGIFScale: RecordGIFScale = .standard {
+        didSet { persist(recordGIFScale.rawValue, forKey: Keys.recordGIFScale) }
+    }
+    @Published public var recordLivePhotoTarget: LivePhotoTarget = .photosLibrary {
+        didSet { persist(recordLivePhotoTarget.rawValue, forKey: Keys.recordLivePhotoTarget) }
     }
 
     /// 落盘目录真源:设置为空时回落 ~/Pictures/Ringgo。
@@ -230,6 +343,45 @@ public final class SettingsStore: ObservableObject {
         if defaults.object(forKey: Keys.shotTrayAutoDismissSeconds) != nil {
             shotTrayAutoDismissSeconds = defaults.integer(forKey: Keys.shotTrayAutoDismissSeconds)
         }
+        if defaults.object(forKey: Keys.recordHotkeyKeyCode) != nil {
+            recordHotkeyKeyCode = UInt32(clamping: defaults.integer(forKey: Keys.recordHotkeyKeyCode))
+        }
+        if defaults.object(forKey: Keys.recordHotkeyModifiers) != nil {
+            recordHotkeyModifiers = UInt32(clamping: defaults.integer(forKey: Keys.recordHotkeyModifiers))
+        }
+        if let raw = defaults.string(forKey: Keys.recordFormat),
+           let restored = RecordFormat(rawValue: raw) {
+            recordFormat = restored
+        }
+        if defaults.object(forKey: Keys.recordSystemAudio) != nil {
+            recordSystemAudio = defaults.bool(forKey: Keys.recordSystemAudio)
+        }
+        if defaults.object(forKey: Keys.recordMicrophone) != nil {
+            recordMicrophone = defaults.bool(forKey: Keys.recordMicrophone)
+        }
+        if defaults.object(forKey: Keys.recordShowCursor) != nil {
+            recordShowCursor = defaults.bool(forKey: Keys.recordShowCursor)
+        }
+        if defaults.object(forKey: Keys.recordVideoFPS) != nil {
+            let fps = defaults.integer(forKey: Keys.recordVideoFPS)
+            recordVideoFPS = [30, 60].contains(fps) ? fps : 60
+        }
+        if let raw = defaults.string(forKey: Keys.recordVideoCodec),
+           let restored = RecordVideoCodec(rawValue: raw) {
+            recordVideoCodec = restored
+        }
+        if defaults.object(forKey: Keys.recordGIFFPS) != nil {
+            let fps = defaults.integer(forKey: Keys.recordGIFFPS)
+            recordGIFFPS = [10, 15, 20, 30].contains(fps) ? fps : 15
+        }
+        if let raw = defaults.string(forKey: Keys.recordGIFScale),
+           let restored = RecordGIFScale(rawValue: raw) {
+            recordGIFScale = restored
+        }
+        if let raw = defaults.string(forKey: Keys.recordLivePhotoTarget),
+           let restored = LivePhotoTarget(rawValue: raw) {
+            recordLivePhotoTarget = restored
+        }
         launchAtLogin = SMAppService.mainApp.status == .enabled
         isLoading = false
         applyAppearance()
@@ -242,7 +394,9 @@ public final class SettingsStore: ObservableObject {
                       chargeThresholdMs: 250,
                       doubleShiftEnabled: doubleShiftEnabled,
                       shotKeyCode: shotHotkeyKeyCode,
-                      shotCarbonModifiers: shotHotkeyModifiers)
+                      shotCarbonModifiers: shotHotkeyModifiers,
+                      recordKeyCode: recordHotkeyKeyCode,
+                      recordCarbonModifiers: recordHotkeyModifiers)
     }
 
     /// 跟随系统 = 置回 nil(还原系统外观)。

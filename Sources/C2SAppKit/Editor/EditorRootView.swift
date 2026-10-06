@@ -1,9 +1,12 @@
 import SwiftUI
 import C2SCore
 
-/// F22 标注编辑器主视图(spec S4,版式对齐 CleanShot、材质走 Ringgo 玻璃语言):
-/// 顶部工具行(工具 · 色板 · 粗细 · Save as/Done)/ 画布(预览 = 导出同一支笔)/
-/// 底部栏(缩放 · Drag Me · 拷贝/分享)。
+/// F22 标注编辑器主视图(spec S4,版式对齐 CleanShot、材质走 Ringgo 玻璃语言)。
+/// v2(2026-09-29 UI 现代化):
+/// - 原生统一工具栏(NSHostingView 场景桥接 .toolbars):红绿灯与工具同一行,
+///   去掉旧版「空标题栏 + 工具行 + AI 行」三层叠;macOS 26 自动得到 Liquid Glass。
+/// - 颜色/粗细收进一个样式钮(弹出面板),工具栏在窄窗口下也不溢出。
+/// - 画布底部三组悬浮玻璃控件:缩放 · AI(翻译/可视化/提问)· 导出(拖出/分享/钉图/拷贝)。
 struct EditorRootView: View {
     @ObservedObject var model: EditorModel
     let reduceEffects: Bool
@@ -20,26 +23,27 @@ struct EditorRootView: View {
     /// S5 提问:整图 + 问题(F11 整屏提问同机制)。
     var onAsk: (String) -> Void = { _ in }
 
-    /// S5 提问框(「提问」chip = 聚焦它)。
+    /// S5 提问框。
     @State private var askText = ""
     @FocusState private var askFocused: Bool
+    @State private var stylePopoverShown = false
 
     /// 文本编辑态焦点(中途插入的 TextField 不会自动成 first responder,
     /// 不管焦点的话「打字无处可去」,2026-07-17 审查)。
     @FocusState private var textFieldFocused: Bool
 
+    /// 画布留白:底部让出悬浮控件的高度,「适应」时图不被控件压住。
+    /// 手势坐标只用 top/leading 换算(见 pixelPoint)。
+    private static let canvasInsets = EdgeInsets(top: 28, leading: 36, bottom: 84, trailing: 36)
+
     var body: some View {
-        VStack(spacing: 0) {
-            toolbar
-            Divider().opacity(0.4)
-            aiRow
-            Divider().opacity(0.4)
+        ZStack(alignment: .bottom) {
             canvasArea
-            Divider().opacity(0.4)
-            bottomBar
+            floatingControls
         }
+        .background(EditorBackdrop().ignoresSafeArea())
+        .toolbar { editorToolbar }
         .disabled(model.isExporting)
-        .background(Color(nsColor: .windowBackgroundColor))
         .onChange(of: model.editingTextID) { _, editing in
             if editing != nil {
                 // 异步一拍等输入框挂进视图树再要焦点(呼出当帧要不到)
@@ -50,35 +54,30 @@ struct EditorRootView: View {
         }
     }
 
-    // MARK: - 顶部工具行
+    // MARK: - 工具栏(原生统一工具栏,经 sceneBridgingOptions 桥给 NSWindow)
 
-    private var toolbar: some View {
-        HStack(spacing: 10) {
-            Text(model.displayName)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .frame(maxWidth: 150, alignment: .leading)
-
-            Spacer(minLength: 4)
-
-            HStack(spacing: 2) {
-                ForEach(EditorTool.allCases) { tool in
-                    toolButton(tool)
-                }
+    @ToolbarContentBuilder
+    private var editorToolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .navigation) {
+            Button { model.undo() } label: {
+                Label(L10n.t("editor.undo", "撤销"), systemImage: "arrow.uturn.backward")
             }
-            .padding(3)
-            .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-
-            colorSwatches
-            strokePicker
-
-            Spacer(minLength: 4)
-
+            .help(L10n.t("editor.undo", "撤销"))
+            .disabled(!model.canUndo)
+            Button { model.redo() } label: {
+                Label(L10n.t("editor.redo", "重做"), systemImage: "arrow.uturn.forward")
+            }
+            .help(L10n.t("editor.redo", "重做"))
+            .disabled(!model.canRedo)
+        }
+        ToolbarItem(placement: .principal) {
+            toolStrip
+        }
+        ToolbarItem(placement: .principal) {
+            styleButton
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
             Button(L10n.t("editor.save_as", "另存为…")) { onSaveAs() }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
             Button(action: onDone) {
                 if model.isExporting {
                     ProgressView().controlSize(.small)
@@ -87,12 +86,18 @@ struct EditorRootView: View {
                 }
             }
             .buttonStyle(.borderedProminent)
-            .controlSize(.small)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(.bar)
+    }
+
+    private var toolStrip: some View {
+        HStack(spacing: 1) {
+            ForEach(EditorTool.allCases) { tool in
+                toolButton(tool)
+            }
+        }
+        .padding(2)
+        .modifier(LegacyToolbarGroupBackground())
     }
 
     private func toolButton(_ tool: EditorTool) -> some View {
@@ -103,107 +108,51 @@ struct EditorRootView: View {
             if tool != .select { model.selectedID = nil }
         } label: {
             Image(systemName: tool.symbol)
-                .font(.system(size: 12, weight: .medium))
-                .frame(width: 26, height: 22)
+                .font(.system(size: 13, weight: .medium))
+                // 部分符号有本地化变体(textformat 在中文下渲染成「格式」两个字),
+                // 工具条要的是图形,固定取拉丁变体
+                .environment(\.locale, Locale(identifier: "en_US"))
+                .frame(width: 30, height: 24)
                 .foregroundStyle(active ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
-                .background(active ? Color.accentColor.opacity(0.16) : .clear,
-                            in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .background(active ? Color.accentColor.opacity(0.18) : .clear,
+                            in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
         .buttonStyle(.plain)
         .help(tool.label)
         .accessibilityLabel(tool.label)
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 
-    // MARK: - S5 AI 行(工具栏下细行,Ringgo 灵魂位:发出去的是含标注压平的当前画布)
+    // MARK: 样式钮(颜色 + 粗细,弹出面板)
 
-    private var aiRow: some View {
-        HStack(spacing: 6) {
-            aiChip(icon: "translate",
-                   label: L10n.t("editor.ai.translate", "翻译整图")) { onAIPrompt(.translate) }
-            aiChip(icon: "bubble.left.and.text.bubble.right",
-                   label: L10n.t("editor.ai.ask", "提问")) { askFocused = true }
-            aiChip(icon: "chart.bar.xaxis",
-                   label: L10n.t("common.visualize", "可视化")) { onAIPrompt(.visualize) }
-
-            TextField(L10n.t("editor.ai.placeholder", "问点什么,图和问题一起发出去…"),
-                      text: $askText)
-                .textFieldStyle(.plain)
-                .font(.system(size: 12))
-                .focused($askFocused)
-                .onSubmit {
-                    let text = askText.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !text.isEmpty else { return }
-                    onAsk(text)
-                    askText = ""
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(.background.opacity(0.5), in: Capsule())
-                .overlay(Capsule().strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(.bar)
+    private var currentColor: Color {
+        Color(red: model.color.red, green: model.color.green, blue: model.color.blue)
     }
 
-    private func aiChip(icon: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 11, weight: .medium))
-                Text(label).font(.system(size: 11, weight: .medium))
+    private var styleButton: some View {
+        Button {
+            stylePopoverShown.toggle()
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(currentColor)
+                    .frame(width: 18, height: 18)
+                    .overlay(Circle().strokeBorder(Color.primary.opacity(0.22), lineWidth: 0.5))
+                // 线宽角标:中心白点大小随粗细档变
+                Circle()
+                    .fill(model.color == .presetWhite ? Color.black.opacity(0.55) : .white.opacity(0.9))
+                    .frame(width: CGFloat(3 + model.strokeLevel * 2),
+                           height: CGFloat(3 + model.strokeLevel * 2))
             }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(.quaternary.opacity(0.5), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
+            .frame(width: 30, height: 24)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    private static let palette: [AnnotationColor] = [
-        .presetRed, .presetYellow, .presetGreen, .presetBlue, .presetBlack, .presetWhite,
-    ]
-
-    private var colorSwatches: some View {
-        HStack(spacing: 5) {
-            ForEach(Array(Self.palette.enumerated()), id: \.offset) { _, preset in
-                let selected = model.color == preset
-                Button {
-                    model.color = preset
-                    applyStyleToSelection()
-                } label: {
-                    Circle()
-                        .fill(Color(red: preset.red, green: preset.green, blue: preset.blue))
-                        .frame(width: 14, height: 14)
-                        .overlay(Circle().strokeBorder(.white.opacity(0.6), lineWidth: 0.5))
-                        .overlay {
-                            if selected {
-                                Circle().strokeBorder(Color.accentColor, lineWidth: 2).padding(-3)
-                            }
-                        }
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.horizontal, 4)
-    }
-
-    private var strokePicker: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<3, id: \.self) { level in
-                let selected = model.strokeLevel == level
-                Button {
-                    model.strokeLevel = level
-                    applyStyleToSelection()
-                } label: {
-                    Circle()
-                        .fill(selected ? Color.accentColor : Color.secondary.opacity(0.7))
-                        .frame(width: CGFloat(4 + level * 3), height: CGFloat(4 + level * 3))
-                        .frame(width: 16, height: 16)
-                }
-                .buttonStyle(.plain)
-                .help(L10n.t("editor.stroke", "粗细"))
-            }
+        .help(L10n.t("editor.style", "颜色与粗细"))
+        .accessibilityLabel(L10n.t("editor.style", "颜色与粗细"))
+        .popover(isPresented: $stylePopoverShown, arrowEdge: .bottom) {
+            EditorStylePalette(model: model, onChange: applyStyleToSelection)
         }
     }
 
@@ -237,18 +186,22 @@ struct EditorRootView: View {
                 canvasContent
                     .frame(minWidth: geo.size.width, minHeight: geo.size.height)
             }
-            .onAppear { model.fitPercent = fit }
+            .scrollIndicators(.automatic)
+            .onAppear { updateFit(fit) }
             .onChange(of: geo.size) { _, newSize in
-                model.fitPercent = fitZoomPercent(available: newSize)
+                updateFit(fitZoomPercent(available: newSize))
             }
         }
-        .background(Color(nsColor: .underPageBackgroundColor))
+    }
+
+    private func updateFit(_ fit: CGFloat) {
+        if abs(model.fitPercent - fit) > 0.01 { model.fitPercent = fit }
     }
 
     private func fitZoomPercent(available: CGSize) -> CGFloat {
-        let margin: CGFloat = 48
-        let w = max(100, available.width - margin)
-        let h = max(100, available.height - margin)
+        let insets = Self.canvasInsets
+        let w = max(100, available.width - insets.leading - insets.trailing)
+        let h = max(100, available.height - insets.top - insets.bottom)
         let pointW = pixelSize.width / model.pixelsPerPoint
         let pointH = pixelSize.height / model.pixelsPerPoint
         let scale = min(w / max(pointW, 1), h / max(pointH, 1), 1)
@@ -266,11 +219,15 @@ struct EditorRootView: View {
         }
         .frame(width: width, height: height)
         .background(
-            RoundedRectangle(cornerRadius: 2)
+            Rectangle()
                 .fill(Color.black.opacity(0.001)) // 稳定命中区
         )
-        .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
-        .padding(24)
+        // 图片「纸张」:hairline 描边在白底截图上也分得出边界,投影分两层(贴边 + 弥散)
+        .overlay(Rectangle().strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5)
+            .allowsHitTesting(false))
+        .shadow(color: .black.opacity(0.10), radius: 1.5, y: 1)
+        .shadow(color: .black.opacity(0.16), radius: 18, y: 8)
+        .padding(Self.canvasInsets)
         .contentShape(Rectangle())
         .gesture(canvasGesture)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
@@ -391,10 +348,10 @@ struct EditorRootView: View {
             }
     }
 
-    /// 画布 padding(24)内的手势坐标 → 图像像素(钳进图内)。
+    /// 画布留白(canvasInsets)内的手势坐标 → 图像像素(钳进图内)。
     private func pixelPoint(_ location: CGPoint) -> CGPoint {
-        let x = (location.x - 24) / zoom
-        let y = (location.y - 24) / zoom
+        let x = (location.x - Self.canvasInsets.leading) / zoom
+        let y = (location.y - Self.canvasInsets.top) / zoom
         return CGPoint(x: min(max(0, x), pixelSize.width),
                        y: min(max(0, y), pixelSize.height))
     }
@@ -440,6 +397,8 @@ struct EditorRootView: View {
 
     private func beginGesture(at start: CGPoint) {
         model.commitTextEditing()
+        // 点画布 = 离开提问框:否则焦点一直留在框里,退格/⌘Z 会被当成打字
+        askFocused = false
         if model.tool == .select {
             let hit = model.document.hitTest(at: start, tolerance: model.hitTolerance(zoom: zoom))
             if let hit {
@@ -533,77 +492,322 @@ struct EditorRootView: View {
                width: abs(a.x - b.x), height: abs(a.y - b.y))
     }
 
-    // MARK: - 底部栏
+    // MARK: - 底部悬浮控件(缩放 · AI · 导出)
 
-    private var bottomBar: some View {
-        HStack(spacing: 8) {
-            HStack(spacing: 2) {
-                Button { model.stepZoom(-1) } label: { Image(systemName: "minus") }
-                    .buttonStyle(.borderless)
+    private var floatingControls: some View {
+        ZStack(alignment: .bottom) {
+            HStack(alignment: .bottom, spacing: 8) {
+                zoomCapsule
+                if model.document.cropRect != nil {
+                    Button(L10n.t("editor.crop_reset", "取消裁剪")) { model.setCrop(nil) }
+                        .buttonStyle(EditorCapsuleButtonStyle())
+                }
+                Spacer(minLength: 0)
+                exportCapsule
+            }
+            // 中间的 AI 条让开两侧控件,窗口窄时自己收窄输入框
+            aiCapsule
+                .frame(maxWidth: 440)
+                .padding(.horizontal, 214)
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 14)
+    }
+
+    private var zoomCapsule: some View {
+        HStack(spacing: 0) {
+            EditorIconButton(systemImage: "minus", label: L10n.t("editor.zoom_out", "缩小")) {
+                model.stepZoom(-1)
+            }
+            Button {
+                model.zoomToFit()
+            } label: {
                 Text(verbatim: "\(Int((model.zoomPercent ?? model.fitPercent).rounded()))%")
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    .frame(width: 44)
-                Button { model.stepZoom(1) } label: { Image(systemName: "plus") }
-                    .buttonStyle(.borderless)
-                Button(L10n.t("editor.zoom_fit", "适应")) { model.zoomToFit() }
-                    .buttonStyle(.borderless)
-                    .font(.system(size: 11))
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .frame(minWidth: 42, minHeight: 28)
+                    .contentShape(Rectangle())
             }
-
-            if model.document.cropRect != nil {
-                Button(L10n.t("editor.crop_reset", "取消裁剪")) { model.setCrop(nil) }
-                    .buttonStyle(.borderless)
-                    .font(.system(size: 11))
+            .buttonStyle(.plain)
+            .help(L10n.t("editor.zoom_fit", "适应"))
+            EditorIconButton(systemImage: "plus", label: L10n.t("editor.zoom_in", "放大")) {
+                model.stepZoom(1)
             }
+        }
+        .padding(3)
+        .editorFloatingGlass()
+    }
 
-            Spacer()
+    private var aiCapsule: some View {
+        HStack(spacing: 2) {
+            EditorIconButton(systemImage: "translate",
+                             label: L10n.t("editor.ai.translate", "翻译整图")) {
+                onAIPrompt(.translate)
+            }
+            EditorIconButton(systemImage: "chart.bar.xaxis",
+                             label: L10n.t("common.visualize", "可视化")) {
+                onAIPrompt(.visualize)
+            }
+            Rectangle()
+                .fill(Color.primary.opacity(0.14))
+                .frame(width: 0.5, height: 18)
+                .padding(.horizontal, 4)
+            TextField(L10n.t("editor.ai.placeholder", "问点什么,图和问题一起发出去…"),
+                      text: $askText)
+                .textFieldStyle(.plain)
+                .font(.system(size: 12.5))
+                .focused($askFocused)
+                .onSubmit(submitAsk)
+                .accessibilityLabel(L10n.t("editor.ai.ask", "提问"))
+            let canSend = !askText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            Button(action: submitAsk) {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(canSend ? Color.white : Color.secondary)
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(canSend ? Color.accentColor : Color.primary.opacity(0.08)))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!canSend)
+            .help(L10n.t("editor.ai.send", "发送"))
+            .accessibilityLabel(L10n.t("editor.ai.send", "发送"))
+            .animation(.easeOut(duration: 0.15), value: canSend)
+        }
+        .padding(.leading, 3)
+        .padding(.trailing, 5)
+        .padding(.vertical, 3)
+        .editorFloatingGlass()
+    }
 
+    private func submitAsk() {
+        let text = askText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        onAsk(text)
+        askText = ""
+    }
+
+    private var exportCapsule: some View {
+        HStack(spacing: 2) {
             EditorDragMePill(provideFileURL: provideDragFileURL)
-
-            Spacer()
-
+            Rectangle()
+                .fill(Color.primary.opacity(0.14))
+                .frame(width: 0.5, height: 18)
+                .padding(.horizontal, 3)
             // 角标顺序对齐 spec S4:📤 分享 · 📌 钉图 · ⧉ 拷贝
             GeometryReader { geo in
-                Button {
+                EditorIconButton(systemImage: "square.and.arrow.up",
+                                 label: L10n.t("editor.share", "分享…")) {
                     onShare(geo.frame(in: .global))
-                } label: { Image(systemName: "square.and.arrow.up") }
-                    .buttonStyle(.borderless)
-                    .help(L10n.t("editor.share", "分享…"))
-                    .frame(maxHeight: .infinity)
+                }
             }
-            .frame(width: 24, height: 24)
-            Button {
-                onPin()
-            } label: { Image(systemName: "pin") }
-                .buttonStyle(.borderless)
-                .help(L10n.t("editor.pin", "钉在屏幕上"))
-            Button {
-                onCopy()
-            } label: { Image(systemName: "doc.on.doc") }
-                .buttonStyle(.borderless)
-                .help(L10n.t("editor.copy", "拷贝"))
+            .frame(width: 28, height: 28)
+            EditorIconButton(systemImage: "pin", label: L10n.t("editor.pin", "钉在屏幕上"),
+                             action: onPin)
+            EditorIconButton(systemImage: "doc.on.doc", label: L10n.t("editor.copy", "拷贝"),
+                             action: onCopy)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(.bar)
+        .padding(3)
+        .editorFloatingGlass()
     }
 }
 
-/// 「≡ Drag Me ≡」拖出胶囊(spec S4:机制同托盘拖出——压平写临时文件拖 URL)。
+// MARK: - 编辑器零件
+
+/// 样式弹出面板:一行色板 + 一行粗细档。宽度由色板行推出来——写死数字的话
+/// 色板加宽/加色就会被面板截断(v2 首版写死 206,实际要 236,右侧色块被切)。
+struct EditorStylePalette: View {
+    @ObservedObject var model: EditorModel
+    var onChange: () -> Void = {}
+
+    static let palette: [AnnotationColor] = [
+        .presetRed, .presetYellow, .presetGreen, .presetBlue, .presetBlack, .presetWhite,
+    ]
+    private static let swatchSize: CGFloat = 22
+    /// 色块外圈给选中环留的空隙。
+    private static let ringInset: CGFloat = 3
+    private static let spacing: CGFloat = 8
+    static var contentWidth: CGFloat {
+        let cell = swatchSize + ringInset * 2
+        let count = CGFloat(palette.count)
+        return cell * count + spacing * (count - 1)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: Self.spacing) {
+                ForEach(Array(Self.palette.enumerated()), id: \.offset) { _, preset in
+                    swatch(preset)
+                }
+            }
+            Divider()
+            HStack(spacing: 6) {
+                ForEach(0..<3, id: \.self) { level in
+                    strokeOption(level)
+                }
+            }
+        }
+        .frame(width: Self.contentWidth)
+        .padding(14)
+    }
+
+    private func swatch(_ preset: AnnotationColor) -> some View {
+        let selected = model.color == preset
+        return Button {
+            model.color = preset
+            onChange()
+        } label: {
+            Circle()
+                .fill(Color(red: preset.red, green: preset.green, blue: preset.blue))
+                .frame(width: Self.swatchSize, height: Self.swatchSize)
+                // 白/黑色块在同色背景上要有边,旧版白边白底直接隐身
+                .overlay(Circle().strokeBorder(Color.primary.opacity(0.18), lineWidth: 0.5))
+                .padding(Self.ringInset)
+                .overlay {
+                    Circle()
+                        .strokeBorder(Color.accentColor, lineWidth: 2)
+                        .opacity(selected ? 1 : 0)
+                }
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func strokeOption(_ level: Int) -> some View {
+        let selected = model.strokeLevel == level
+        return Button {
+            model.strokeLevel = level
+            onChange()
+        } label: {
+            Capsule()
+                .fill(selected ? Color.accentColor : Color.primary.opacity(0.75))
+                .frame(width: 30, height: CGFloat(2 + level * 3))
+                .frame(maxWidth: .infinity, minHeight: 30)
+                .background(selected ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.05),
+                            in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(L10n.t("editor.stroke", "粗细"))
+    }
+}
+
+
+/// 画布底:浅/深自适应的中性色 + 极淡点阵(「这是一块画布」的质感,不抢图)。
+private struct EditorBackdrop: View {
+    var body: some View {
+        ZStack {
+            Color(nsColor: NSColor(name: nil) { appearance in
+                appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                    ? NSColor(white: 0.115, alpha: 1)
+                    : NSColor(white: 0.925, alpha: 1)
+            })
+            Rectangle()
+                .fill(ImagePaint(image: Image(nsImage: Self.dotTile), scale: 1))
+                .opacity(0.9)
+        }
+    }
+
+    /// 18pt 一格的点阵瓦片;drawingHandler 在每次绘制时按当前外观取色,深浅色切换自动跟随。
+    private static let dotTile: NSImage = NSImage(size: CGSize(width: 18, height: 18),
+                                                  flipped: false) { rect in
+        NSColor.labelColor.withAlphaComponent(0.09).setFill()
+        NSBezierPath(ovalIn: CGRect(x: rect.midX - 0.75, y: rect.midY - 0.75,
+                                    width: 1.5, height: 1.5)).fill()
+        return true
+    }
+}
+
+/// 悬浮控件里的圆形图标钮(28pt 命中区,悬停淡底,按下微缩)。
+private struct EditorIconButton: View {
+    let systemImage: String
+    let label: String
+    let action: () -> Void
+
+    @State private var hovered = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 12.5, weight: .medium))
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(Color.primary.opacity(hovered && isEnabled ? 0.09 : 0)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(EditorPressStyle())
+        .onHover { hovered = $0 }
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct EditorPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.9 : 1)
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// 独立小胶囊按钮(「取消裁剪」这类临时出现的动作)。
+private struct EditorCapsuleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 11.5, weight: .medium))
+            .padding(.horizontal, 12)
+            .frame(height: 34)
+            .editorFloatingGlass()
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// macOS 26 以前工具栏不会给自定义视图套玻璃底,补一层浅底让工具条成组;
+/// 26+ 系统自带的 Liquid Glass 胶囊已经成组,不再叠第二层。
+private struct LegacyToolbarGroupBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content
+        } else {
+            content.background(Color.primary.opacity(0.06),
+                               in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        }
+    }
+}
+
+private extension View {
+    /// 画布上的悬浮玻璃胶囊:macOS 26+ Liquid Glass,旧系统薄材质 + hairline + 软投影。
+    @ViewBuilder
+    func editorFloatingGlass() -> some View {
+        if #available(macOS 26.0, *) {
+            glassEffect(.regular, in: Capsule())
+        } else {
+            background(.regularMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+        }
+    }
+}
+
+/// 「Drag Me」拖出把手(spec S4:机制同托盘拖出——压平写临时文件拖 URL)。
 private struct EditorDragMePill: View {
     let provideFileURL: () -> URL?
 
     var body: some View {
         EditorDragSurface(provideFileURL: provideFileURL) {
-            Text(L10n.t("editor.drag_me", "≡ 拖我 ≡"))
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 4)
-                .background(.regularMaterial, in: Capsule())
-                .overlay(Capsule().strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
+            HStack(spacing: 5) {
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(size: 10, weight: .semibold))
+                Text(L10n.t("editor.drag_me", "拖我"))
+                    .font(.system(size: 11.5, weight: .medium))
+            }
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 10)
+            .frame(height: 28)
         }
         .fixedSize()
+        .help(L10n.t("editor.drag_me", "拖我"))
     }
 }
 

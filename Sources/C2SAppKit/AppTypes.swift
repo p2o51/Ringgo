@@ -18,6 +18,10 @@ public enum TriggerEvent: Sendable, Equatable {
     case shotMenu
     /// F20 截图模式:直拍当前屏全屏(菜单栏「截取全屏」/ c2s://shot?mode=full,不进覆盖层)。
     case shotFullScreen
+    /// F25 录制:全局热键(默认 ⌘⇧6)。框选前 = 进框选;就绪 = 开始;录制中 = 停止。
+    case recordHotkey
+    /// F25 录制:菜单栏「录制屏幕」/ c2s://record。
+    case recordMenu
 }
 
 /// 覆盖层模式(spec §1/§8):热键定意图,共享底座、平行模式。
@@ -25,6 +29,8 @@ public enum TriggerEvent: Sendable, Equatable {
 public enum OverlayMode: Sendable, Equatable {
     case search
     case shot
+    /// F25 录制框选:复用截图覆盖层的拖拽/点窗/⏎ 全屏,选完不拍照而是进录制就绪。
+    case record
 }
 
 /// 触发配置(SettingsStore → HotkeyManager)。
@@ -41,6 +47,9 @@ public struct TriggerConfig: Equatable, Sendable {
     public var shotKeyCode: UInt32
     /// F20 截图热键修饰键(默认 ⌘⇧,避开系统占用的 ⌘⇧3/4/5)。
     public var shotCarbonModifiers: UInt32
+    /// F25 录制热键(默认 22 = kVK_ANSI_6,紧挨系统 ⌘⇧5 录屏)。
+    public var recordKeyCode: UInt32
+    public var recordCarbonModifiers: UInt32
 
     public init(keyCode: UInt32 = 1,
                 carbonModifiers: UInt32 = 768,
@@ -48,7 +57,9 @@ public struct TriggerConfig: Equatable, Sendable {
                 chargeThresholdMs: Int = 250,
                 doubleShiftEnabled: Bool = false,
                 shotKeyCode: UInt32 = 7,
-                shotCarbonModifiers: UInt32 = 768) {
+                shotCarbonModifiers: UInt32 = 768,
+                recordKeyCode: UInt32 = 22,
+                recordCarbonModifiers: UInt32 = 768) {
         self.keyCode = keyCode
         self.carbonModifiers = carbonModifiers
         self.chargeEnabled = chargeEnabled
@@ -56,6 +67,8 @@ public struct TriggerConfig: Equatable, Sendable {
         self.doubleShiftEnabled = doubleShiftEnabled
         self.shotKeyCode = shotKeyCode
         self.shotCarbonModifiers = shotCarbonModifiers
+        self.recordKeyCode = recordKeyCode
+        self.recordCarbonModifiers = recordCarbonModifiers
     }
 }
 

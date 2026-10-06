@@ -179,9 +179,14 @@ public final class OverlayWindowController {
 
     /// F20 截图模式覆盖层(spec §8 平行模式):精简根视图,跳过 sheet/工具条/翻译装配;
     /// Esc 复用同一 onDismiss 通道,⏎ 由键盘监听按 mode 分发。
+    /// - Parameters:
+    ///   - hint: 底部提示文案(nil = 截图默认文案;F25 录制框选传自己的)。
+    ///   - flash: 快门闪白(录制框选不是「拍」,关掉)。
     public func presentShot(capture: CaptureResult,
                             callbacks: ShotCallbacks,
-                            reduceEffects: Bool) {
+                            reduceEffects: Bool,
+                            hint: String? = nil,
+                            flash: Bool = true) {
         self.mode = .shot
         self.context = capture.context
         self.reduceEffects = reduceEffects
@@ -192,14 +197,15 @@ public final class OverlayWindowController {
 
         shotViewModel.reset()
         shotViewModel.prepare(viewport: capture.context.pointSize)
-        shotViewModel.reduceMotion = shouldReduceMotion
+        shotViewModel.reduceMotion = shouldReduceMotion || !flash
         shotViewModel.onRegion = callbacks.onRegion
         shotViewModel.onWindow = callbacks.onWindow
         shotViewModel.onFullScreen = callbacks.onFullScreen
 
         let root = ShotOverlayRootView(capture: capture,
                                        viewModel: shotViewModel,
-                                       reduceEffects: reduceEffects)
+                                       reduceEffects: reduceEffects,
+                                       hint: hint)
         mountAndShow(root: AnyView(root), screenFrame: capture.context.screenFrame)
     }
 

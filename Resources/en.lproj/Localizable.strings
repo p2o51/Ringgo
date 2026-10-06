@@ -108,14 +108,26 @@
 "editor.text_placeholder" = "Type text…";
 /* F22 zoom-to-fit button */
 "editor.zoom_fit" = "Fit";
+/* F22 floating zoom control tooltip */
+"editor.zoom_in" = "Zoom In";
+/* F22 floating zoom control tooltip */
+"editor.zoom_out" = "Zoom Out";
+/* F22 toolbar style button (opens palette popover) */
+"editor.style" = "Color & Stroke";
+/* F22 toolbar undo button */
+"editor.undo" = "Undo";
+/* F22 toolbar redo button */
+"editor.redo" = "Redo";
+/* S5 editor ask field send button */
+"editor.ai.send" = "Send";
 /* F22 bottom bar button when cropRect set */
 "editor.crop_reset" = "Clear Crop";
 /* F22 bottom bar tooltip */
 "editor.copy" = "Copy";
 /* F22 bottom bar tooltip */
 "editor.share" = "Share…";
-/* F22 bottom bar drag-out pill */
-"editor.drag_me" = "≡ Drag Me ≡";
+/* F22 floating drag-out handle (grip icon drawn separately) */
+"editor.drag_me" = "Drag Me";
 /* F22 undo action name */
 "editor.undo.add" = "Add Annotation";
 /* F22 undo action name */
@@ -138,7 +150,7 @@
 "editor.pin" = "Pin to Screen";
 /* S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode */
 "editor.ai.translate" = "Translate Image";
-/* S5 editor AI chip: focuses the ask field */
+/* S5 editor ask field accessibility label */
 "editor.ai.ask" = "Ask";
 /* S5 editor AI row ask-field placeholder */
 "editor.ai.placeholder" = "Ask anything — sent together with the image…";
@@ -289,7 +301,7 @@
 /* permission row title */
 "settings.perm.screen_title" = "Screen Recording";
 /* permission row detail */
-"settings.perm.screen_detail" = "Captures a single frame of the screen when you start a selection. No video is recorded and nothing is uploaded automatically.";
+"settings.perm.screen_detail" = "Selections and screenshots capture a single frame; the screen is only recorded after you press Record. Nothing is uploaded automatically.";
 /* hint row */
 "settings.perm.screen_restart_hint" = "After allowing, restart Ringgo for it to take effect.";
 /* section header */
@@ -333,7 +345,7 @@
 /* card title */
 "welcome.perm.title" = "Screen Recording Permission";
 /* card detail */
-"welcome.perm.detail" = "Captures a single frame only when you activate it. No video is recorded and nothing is uploaded automatically.";
+"welcome.perm.detail" = "Captures a single frame only when you activate it; the screen is only recorded after you press Record. Nothing is uploaded automatically.";
 /* button */
 "welcome.perm.authorize" = "Allow…";
 /* hint row */
@@ -504,3 +516,129 @@
 "multitouch.err.init_failed" = "Three-finger touch initialization failed.";
 /* error description */
 "lens.err.encoding_failed" = "Image encoding failed.";
+/* generic toggle a11y value */
+"common.on" = "On";
+/* generic toggle a11y value */
+"common.off" = "Off";
+/* F25 record hotkey registration failure */
+"hotkey.err.register_record" = "Couldn't register the recording shortcut (OSStatus %d). Another app may be using it — pick a different one in Settings.";
+/* F25 menu bar item */
+"menu.record" = "Record Screen…";
+/* F25 menu bar item while recording */
+"menu.record_stop" = "Stop Recording";
+/* F25 control bar × tooltip */
+"record.cancel" = "Cancel (Esc)";
+/* F25 control bar / settings toggle */
+"record.cursor" = "Show Cursor";
+/* F25 control bar trash tooltip */
+"record.discard" = "Discard Recording";
+/* F25 export failure; %@ = GIF/JPEG/MP4… */
+"record.err.encode" = "Couldn't create the %@.";
+/* F25 recorder: no frames */
+"record.err.no_frames" = "Nothing was recorded.";
+/* F25 exporter: no video track */
+"record.err.no_video" = "The recording has no video.";
+/* F25 Photos add-only permission denied */
+"record.err.photos_denied" = "Ringgo can't add to Photos, so the Live Photo wasn't saved there. You can allow it in System Settings → Privacy & Security → Photos.";
+/* F25 Photos write failed */
+"record.err.photos_failed" = "Couldn't save the Live Photo to Photos.";
+/* F25 error alert title */
+"record.err.title" = "Recording ran into a problem";
+/* F25 AVAssetWriter setup failed */
+"record.err.writer_setup" = "Couldn't create the recording file.";
+/* F25 AVAssetWriter append/finish failed */
+"record.err.writing" = "Couldn't write the recording.";
+/* F25 control bar while exporting */
+"record.finishing_gif" = "Creating GIF…";
+/* F25 control bar while exporting */
+"record.finishing_live" = "Creating Live Photo…";
+/* F25 control bar while exporting */
+"record.finishing_video" = "Saving video…";
+/* F25 format segment (short) */
+"record.format.live" = "Live";
+/* F25 Live segment tooltip */
+"record.format.live_help" = "Live Photo: about 3 seconds works best; the key photo is taken from the middle";
+/* F25 format segment / settings section */
+"record.format.video" = "Video";
+/* F25 selection overlay hint pill */
+"record.hint" = "Drag to select an area · Click to record a window · ⏎ Full screen · Esc to cancel";
+/* F25 mic permission denied */
+"record.mic_denied" = "Ringgo doesn't have microphone access. You can allow it in System Settings → Privacy & Security → Microphone.";
+/* F25 control bar toggle */
+"record.microphone" = "Microphone";
+/* F25 mic toggle disabled tooltip */
+"record.microphone_requires_15" = "Recording the microphone requires macOS 15 or later";
+/* F25 control bar */
+"record.pause" = "Pause";
+/* F25 preview window button */
+"record.preview.trim" = "Trim";
+/* F25 preview trim tooltip */
+"record.preview.trim_help" = "Drag the yellow handles to trim the start and end; the file is replaced when you're done";
+/* F25 control bar */
+"record.restart" = "Restart";
+/* F25 control bar */
+"record.resume" = "Resume";
+/* F25 control bar primary button */
+"record.start" = "Record";
+/* F25 control bar tooltip */
+"record.start_help" = "Start recording (⏎)";
+/* F25 menu bar status item tooltip */
+"record.status_tooltip" = "Recording · Click to stop";
+/* F25 control bar / status item */
+"record.stop" = "Stop";
+/* F25 control bar tooltip */
+"record.stop_help" = "Stop recording (or press the recording shortcut again)";
+/* F25 control bar toggle */
+"record.system_audio" = "System Audio";
+/* hotkey recorder conflict */
+"settings.hotkey_conflict_record" = "That's already the recording shortcut — pick another.";
+/* F25 settings caption */
+"settings.record.codec_caption" = "H.264 plays everywhere (long side up to 4096 px). HEVC files are smaller and can record a 5K screen at full size.";
+/* F25 codec segment */
+"settings.record.codec_h264" = "H.264 (Compatible)";
+/* F25 codec segment */
+"settings.record.codec_hevc" = "HEVC (Smaller)";
+/* F25 settings */
+"settings.record.codec_label" = "Codec";
+/* F25 settings */
+"settings.record.fps_label" = "Frame Rate";
+/* F25 settings caption */
+"settings.record.gif_caption" = "Identical frames are merged automatically, so mostly-still recordings get much smaller. GIFs have no sound.";
+/* F25 settings */
+"settings.record.gif_scale_label" = "Size";
+/* F25 GIF scale segment */
+"settings.record.gif_scale_retina" = "Sharp (2x)";
+/* F25 GIF scale segment */
+"settings.record.gif_scale_standard" = "Standard (1x)";
+/* F25 settings caption */
+"settings.record.hotkey_caption" = "Select an area, then pick a format on the control bar. Press again while recording to stop. You can also start from the menu bar icon.";
+/* F25 settings */
+"settings.record.hotkey_label" = "Recording Shortcut";
+/* F25 settings */
+"settings.record.hotkey_reset" = "Reset to ⌘⇧6";
+/* F25 Live Photo target */
+"settings.record.live_both" = "Both";
+/* F25 settings caption */
+"settings.record.live_both_caption" = "Saves to Photos and also puts a single-file Motion Photo in your screenshots folder.";
+/* F25 settings */
+"settings.record.live_label" = "Save To";
+/* F25 Live Photo target */
+"settings.record.live_motion" = "Single-file Motion Photo";
+/* F25 settings caption */
+"settings.record.live_motion_caption" = "One .jpg with the video embedded — easy to share. Google Photos and Android play it; Apple Photos shows it as a still image.";
+/* F25 Live Photo target */
+"settings.record.live_photos" = "Photos App";
+/* F25 settings caption */
+"settings.record.live_photos_caption" = "Plays when you press and hold on Apple devices and syncs to your iPhone via iCloud. The first time, you'll be asked to allow adding to Photos.";
+/* F25 settings caption */
+"settings.record.output_caption" = "Recordings are saved to the same folder as screenshots and follow the same file name template, auto-save and clipboard settings.";
+/* F25 settings section */
+"settings.record.section.live" = "Live Photos";
+/* F25 settings section */
+"settings.record.section.trigger" = "Recording";
+/* settings tab */
+"settings.tab.recording" = "Recording";
+/* F25 tray action for Live Photo saved only to Photos */
+"tray.open_photos" = "View in Photos";
+/* F25 tray action / context menu for recordings */
+"tray.preview" = "Preview";
