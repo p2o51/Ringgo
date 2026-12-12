@@ -10,6 +10,8 @@ struct ShotOverlayRootView: View {
     let reduceEffects: Bool
     /// 底部提示(nil = 截图默认;F25 录制框选有自己的文案)。
     var hint: String? = nil
+    /// 画布右键 = 退出(同 Esc);nil = 设置里关掉了「右键退出」。
+    var onRightClickCanvas: (() -> Void)? = nil
 
     @State private var flashOpacity: Double = 0
 
@@ -124,5 +126,6 @@ struct ShotOverlayRootView: View {
                 case .ended: viewModel.hoverPoint = nil
                 }
             }
+            .overlay { if let onRightClickCanvas { RightClickCatcher(action: onRightClickCanvas) } }
     }
 }

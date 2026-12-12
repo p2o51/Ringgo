@@ -25,6 +25,8 @@ struct OverlayRootView: View {
     var onCustomTool: (ToolDefinition) -> Void = { _ in }
     /// F24 📸:退出覆盖层并把选区送进截图标注编辑器。
     var onShootSelection: (CGRect) -> Void = { _ in }
+    /// 画布右键 = 退出(同 Esc);nil = 设置里关掉了「右键退出」。
+    var onRightClickCanvas: (() -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 图片选区「编辑」内联输入展开中(参与迷你工具条尺寸估算/摆位;换选区即收起)。
@@ -370,6 +372,8 @@ struct OverlayRootView: View {
                 case .ended: viewModel.hoverLocation = nil
                 }
             }
+            // 只接右键的透明层:z 序在工具条/结果面板之下,那些地方的右键归它们自己
+            .overlay { if let onRightClickCanvas { RightClickCatcher(action: onRightClickCanvas) } }
     }
 
     // MARK: - 底部结果面板(hidden 时不拦点击;非 hidden 时其区域手势归面板)

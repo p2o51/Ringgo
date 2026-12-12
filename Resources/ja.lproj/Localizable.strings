@@ -924,3 +924,11 @@
 "lookup.err.hotkey_register" = "選択テキスト検索のショートカットを登録できませんでした(OSStatus %d)。ほかのアプリが使用している可能性があります。設定で別のショートカットにしてください。";
 /* Settings hotkey conflict with selection lookup */
 "settings.hotkey_conflict_lookup" = "選択翻訳のショートカットと重複しています。別のキーを選んでください。";
+/* toggle */
+"settings.right_click_exit.toggle" = "右クリックで終了";
+/* toggle caption */
+"settings.right_click_exit.caption" = "囲んで検索・スクリーンショット・収録の選択画面で右クリックすると、Esc と同じく終了します。結果パネルや入力欄では、これまでどおりメニューが開きます。";
+/* toggle */
+"settings.pointer_shake.toggle" = "ポインタを振って呼び出し";
+/* toggle caption */
+"settings.pointer_shake.caption" = "検索したいものを指して、ポインタをすばやく何度か振ると、その場で囲んで検索します。権限は不要で、システムの「マウスポインタをシェイクして見つける」と併用できます。";

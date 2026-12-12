@@ -20,6 +20,7 @@ public final class AppCoordinator: ObservableObject {
     public let capture = CaptureService()
     private let hotkeys = HotkeyManager()
     private let multitouch = MultitouchTrigger()
+    private let pointerShake = PointerShakeTrigger()
     private let ocr = OCRService()
     private let barcode = BarcodeService()
     private let search = SearchService()
@@ -42,6 +43,8 @@ public final class AppCoordinator: ObservableObject {
     private var shotSCWindowsTask: Task<[UInt32: SCWindow], Never>?
 
     private var previousApp: NSRunningApplication?
+    /// 晃动唤起的晃动中心(AppKit 全局坐标):覆盖层出来后在这一点落一次轻点。
+    private var pendingFocusPoint: CGPoint?
     private var ocrTask: Task<Void, Never>?
     private var windowSnapshotTask: Task<Void, Never>?
     private var barcodeTask: Task<Void, Never>?
@@ -127,6 +130,11 @@ public final class AppCoordinator: ObservableObject {
         }
         multitouch.onFirstTap = { [weak self] in self?.prewarmCapture() }
         multitouch.onDoubleTap = { [weak self] in self?.handle(.threeFingerDoubleTap) }
+        pointerShake.onPrimed = { [weak self] in
+            guard let self, self.phase == .idle else { return }
+            self.prewarmCapture() // 第一个来回:预热抓屏,晃完即冻结
+        }
+        pointerShake.onShake = { [weak self] point in self?.handle(.pointerShake(point)) }
         applyTriggerSettings()
         hotkeys.start()
         installMultitouchLifecycleObservers()
@@ -212,6 +220,11 @@ public final class AppCoordinator: ObservableObject {
     private func applyTriggerSettings() {
         hotkeys.apply(config: effectiveTriggerConfig)
         applyMultitouchSetting()
+        if settings.pointerShakeEnabled {
+            pointerShake.start()
+        } else {
+            pointerShake.stop()
+        }
     }
 
     private func applyMultitouchSetting() {
@@ -258,6 +271,11 @@ public final class AppCoordinator: ObservableObject {
                 if !wasShot { return } // 同模式再按 = 关
             }
             beginCapture(mode: .search)
+        case .pointerShake(let point):
+            // 不做开关语义:覆盖层/录制会话里晃指针是在操作,不是唤起。
+            // 录制中尤其不能弹覆盖层(录 GIF 演示时晃指针很常见)。
+            guard phase == .idle, recordingStatus == .idle else { return }
+            beginCapture(mode: .search, focusPoint: point)
         case .shotHotkey, .shotMenu:
             if phase == .overlayActive {
                 let wasSearch = overlayMode == .search
@@ -315,10 +333,12 @@ public final class AppCoordinator: ObservableObject {
         }
     }
 
-    private func beginCapture(mode: OverlayMode = .search) {
+    private func beginCapture(mode: OverlayMode = .search, focusPoint: CGPoint? = nil) {
         guard phase == .idle else { return } // capturing/overlay 时再触发一律忽略
         phase = .capturing
         overlayMode = mode
+        pendingFocusPoint = focusPoint
+        overlay.rightClickDismisses = settings.rightClickExitsOverlay
         previousApp = NSWorkspace.shared.frontmostApplication
         tray.hideForCapture() // 冻结帧不含托盘(spec §10:连拍第二张不入镜)
         if mode == .shot {
@@ -415,6 +435,13 @@ public final class AppCoordinator: ObservableObject {
                                                           mainDisplayHeight: mainHeight)
             guard !Task.isCancelled else { return }
             await self?.applySearchWindows(windows, sessionID: sessionID)
+        }
+
+        // 晃动唤起:就地在晃动中心落一次轻点(词 → 选词;其余 → 默认框图搜;
+        // OCR 未完成时走 pending,词框到达再定夺——与手动轻点同一条路)
+        if let point = pendingFocusPoint {
+            pendingFocusPoint = nil
+            overlay.focus(atGlobal: point)
         }
 
         // 全量词框在 detached Task 里算(不占主线程,features F3):

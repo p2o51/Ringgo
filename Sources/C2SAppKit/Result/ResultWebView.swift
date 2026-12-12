@@ -9,6 +9,22 @@ final class ContextMenuWebView: WKWebView {
     var lastContextLink: URL?
     /// 经右键菜单打开浏览器后的回调(调用方决定是否退出覆盖层)。
     var onDidOpenInBrowser: (() -> Void)?
+    /// 最近一次用户点按/键入:「打开 App」经跳板多次重定向后 navigationType 已是 .other,
+    /// 靠这个时间窗判定是否用户发起(见 AppLinkRouter)。
+    private var lastUserInteraction: Date?
+    var hadRecentUserInteraction: Bool {
+        lastUserInteraction.map { Date().timeIntervalSince($0) < 10 } ?? false
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        lastUserInteraction = Date()
+        super.mouseDown(with: event)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        lastUserInteraction = Date()
+        super.keyDown(with: event)
+    }
 
     override func willOpenMenu(_ menu: NSMenu, with event: NSEvent) {
         super.willOpenMenu(menu, with: event)
@@ -304,6 +320,10 @@ struct ResultWebView: NSViewRepresentable {
         func webView(_ webView: WKWebView,
                      decidePolicyFor navigationAction: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            if appLinks.intercept(navigationAction, in: webView, onOpened: { parent.onOpenedInBrowser?() }) {
+                decisionHandler(.cancel)
+                return
+            }
             if let onOpenDetail = parent.onOpenDetail,
                navigationAction.targetFrame?.isMainFrame ?? true,
                let url = navigationAction.request.url,
@@ -317,6 +337,8 @@ struct ResultWebView: NSViewRepresentable {
         var parent: ResultWebView
         var lastSource: WebSource?
         var poolEntry: WarmWebViewPool.Entry?
+        var contextHandler: ContextLinkBridge.Handler?
+        private let appLinks = AppLinkRouter()
 
         init(_ parent: ResultWebView) { self.parent = parent }
 
@@ -352,12 +374,14 @@ struct ResultWebView: NSViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+            appLinks.pageDidCommit()
             parent.onURLChange?(webView.url)
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             parent.isLoading = false
             parent.onURLChange?(webView.url)
+            appLinks.pageDidFinish(webView)
             // `/sorry` 验证码页刻意放行:用户可直接在面板里完成人机验证,
             // 通过后 Google 自动跳回结果页(绝不自动重载,防循环)。
         }

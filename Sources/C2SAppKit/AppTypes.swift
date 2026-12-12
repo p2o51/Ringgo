@@ -8,6 +8,8 @@ public enum TriggerEvent: Sendable, Equatable {
     case menuBar
     case doubleShift
     case threeFingerDoubleTap
+    /// 晃动指针唤起;参数 = 晃动中心(AppKit 全局坐标),覆盖层出来后在这一点落一次轻点。
+    case pointerShake(CGPoint)
     /// 按住 ⌘⇧ 开始蓄力(coordinator 借这 ~250ms 并行预抓屏,松手即冻结零空窗)。
     case chargeBegan
     case chargeFired

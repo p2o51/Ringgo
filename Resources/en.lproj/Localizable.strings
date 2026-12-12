@@ -924,3 +924,11 @@
 "lookup.err.hotkey_register" = "Couldn't register the Look Up shortcut (OSStatus %d). Another app may be using it — choose a different shortcut in Settings.";
 /* Settings hotkey conflict with selection lookup */
 "settings.hotkey_conflict_lookup" = "Conflicts with the selection hotkey. Pick another.";
+/* toggle */
+"settings.right_click_exit.toggle" = "Right-Click to Exit";
+/* toggle caption */
+"settings.right_click_exit.caption" = "Right-click anywhere on the selection screen (search, screenshot or recording) to exit, just like pressing Esc. Right-clicking in the results panel or a text field still shows the usual menu.";
+/* toggle */
+"settings.pointer_shake.toggle" = "Wiggle Pointer to Search";
+/* toggle caption */
+"settings.pointer_shake.caption" = "Point at something and give the pointer a quick wiggle to search it right there. No permissions needed, and it works alongside the system's “Shake mouse pointer to locate”.";

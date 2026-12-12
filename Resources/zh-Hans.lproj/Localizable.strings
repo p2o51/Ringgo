@@ -924,3 +924,11 @@
 "lookup.err.hotkey_register" = "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
 /* Settings hotkey conflict with selection lookup */
 "settings.hotkey_conflict_lookup" = "和划词热键撞了,换一个。";
+/* toggle */
+"settings.right_click_exit.toggle" = "右键退出";
+/* toggle caption */
+"settings.right_click_exit.caption" = "在圈选、截图、录制的画面上点右键直接退出，和按 Esc 一样。结果面板和输入框里的右键照常弹出菜单。";
+/* toggle */
+"settings.pointer_shake.toggle" = "晃动指针唤起";
+/* toggle caption */
+"settings.pointer_shake.caption" = "指着想搜的东西，快速晃几下鼠标，就地圈选。不需要任何权限，可以和系统的「晃动鼠标指针以定位」同时开着。";

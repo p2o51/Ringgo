@@ -112,6 +112,12 @@ private struct GeneralTab: View {
                         }
                         return nil
                     })
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Toggle(L10n.t("settings.right_click_exit.toggle", "右键退出"), isOn: $settings.rightClickExitsOverlay)
+                    Text(L10n.t("settings.right_click_exit.caption", "在圈选、截图、录制的画面上点右键直接退出，和按 Esc 一样。结果面板和输入框里的右键照常弹出菜单。"))
+                        .settingsCaption()
+                }
             }
 
             Section(L10n.t("settings.general.section.more_triggers", "更多唤起方式")) {
@@ -142,6 +148,12 @@ private struct GeneralTab: View {
                             .controlSize(.small)
                         }
                     }
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Toggle(L10n.t("settings.pointer_shake.toggle", "晃动指针唤起"), isOn: $settings.pointerShakeEnabled)
+                    Text(L10n.t("settings.pointer_shake.caption", "指着想搜的东西，快速晃几下鼠标，就地圈选。不需要任何权限，可以和系统的「晃动鼠标指针以定位」同时开着。"))
+                        .settingsCaption()
                 }
 
                 VStack(alignment: .leading, spacing: 5) {

@@ -123,6 +123,15 @@ public final class OverlayWindowController {
     }()
     private var onSetDefaultTranslationTarget: (String) -> Void = { _ in }
 
+    /// 画布右键退出(设置「右键退出」;coordinator 每次进覆盖层前同步)。
+    public var rightClickDismisses = true
+
+    /// 右键退出走 Esc 同一通道(callbacks 每次 present 重设,调用时再取)。
+    private var rightClickAction: (() -> Void)? {
+        guard rightClickDismisses else { return nil }
+        return { [weak self] in self?.callbacks.onDismiss() }
+    }
+
     /// 当前覆盖层视口点尺寸(= capture.context.pointSize;未展示时 .zero)。
     public var viewportSize: CGSize {
         context?.pointSize ?? .zero
@@ -208,8 +217,16 @@ public final class OverlayWindowController {
                                    onVisualizeImage: callbacks.onVisualizeImage,
                                    onSubmitImageEdit: callbacks.onSubmitImageEdit,
                                    onCustomTool: callbacks.onCustomTool,
-                                   onShootSelection: callbacks.onShootSelection)
+                                   onShootSelection: callbacks.onShootSelection,
+                                   onRightClickCanvas: rightClickAction)
         mountAndShow(root: AnyView(root), screenFrame: capture.context.screenFrame)
+    }
+
+    /// F1 晃动唤起:全局点(AppKit 坐标)换算到覆盖层本地,就地落一次轻点。
+    /// 晃动点不在本屏(抓的是指针所在屏,晃完瞬间跨屏的极端情况)→ 静默放弃,只开覆盖层。
+    public func focus(atGlobal point: CGPoint) {
+        guard isPresenting, mode == .search, let context else { return }
+        viewModel.focus(at: context.overlayPoint(fromGlobal: point))
     }
 
     /// F24 会话级窗口快照到达(圈选模式的窗口手柄数据源,spec S7)。
@@ -246,7 +263,8 @@ public final class OverlayWindowController {
         let root = ShotOverlayRootView(capture: capture,
                                        viewModel: shotViewModel,
                                        reduceEffects: reduceEffects,
-                                       hint: hint)
+                                       hint: hint,
+                                       onRightClickCanvas: rightClickAction)
         mountAndShow(root: AnyView(root), screenFrame: capture.context.screenFrame)
     }
 

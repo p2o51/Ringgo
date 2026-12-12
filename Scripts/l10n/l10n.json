@@ -2780,6 +2780,30 @@
       "en": "Conflicts with the selection hotkey. Pick another.",
       "ja": "選択翻訳のショートカットと重複しています。別のキーを選んでください。",
       "ctx": "Settings hotkey conflict with selection lookup"
+    },
+    "settings.right_click_exit.toggle": {
+      "zh-Hans": "右键退出",
+      "en": "Right-Click to Exit",
+      "ja": "右クリックで終了",
+      "ctx": "toggle"
+    },
+    "settings.right_click_exit.caption": {
+      "zh-Hans": "在圈选、截图、录制的画面上点右键直接退出，和按 Esc 一样。结果面板和输入框里的右键照常弹出菜单。",
+      "en": "Right-click anywhere on the selection screen (search, screenshot or recording) to exit, just like pressing Esc. Right-clicking in the results panel or a text field still shows the usual menu.",
+      "ja": "囲んで検索・スクリーンショット・収録の選択画面で右クリックすると、Esc と同じく終了します。結果パネルや入力欄では、これまでどおりメニューが開きます。",
+      "ctx": "toggle caption"
+    },
+    "settings.pointer_shake.toggle": {
+      "zh-Hans": "晃动指针唤起",
+      "en": "Wiggle Pointer to Search",
+      "ja": "ポインタを振って呼び出し",
+      "ctx": "toggle"
+    },
+    "settings.pointer_shake.caption": {
+      "zh-Hans": "指着想搜的东西，快速晃几下鼠标，就地圈选。不需要任何权限，可以和系统的「晃动鼠标指针以定位」同时开着。",
+      "en": "Point at something and give the pointer a quick wiggle to search it right there. No permissions needed, and it works alongside the system's “Shake mouse pointer to locate”.",
+      "ja": "検索したいものを指して、ポインタをすばやく何度か振ると、その場で囲んで検索します。権限は不要で、システムの「マウスポインタをシェイクして見つける」と併用できます。",
+      "ctx": "toggle caption"
     }
   },
   "infoplist": {

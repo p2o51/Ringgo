@@ -111,6 +111,8 @@ public final class SettingsStore: ObservableObject {
         static let chargeEnabled = "c2s.chargeEnabled"
         static let doubleShiftEnabled = "c2s.doubleShiftEnabled"
         static let multitouchEnabled = "c2s.multitouchEnabled"
+        static let pointerShakeEnabled = "c2s.pointerShakeEnabled"
+        static let rightClickExitsOverlay = "c2s.rightClickExitsOverlay"
         static let appearance = "c2s.appearance"
         static let reduceEffects = "c2s.reduceEffects"
         static let translationTarget = "c2s.translationTarget"
@@ -156,6 +158,14 @@ public final class SettingsStore: ObservableObject {
     /// Developer ID 直发版实验能力：私有 MultitouchSupport，全局三指双击。
     @Published public var multitouchEnabled: Bool = false {
         didSet { persist(multitouchEnabled, forKey: Keys.multitouchEnabled) }
+    }
+    /// 晃动指针唤起(对标 Magic Pointer):默认关,免权限;晃哪就地圈选哪。
+    @Published public var pointerShakeEnabled: Bool = false {
+        didSet { persist(pointerShakeEnabled, forKey: Keys.pointerShakeEnabled) }
+    }
+    /// 覆盖层画布右键 = 退出(同 Esc);结果面板/输入框里的右键不受影响。默认开。
+    @Published public var rightClickExitsOverlay: Bool = true {
+        didSet { persist(rightClickExitsOverlay, forKey: Keys.rightClickExitsOverlay) }
     }
     @Published public var appearance: Appearance = .system {
         didSet {
@@ -301,6 +311,12 @@ public final class SettingsStore: ObservableObject {
         }
         if defaults.object(forKey: Keys.multitouchEnabled) != nil {
             multitouchEnabled = defaults.bool(forKey: Keys.multitouchEnabled)
+        }
+        if defaults.object(forKey: Keys.pointerShakeEnabled) != nil {
+            pointerShakeEnabled = defaults.bool(forKey: Keys.pointerShakeEnabled)
+        }
+        if defaults.object(forKey: Keys.rightClickExitsOverlay) != nil {
+            rightClickExitsOverlay = defaults.bool(forKey: Keys.rightClickExitsOverlay)
         }
         if let raw = defaults.string(forKey: Keys.appearance),
            let restored = Appearance(rawValue: raw) {

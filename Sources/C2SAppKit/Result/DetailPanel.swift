@@ -101,7 +101,7 @@ private struct DetailWebView: NSViewRepresentable {
     private static let mobileUA =
         "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeNSView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -111,6 +111,8 @@ private struct DetailWebView: NSViewRepresentable {
         contextHandler.webView = webView
         context.coordinator.contextHandler = contextHandler
         webView.customUserAgent = Self.mobileUA
+        webView.navigationDelegate = context.coordinator // 「打开应用」等非网页链接(AppLinkRouter)
+        webView.uiDelegate = context.coordinator // target=_blank / window.open 就地打开
         webView.allowsBackForwardNavigationGestures = true
         webView.underPageBackgroundColor = .clear
 
@@ -129,6 +131,7 @@ private struct DetailWebView: NSViewRepresentable {
     }
 
     func updateNSView(_ webView: WKWebView, context: Context) {
+        context.coordinator.parent = self
         (webView as? ContextMenuWebView)?.onDidOpenInBrowser = onOpenedInBrowser
         let key = "\(token)|\(initialURL.absoluteString)"
         guard context.coordinator.lastKey != key else { return }
@@ -136,9 +139,42 @@ private struct DetailWebView: NSViewRepresentable {
         webView.load(URLRequest(url: initialURL))
     }
 
-    final class Coordinator {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        var parent: DetailWebView
         var lastKey: String?
         var contextHandler: ContextLinkBridge.Handler?
+        private let appLinks = AppLinkRouter()
+
+        init(_ parent: DetailWebView) { self.parent = parent }
+
+        func webView(_ webView: WKWebView,
+                     decidePolicyFor navigationAction: WKNavigationAction,
+                     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            // 拉起外部 App 后同「浏览器打开」:退出覆盖层,App 就在眼前
+            if appLinks.intercept(navigationAction, in: webView, onOpened: parent.onOpenedInBrowser) {
+                decisionHandler(.cancel)
+                return
+            }
+            decisionHandler(.allow)
+        }
+
+        func webView(_ webView: WKWebView,
+                     createWebViewWith configuration: WKWebViewConfiguration,
+                     for navigationAction: WKNavigationAction,
+                     windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if navigationAction.targetFrame == nil {
+                webView.load(navigationAction.request)
+            }
+            return nil
+        }
+
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+            appLinks.pageDidCommit()
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            appLinks.pageDidFinish(webView)
+        }
     }
 }
 

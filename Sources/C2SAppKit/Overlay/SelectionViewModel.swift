@@ -562,13 +562,21 @@ final class SelectionViewModel: ObservableObject {
 
     // MARK: - 轻点
 
+    /// F1 晃动唤起:在晃动中心就地落一次轻点,与手动轻点同一套语义
+    /// (词 → 选词;其余 → 默认框图搜;OCR 未完成走 pending)。
+    /// 跳过窗口角标:角标悬停才露出,晃动点碰巧落进命中区不代表要整窗。
+    func focus(at p: CGPoint) {
+        guard CGRect(origin: .zero, size: viewport).contains(p) else { return }
+        handleTap(at: p, allowWindowHandles: false)
+    }
+
     /// 轻点语义(对齐原版 Circle to Search):轻点**永不退出覆盖层**,且**点哪都直接重新搜索**——
     /// 点文字 = 重新选区;点空白/图片 = 直接出新框(与点文字对称,无「先关面板」缓冲)。
     /// 退出只走 Esc / 再按一次热键;只想收面板用下拉或面板上的 ×。
-    private func handleTap(at p: CGPoint) {
+    private func handleTap(at p: CGPoint, allowWindowHandles: Bool = true) {
         // F24 v2 窗口角标:点中角标 = 整窗即搜。只有角标命中区可点,
         // 其余位置保持既有轻点语义;拖拽在 dragChanged 已优先升级,不经这里。
-        if let handle = windowHandleHit(at: p) {
+        if allowWindowHandles, let handle = windowHandleHit(at: p) {
             selectWindowRect(handle.frame)
             return
         }
