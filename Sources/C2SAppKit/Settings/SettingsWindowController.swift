@@ -34,18 +34,19 @@ public final class SettingsWindowController: NSObject, ObservableObject, NSWindo
             window.contentViewController = host
         } else {
             window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 600, height: 480),
-                styleMask: [.titled, .closable, .miniaturizable],
+                contentRect: NSRect(x: 0, y: 0, width: 720, height: 520),
+                styleMask: [.titled, .closable, .miniaturizable, .resizable],
                 backing: .buffered,
                 defer: false
             )
+            window.minSize = NSSize(width: 680, height: 460)
             window.title = L10n.t("settings.window_title", "Ringgo 设置")
             window.isReleasedWhenClosed = false
             window.collectionBehavior.insert(.moveToActiveSpace)
             window.delegate = self
             window.contentViewController = host
-            window.setFrameAutosaveName("c2s.settingsWindow")
-            if !window.setFrameUsingName("c2s.settingsWindow") {
+            window.setFrameAutosaveName("c2s.settingsWindow.v2")
+            if !window.setFrameUsingName("c2s.settingsWindow.v2") {
                 window.center()
             }
             self.window = window

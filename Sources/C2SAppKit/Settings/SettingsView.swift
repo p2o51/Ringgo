@@ -3,31 +3,106 @@ import ApplicationServices
 import Combine
 import SwiftUI
 
-/// Ringgo 设置内容：6 个统一心智分区，宿主为 SettingsWindowController
-/// 显式持有的 AppKit 窗口(macOS 26 上 Settings 场景对 accessory 应用不可靠)。
+/// Ringgo 设置分区（左侧边栏 + 右侧内容，对齐 macOS 系统设置，彻底避免顶栏 Tab 折叠进 `>>`）。
+private enum SettingsSection: String, CaseIterable, Identifiable {
+    case generalHotkeys
+    case selectionTranslate
+    case tools
+    case screenshotTray
+    case recording
+    case appearancePermissions
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .generalHotkeys: return L10n.t("settings.tab.general_hotkeys", "通用与热键")
+        case .selectionTranslate: return L10n.t("settings.tab.selection_translate", "划词与翻译")
+        case .tools: return L10n.t("settings.tab.tools", "工具与 Prompt")
+        case .screenshotTray: return L10n.t("settings.tab.screenshot_tray", "截图与托盘")
+        case .recording: return L10n.t("settings.tab.recording", "录制")
+        case .appearancePermissions: return L10n.t("settings.tab.appearance_permissions", "外观与权限")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .generalHotkeys: return "gearshape.fill"
+        case .selectionTranslate: return "translate"
+        case .tools: return "sparkles"
+        case .screenshotTray: return "camera.viewfinder"
+        case .recording: return "record.circle.fill"
+        case .appearancePermissions: return "slider.horizontal.3"
+        }
+    }
+
+    var badgeColor: Color {
+        switch self {
+        case .generalHotkeys: return Color(nsColor: .systemGray)
+        case .selectionTranslate: return Color(nsColor: .systemBlue)
+        case .tools: return Color(nsColor: .systemPurple)
+        case .screenshotTray: return Color(nsColor: .systemOrange)
+        case .recording: return Color(nsColor: .systemRed)
+        case .appearancePermissions: return Color(nsColor: .systemGreen)
+        }
+    }
+}
+
+/// Ringgo 设置内容：原生 macOS 左侧边栏 + 右侧 grouped Form，宿主为 SettingsWindowController
+/// 显式持有的 AppKit 窗口(macOS 26/27 上 Settings 场景对 accessory 应用不可靠，
+/// 且顶部 TabView 在 6 个中文标签下会被工具栏整排折进 `>>`)。
 public struct SettingsView: View {
     @EnvironmentObject private var settings: SettingsStore
     @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var welcome: WelcomeWindowController
 
+    @State private var selectedSection: SettingsSection = .generalHotkeys
+
     public init() {}
 
     public var body: some View {
-        TabView {
-            GeneralTab()
-                .tabItem { Label(L10n.t("settings.tab.general_hotkeys", "通用与热键"), systemImage: "gearshape") }
-            ToolsSettingsTab(tools: settings.tools)
-                .tabItem { Label(L10n.t("settings.tab.tools", "工具与 Prompt"), systemImage: "sparkles") }
-            SelectionTranslateSettingsTab()
-                .tabItem { Label(L10n.t("settings.tab.selection_translate", "划词与翻译"), systemImage: "translate") }
-            ScreenshotTab()
-                .tabItem { Label(L10n.t("settings.tab.screenshot_tray", "截图与托盘"), systemImage: "camera.viewfinder") }
-            RecordingTab()
-                .tabItem { Label(L10n.t("settings.tab.recording", "录制"), systemImage: "record.circle") }
-            AppearanceAndPermissionsTab()
-                .tabItem { Label(L10n.t("settings.tab.appearance_permissions", "外观与权限"), systemImage: "slider.horizontal.3") }
+        HStack(spacing: 0) {
+            List(SettingsSection.allCases, selection: $selectedSection) { section in
+                HStack(spacing: 9) {
+                    Image(systemName: section.symbol)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 22, height: 22)
+                        .background(section.badgeColor, in: RoundedRectangle(cornerRadius: 5.5, style: .continuous))
+                    Text(section.title)
+                        .font(.system(size: 13))
+                        .lineLimit(1)
+                }
+                .padding(.vertical, 2)
+                .tag(section)
+            }
+            .listStyle(.sidebar)
+            .frame(width: 186)
+
+            Divider()
+
+            detailView
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(width: 600, height: 480)
+        .frame(minWidth: 680, idealWidth: 720, minHeight: 460, idealHeight: 520)
+    }
+
+    @ViewBuilder
+    private var detailView: some View {
+        switch selectedSection {
+        case .generalHotkeys:
+            GeneralTab()
+        case .selectionTranslate:
+            SelectionTranslateSettingsTab()
+        case .tools:
+            ToolsSettingsTab(tools: settings.tools)
+        case .screenshotTray:
+            ScreenshotTab()
+        case .recording:
+            RecordingTab()
+        case .appearancePermissions:
+            AppearanceAndPermissionsTab()
+        }
     }
 }
 
