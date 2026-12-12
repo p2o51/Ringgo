@@ -2410,9 +2410,9 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.ax.body": {
-      "zh-Hans": "按下划词热键时,Ringgo 要通过「辅助功能」读取你在当前 App 里选中的文字。读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n在「系统设置 › 隐私与安全性 › 辅助功能」里打开 Ringgo,再按一次热键即可。如果列表里已经打开了却还是不行,把 Ringgo 从列表里删掉再重新加一次。",
-      "en": "When you press the Look Up shortcut, Ringgo uses Accessibility to read the text selected in the current app. If that doesn't work, it simulates ⌘C once and immediately restores your clipboard exactly as it was. Text is read only at the moment you press the shortcut and is never logged or uploaded.\n\nTurn on Ringgo in System Settings › Privacy & Security › Accessibility, then press the shortcut again. If it's already on and still doesn't work, remove Ringgo from the list and add it again.",
-      "ja": "選択テキスト検索のショートカットを押すと、Ringgo はアクセシビリティ機能で現在のアプリで選択されているテキストを読み取ります。読み取れない場合は ⌘C を一度だけ送信し、直後にクリップボードを元どおりに戻します。読み取りはショートカットを押した瞬間だけで、記録やアップロードはしません。\n\n「システム設定 › プライバシーとセキュリティ › アクセシビリティ」で Ringgo をオンにしてから、もう一度ショートカットを押してください。すでにオンなのに動かない場合は、一覧から Ringgo を削除して追加し直してください。",
+      "zh-Hans": "按下划词热键时,Ringgo 要通过「辅助功能」读取你在当前 App 里选中的文字。读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n在「系统设置 › 隐私与安全性 › 辅助功能」(macOS 27 叫「设备控制和数据访问」)里打开 Ringgo,再按一次热键即可。如果列表里已经打开了却还是不行,把 Ringgo 从列表里删掉再重新加一次。",
+      "en": "When you press the Look Up shortcut, Ringgo uses Accessibility to read the text selected in the current app. If that doesn't work, it simulates ⌘C once and immediately restores your clipboard exactly as it was. Text is read only at the moment you press the shortcut and is never logged or uploaded.\n\nTurn on Ringgo in System Settings › Privacy & Security › Accessibility (called “Device Control & Data Access” on macOS 27), then press the shortcut again. If it's already on and still doesn't work, remove Ringgo from the list and add it again.",
+      "ja": "選択テキスト検索のショートカットを押すと、Ringgo はアクセシビリティ機能で現在のアプリで選択されているテキストを読み取ります。読み取れない場合は ⌘C を一度だけ送信し、直後にクリップボードを元どおりに戻します。読み取りはショートカットを押した瞬間だけで、記録やアップロードはしません。\n\n「システム設定 › プライバシーとセキュリティ › アクセシビリティ」(macOS 27 では「デバイスの制御とデータへのアクセス」)で Ringgo をオンにしてから、もう一度ショートカットを押してください。すでにオンなのに動かない場合は、一覧から Ringgo を削除して追加し直してください。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.ax.grant": {

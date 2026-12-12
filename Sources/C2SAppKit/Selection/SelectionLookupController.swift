@@ -350,7 +350,7 @@ public final class SelectionLookupController {
         let alert = NSAlert()
         alert.messageText = L10n.t("lookup.ax.title", "划词需要「辅助功能」权限")
         alert.informativeText = L10n.t("lookup.ax.body",
-            "按下划词热键时,Ringgo 要通过「辅助功能」读取你在当前 App 里选中的文字。读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n在「系统设置 › 隐私与安全性 › 辅助功能」里打开 Ringgo,再按一次热键即可。如果列表里已经打开了却还是不行,把 Ringgo 从列表里删掉再重新加一次。")
+            "按下划词热键时,Ringgo 要通过「辅助功能」读取你在当前 App 里选中的文字。读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n在「系统设置 › 隐私与安全性 › 辅助功能」(macOS 27 叫「设备控制和数据访问」)里打开 Ringgo,再按一次热键即可。如果列表里已经打开了却还是不行,把 Ringgo 从列表里删掉再重新加一次。")
         alert.addButton(withTitle: L10n.t("lookup.ax.grant", "打开辅助功能设置"))
         alert.addButton(withTitle: L10n.t("lookup.ax.circle", "这次先圈选"))
         alert.addButton(withTitle: L10n.t("lookup.ax.cancel", "取消"))

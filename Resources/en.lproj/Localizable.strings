@@ -801,7 +801,7 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.ax.title" = "Look Up needs Accessibility access";
 /* selection lookup (⌥S) / translation engines */
-"lookup.ax.body" = "When you press the Look Up shortcut, Ringgo uses Accessibility to read the text selected in the current app. If that doesn't work, it simulates ⌘C once and immediately restores your clipboard exactly as it was. Text is read only at the moment you press the shortcut and is never logged or uploaded.\n\nTurn on Ringgo in System Settings › Privacy & Security › Accessibility, then press the shortcut again. If it's already on and still doesn't work, remove Ringgo from the list and add it again.";
+"lookup.ax.body" = "When you press the Look Up shortcut, Ringgo uses Accessibility to read the text selected in the current app. If that doesn't work, it simulates ⌘C once and immediately restores your clipboard exactly as it was. Text is read only at the moment you press the shortcut and is never logged or uploaded.\n\nTurn on Ringgo in System Settings › Privacy & Security › Accessibility (called “Device Control & Data Access” on macOS 27), then press the shortcut again. If it's already on and still doesn't work, remove Ringgo from the list and add it again.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.ax.grant" = "Open Accessibility Settings";
 /* selection lookup (⌥S) / translation engines */
