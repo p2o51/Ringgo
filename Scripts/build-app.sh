@@ -53,9 +53,14 @@ case "$(uname -m)" in
   *) echo "❌ 未知宿主架构: $(uname -m)" >&2; exit 1 ;;
 esac
 
+BUILD_SYSTEM_ARGS=()
+if swift build --help 2>&1 | grep -q -- '--build-system'; then
+  BUILD_SYSTEM_ARGS=(--build-system native)
+fi
+
 if [ "$CONFIG" = "release" ]; then
-  swift build -c release --triple arm64-apple-macosx
-  swift build -c release --triple x86_64-apple-macosx
+  swift build "${BUILD_SYSTEM_ARGS[@]}" -c release --triple arm64-apple-macosx
+  swift build "${BUILD_SYSTEM_ARGS[@]}" -c release --triple x86_64-apple-macosx
   BUNDLE_DIR=".build/$HOST_TRIPLE/release"
   rm -rf "$APP"
   mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -64,7 +69,7 @@ if [ "$CONFIG" = "release" ]; then
     ".build/x86_64-apple-macosx/release/C2S" \
     -output "$APP/Contents/MacOS/Ringgo"
 else
-  swift build -c "$CONFIG" --triple "$HOST_TRIPLE"
+  swift build "${BUILD_SYSTEM_ARGS[@]}" -c "$CONFIG" --triple "$HOST_TRIPLE"
   BUNDLE_DIR=".build/$HOST_TRIPLE/$CONFIG"
   rm -rf "$APP"
   mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

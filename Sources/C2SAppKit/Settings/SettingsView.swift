@@ -57,6 +57,11 @@ private struct GeneralTab: View {
                         if keyCode == settings.recordHotkeyKeyCode && modifiers == settings.recordHotkeyModifiers {
                             return L10n.t("settings.hotkey_conflict_record", "和录制热键撞了,换一个。")
                         }
+                        if SelectionTranslateSettings.shared.hotkeyEnabled,
+                           keyCode == SelectionTranslateSettings.shared.hotkeyKeyCode,
+                           modifiers == SelectionTranslateSettings.shared.hotkeyModifiers {
+                            return L10n.t("settings.hotkey_conflict_lookup", "和划词热键撞了,换一个。")
+                        }
                         return nil
                     })
 
@@ -76,6 +81,11 @@ private struct GeneralTab: View {
                         if keyCode == settings.recordHotkeyKeyCode && modifiers == settings.recordHotkeyModifiers {
                             return L10n.t("settings.hotkey_conflict_record", "和录制热键撞了,换一个。")
                         }
+                        if SelectionTranslateSettings.shared.hotkeyEnabled,
+                           keyCode == SelectionTranslateSettings.shared.hotkeyKeyCode,
+                           modifiers == SelectionTranslateSettings.shared.hotkeyModifiers {
+                            return L10n.t("settings.hotkey_conflict_lookup", "和划词热键撞了,换一个。")
+                        }
                         return nil
                     })
 
@@ -94,6 +104,11 @@ private struct GeneralTab: View {
                         }
                         if keyCode == settings.shotHotkeyKeyCode && modifiers == settings.shotHotkeyModifiers {
                             return L10n.t("settings.shot.hotkey_conflict_reverse", "和截图热键撞了,换一个。")
+                        }
+                        if SelectionTranslateSettings.shared.hotkeyEnabled,
+                           keyCode == SelectionTranslateSettings.shared.hotkeyKeyCode,
+                           modifiers == SelectionTranslateSettings.shared.hotkeyModifiers {
+                            return L10n.t("settings.hotkey_conflict_lookup", "和划词热键撞了,换一个。")
                         }
                         return nil
                     })

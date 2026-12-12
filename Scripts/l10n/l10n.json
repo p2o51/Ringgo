@@ -2768,6 +2768,12 @@
       "en": "Couldn't register the Look Up shortcut (OSStatus %d). Another app may be using it — choose a different shortcut in Settings.",
       "ja": "選択テキスト検索のショートカットを登録できませんでした(OSStatus %d)。ほかのアプリが使用している可能性があります。設定で別のショートカットにしてください。",
       "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "settings.hotkey_conflict_lookup": {
+      "zh-Hans": "和划词热键撞了,换一个。",
+      "en": "Conflicts with the selection hotkey. Pick another.",
+      "ja": "選択翻訳のショートカットと重複しています。別のキーを選んでください。",
+      "ctx": "Settings hotkey conflict with selection lookup"
     }
   },
   "infoplist": {

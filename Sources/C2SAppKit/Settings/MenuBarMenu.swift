@@ -8,6 +8,7 @@ public struct MenuBarMenu: View {
     @EnvironmentObject var settings: SettingsStore
     @EnvironmentObject var welcome: WelcomeWindowController
     @EnvironmentObject var settingsWindow: SettingsWindowController
+    @ObservedObject private var lookupSettings = SelectionTranslateSettings.shared
 
     /// 划词翻译 / 问 AI 入口回调（留给划词模块接入；nil 时调用 `coordinator.lookupSelectionNow()`）。
     public var onLookupSelection: (() -> Void)?
@@ -31,7 +32,8 @@ public struct MenuBarMenu: View {
                 coordinator.lookupSelectionNow()
             }
         }
-        .keyboardShortcut("s", modifiers: [.option])
+        .dynamicKeyboardShortcut(keyCode: lookupSettings.hotkeyKeyCode,
+                                 carbonModifiers: lookupSettings.hotkeyModifiers)
 
         Divider()
 

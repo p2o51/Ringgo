@@ -122,6 +122,9 @@ public final class AppCoordinator: ObservableObject {
         }
         hotkeys.onEvent = { [weak self] event in self?.handle(event) }
         hotkeys.onError = { [weak self] message in self?.showHotkeyError(message) }
+        if onLookupSelection == nil {
+            onLookupSelection = { [weak self] in self?.lookUpSelection() }
+        }
         multitouch.onFirstTap = { [weak self] in self?.prewarmCapture() }
         multitouch.onDoubleTap = { [weak self] in self?.handle(.threeFingerDoubleTap) }
         applyTriggerSettings()
@@ -394,9 +397,12 @@ public final class AppCoordinator: ObservableObject {
                         callbacks: cb,
                         tools: settings.tools,
                         reduceEffects: settings.reduceEffects,
-                        translationTargetCode: settings.translationTargetCode,
+                        translationTargetCode: settings.translationTargetCode.isEmpty
+                            ? SelectionTranslateSettings.shared.targetLanguage
+                            : settings.translationTargetCode,
                         onSetDefaultTranslationTarget: { [weak self] code in
                             self?.settings.translationTargetCode = code
+                            SelectionTranslateSettings.shared.targetLanguageOverride = code
                         })
 
         // F24 窗口手柄(spec S7):CGWindowListCopyWindowInfo 实测 ~50ms IPC，
@@ -827,7 +833,7 @@ public final class AppCoordinator: ObservableObject {
             return TranslationLanguageOption.option(for: overlay.activeTranslationTargetCode).displayName
         }
         let code = settings.translationTargetCode.isEmpty
-            ? (TranslationLanguageOption.menuOptions().first?.id ?? "en")
+            ? SelectionTranslateSettings.shared.targetLanguage
             : settings.translationTargetCode
         return TranslationLanguageOption.option(for: code).displayName
     }

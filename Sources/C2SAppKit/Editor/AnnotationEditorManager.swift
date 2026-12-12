@@ -560,10 +560,10 @@ final class AnnotationEditorManager: NSObject {
         }
     }
 
-    /// F10 语言 UX 同源:目标 = 设置持久值 ∨ 系统首选。
+    /// F10 语言 UX 同源:目标 = 设置持久值 ∨ 划词首选目标语言。
     private func currentTranslationTargetName() -> String {
         let code = settings.translationTargetCode.isEmpty
-            ? (TranslationLanguageOption.menuOptions().first?.id ?? "en")
+            ? SelectionTranslateSettings.shared.targetLanguage
             : settings.translationTargetCode
         return TranslationLanguageOption.option(for: code).displayName
     }

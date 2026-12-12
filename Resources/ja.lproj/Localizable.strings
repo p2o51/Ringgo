@@ -920,3 +920,5 @@
 "lookup.settings.cards_caption" = "カードのタイトルをクリックで折りたたみ、ダブルクリックでウインドウいっぱいに表示。⌘P でピン留め、Esc で閉じる、⌘C で訳文をコピー。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "選択テキスト検索のショートカットを登録できませんでした(OSStatus %d)。ほかのアプリが使用している可能性があります。設定で別のショートカットにしてください。";
+/* Settings hotkey conflict with selection lookup */
+"settings.hotkey_conflict_lookup" = "選択翻訳のショートカットと重複しています。別のキーを選んでください。";

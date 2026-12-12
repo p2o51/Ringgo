@@ -920,3 +920,5 @@
 "lookup.settings.cards_caption" = "Click a card's title to collapse it; double-click to make it fill the window. ⌘P pins, Esc closes, ⌘C copies the translation.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "Couldn't register the Look Up shortcut (OSStatus %d). Another app may be using it — choose a different shortcut in Settings.";
+/* Settings hotkey conflict with selection lookup */
+"settings.hotkey_conflict_lookup" = "Conflicts with the selection hotkey. Pick another.";

@@ -920,3 +920,5 @@
 "lookup.settings.cards_caption" = "单击卡片标题折叠,双击让它填满窗口;⌘P 钉住,Esc 关闭,⌘C 复制译文。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
+/* Settings hotkey conflict with selection lookup */
+"settings.hotkey_conflict_lookup" = "和划词热键撞了,换一个。";
