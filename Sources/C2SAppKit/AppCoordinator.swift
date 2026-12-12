@@ -49,6 +49,8 @@ public final class AppCoordinator: ObservableObject {
     private var speculativeCapture: Task<CaptureResult, Error>?
     private var overlaySessionID = 0
     private var settingsSink: AnyCancellable?
+    /// 划词设置(独立 store)变更 → 重新注册 ⌥S 热键。
+    private var selectionSettingsSink: AnyCancellable?
     private var workspaceSinks: Set<AnyCancellable> = []
     private var currentCapture: CaptureResult?
     private var lastTextQuery: String?
@@ -131,6 +133,12 @@ public final class AppCoordinator: ObservableObject {
             .sink { [weak self] _ in
                 DispatchQueue.main.async { self?.applyTriggerSettings() }
             }
+        selectionSettingsSink = SelectionTranslateSettings.shared.hotkeyChanges
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                // @Published 在 willSet 发出:异步一拍再读,拿到的才是新值
+                DispatchQueue.main.async { self?.applyTriggerSettings() }
+            }
     }
 
     /// 菜单栏「圈选屏幕」。
@@ -189,7 +197,7 @@ public final class AppCoordinator: ObservableObject {
 
     /// 录制结束：先同步最新配置，再恢复全局触发。
     public func endHotkeyRecording() {
-        hotkeys.apply(config: settings.triggerConfig)
+        hotkeys.apply(config: effectiveTriggerConfig)
         hotkeys.resume()
     }
 
@@ -199,7 +207,7 @@ public final class AppCoordinator: ObservableObject {
     }
 
     private func applyTriggerSettings() {
-        hotkeys.apply(config: settings.triggerConfig)
+        hotkeys.apply(config: effectiveTriggerConfig)
         applyMultitouchSetting()
     }
 
@@ -256,6 +264,8 @@ public final class AppCoordinator: ObservableObject {
             beginCapture(mode: .shot)
         case .shotFullScreen:
             shotFullScreenNow()
+        case .selectionHotkey:
+            lookUpSelection()
         case .recordHotkey, .recordMenu:
             // 录制会话里:就绪 = 开始,录制中 = 停止;启动/收尾中忽略
             switch recording.phase {

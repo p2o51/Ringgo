@@ -71,6 +71,8 @@ public final class HotkeyManager {
     private var shotHotKeyRef: EventHotKeyRef?
     /// F25 录制热键(id=3,默认 ⌘⇧6)。
     private var recordHotKeyRef: EventHotKeyRef?
+    /// 划词热键(id=4,默认 ⌥S)。
+    private var selectionHotKeyRef: EventHotKeyRef?
     private var eventHandlerRef: EventHandlerRef?
     /// global + local monitor 引用都必须保存,停用时逐个移除(原项目泄漏 monitor)。
     private var flagsMonitors: [Any] = []
@@ -108,6 +110,10 @@ public final class HotkeyManager {
         if let ref = recordHotKeyRef {
             UnregisterEventHotKey(ref)
             recordHotKeyRef = nil
+        }
+        if let ref = selectionHotKeyRef {
+            UnregisterEventHotKey(ref)
+            selectionHotKeyRef = nil
         }
         for monitor in flagsMonitors {
             NSEvent.removeMonitor(monitor)
@@ -166,6 +172,23 @@ public final class HotkeyManager {
             onError?(L10n.f("hotkey.err.register_record",
                             "录制热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。", Int(recordStatus)))
         }
+
+        if config.selectionEnabled {
+            var selectionRef: EventHotKeyRef?
+            let selectionStatus = RegisterEventHotKey(config.selectionKeyCode,
+                                                      config.selectionCarbonModifiers,
+                                                      EventHotKeyID(signature: hotKeySignature, id: selectionHotKeyIDNumber),
+                                                      GetApplicationEventTarget(),
+                                                      0,
+                                                      &selectionRef)
+            if selectionStatus == noErr, let selectionRef {
+                selectionHotKeyRef = selectionRef
+            } else {
+                selectionHotKeyRef = nil
+                onError?(L10n.f("lookup.err.hotkey_register",
+                                "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。", Int(selectionStatus)))
+            }
+        }
     }
 
     private func installCarbonHandlerIfNeeded() {
@@ -196,6 +219,7 @@ public final class HotkeyManager {
         switch id {
         case shotHotKeyIDNumber: onEvent?(.shotHotkey)
         case recordHotKeyIDNumber: onEvent?(.recordHotkey)
+        case selectionHotKeyIDNumber: onEvent?(.selectionHotkey)
         default: onEvent?(.hotkey)
         }
     }
@@ -317,6 +341,8 @@ private let hotKeyIDNumber: UInt32 = 1
 private let shotHotKeyIDNumber: UInt32 = 2
 /// F25 录制热键 id。
 private let recordHotKeyIDNumber: UInt32 = 3
+/// 划词热键 id。
+private let selectionHotKeyIDNumber: UInt32 = 4
 
 /// 不捕获任何上下文;校验签名后经 HotkeyManager.current 静态转发 + 主线程派发。
 private let hotKeyEventHandler: EventHandlerUPP = { _, event, _ in
@@ -331,7 +357,8 @@ private let hotKeyEventHandler: EventHandlerUPP = { _, event, _ in
                                 &hotKeyID)
     guard err == noErr,
           hotKeyID.signature == hotKeySignature,
-          [hotKeyIDNumber, shotHotKeyIDNumber, recordHotKeyIDNumber].contains(hotKeyID.id) else {
+          [hotKeyIDNumber, shotHotKeyIDNumber, recordHotKeyIDNumber,
+           selectionHotKeyIDNumber].contains(hotKeyID.id) else {
         return OSStatus(eventNotHandledErr)
     }
     let id = hotKeyID.id

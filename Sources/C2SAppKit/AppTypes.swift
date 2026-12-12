@@ -22,6 +22,8 @@ public enum TriggerEvent: Sendable, Equatable {
     case recordHotkey
     /// F25 录制:菜单栏「录制屏幕」/ c2s://record。
     case recordMenu
+    /// 划词:全局热键(默认 ⌥S)读前台 App 的选中文字,不冻结屏幕。
+    case selectionHotkey
 }
 
 /// 覆盖层模式(spec §1/§8):热键定意图,共享底座、平行模式。
@@ -50,6 +52,10 @@ public struct TriggerConfig: Equatable, Sendable {
     /// F25 录制热键(默认 22 = kVK_ANSI_6,紧挨系统 ⌘⇧5 录屏)。
     public var recordKeyCode: UInt32
     public var recordCarbonModifiers: UInt32
+    /// 划词热键(默认关;由 SelectionTranslateSettings 开启并填 ⌥S = 1 / optionKey 2048)。
+    public var selectionEnabled: Bool = false
+    public var selectionKeyCode: UInt32 = 1
+    public var selectionCarbonModifiers: UInt32 = 2048
 
     public init(keyCode: UInt32 = 1,
                 carbonModifiers: UInt32 = 768,
