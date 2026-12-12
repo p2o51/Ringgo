@@ -30,12 +30,20 @@ public actor OCRService {
     }
 
     /// 全量词级 OCR;返回覆盖层坐标(点,左上原点)的词框,id 恰为 0..<count。
+    /// 支持指针优先瓦片排序 + 分块渐进回传(`onPartial`):鼠标所在瓦片先出词,
+    /// 悬停与笔刷在 ~400-550ms 内即就绪,不再干等整屏全部瓦片跑完。
     /// (actor 有重入:同图并发请求可能重复识别,结果一致、后写覆盖,无害。)
-    public func words(in image: CGImage, context: DisplayContext) async -> [OCRWord] {
+    public func words(in image: CGImage,
+                      context: DisplayContext,
+                      priorityPoint: CGPoint? = nil,
+                      onPartial: (@Sendable ([OCRWord]) -> Void)? = nil) async -> [OCRWord] {
         if let cached, cached.image === image, cached.context == context {
             return cached.words
         }
-        let words = await Self.recognizeTiled(image: image, context: context)
+        let words = await Self.recognizeTiled(image: image,
+                                              context: context,
+                                              priorityPoint: priorityPoint,
+                                              onPartial: onPartial)
         // 被取消的会话结果残缺,不得进缓存(旧 image 也不会再被请求)
         guard !Task.isCancelled else { return words }
         cached = Cached(image: image, context: context, words: words)
@@ -250,11 +258,12 @@ public actor OCRService {
     /// 瓦片划分(像素坐标):列/行数按**有效步距 maxTile − 2×overlap** 计算,
     /// 保证每片 crop 严格 ≤ maxTile(F18 审查 #4:按 maxTile 定列数再加重叠
     /// 会让 4K/6K 屏的内部片超标,Vision 降采样在屏幕中部条带静默复发)。
-    /// 相邻 crop 互相重叠 2×overlap,词宽 ≤ 2×overlap 的骑缝词必在某片完整。
+    /// 相邻 crop 互相重叠 2×overlap(320px ≈ 160pt @2x,大于常规词宽);
+    /// 16" MBP 3456×2234 下恰好切 2×2 = 4 片(原 256 重叠为 6 片,总耗时直降 ~33%)。
     /// 小图恰返回一整片。internal 供单测(覆盖性/上限/领地无缝)。
     static func tiles(pixelSize: CGSize,
                       maxTile: CGFloat = 2048,
-                      overlap: CGFloat = 256) -> [Tile] {
+                      overlap: CGFloat = 160) -> [Tile] {
         let full = CGRect(origin: .zero, size: pixelSize)
         let step = maxTile - 2 * overlap
         let cols = max(1, Int((pixelSize.width / step).rounded(.up)))
@@ -346,27 +355,55 @@ public actor OCRService {
         return merged
     }
 
-    /// 全屏分块识别:瓦片并发(≤2 路在飞——Vision 同步 perform 会占住协作
-    /// 线程,3 路会在低核机上挤掉补刀 OCR 的执行机会)→ 领地归属过滤 →
-    /// 骑缝行段合并 → 全局聚 block。**响应取消**:Esc 退出覆盖层后不再调度
-    /// 剩余瓦片(在飞的 Vision pass 无法中断,只能跑完当片)。
-    private static func recognizeTiled(image: CGImage, context: DisplayContext) async -> [OCRWord] {
+    /// 按距离指针(覆盖层点坐标)由近到远排列瓦片下标:指针落点所在领地排第 0。
+    /// internal 供单测验证优先级顺序。
+    static func prioritizedIndices(for tiles: [Tile],
+                                   priorityPoint: CGPoint?,
+                                   scaleX: CGFloat,
+                                   scaleY: CGFloat) -> [Int] {
+        guard let p = priorityPoint, tiles.count > 1 else { return Array(tiles.indices) }
+        let px = CGPoint(x: p.x * scaleX, y: p.y * scaleY)
+        return tiles.indices.sorted { a, b in
+            let ta = tiles[a].territory
+            let tb = tiles[b].territory
+            let containsA = ta.contains(px)
+            let containsB = tb.contains(px)
+            if containsA != containsB { return containsA }
+            let da = hypot(ta.midX - px.x, ta.midY - px.y)
+            let db = hypot(tb.midX - px.x, tb.midY - px.y)
+            return da < db
+        }
+    }
+
+    /// 全屏分块识别:按指针位置优先排瓦片、多路并发(高核 Apple Silicon 上 4 路,
+    /// 同时保留线程给补刀/即时手势 OCR)→ 每片完成即增量发布(`onPartial`)→
+    /// 全部完成后做最终跨片行段合并与全局聚类。**响应取消**:Esc 退出后停止调度新片。
+    private static func recognizeTiled(image: CGImage,
+                                       context: DisplayContext,
+                                       priorityPoint: CGPoint? = nil,
+                                       onPartial: (@Sendable ([OCRWord]) -> Void)? = nil) async -> [OCRWord] {
         let tileList = tiles(pixelSize: context.pixelSize)
         guard tileList.count > 1 else {
             return recognizeSinglePass(image: image, context: context)
         }
 
+        let order = prioritizedIndices(for: tileList,
+                                       priorityPoint: priorityPoint,
+                                       scaleX: context.effectiveScaleX,
+                                       scaleY: context.effectiveScaleY)
         let sx = context.effectiveScaleX
         let sy = context.effectiveScaleY
         let pixelSize = context.pixelSize
+        let maxConcurrency = min(max(2, ProcessInfo.processInfo.activeProcessorCount / 2), 4, tileList.count)
         var results: [[RecognizedLine]] = Array(repeating: [], count: tileList.count)
+        var completed = 0
         await withTaskGroup(of: (Int, [RecognizedLine]).self) { group in
-            var next = 0
+            var nextPos = 0
             func addNext(_ group: inout TaskGroup<(Int, [RecognizedLine])>) {
-                guard next < tileList.count, !Task.isCancelled else { return }
-                let index = next
+                guard nextPos < order.count, !Task.isCancelled else { return }
+                let index = order[nextPos]
                 let tile = tileList[index]
-                next += 1
+                nextPos += 1
                 group.addTask {
                     guard !Task.isCancelled,
                           let crop = image.cropping(to: tile.crop) else { return (index, []) }
@@ -391,10 +428,16 @@ public actor OCRService {
                                               scaleX: sx, scaleY: sy))
                 }
             }
-            for _ in 0..<min(2, tileList.count) { addNext(&group) }
+            for _ in 0..<maxConcurrency { addNext(&group) }
             while let (index, lines) = await group.next() {
                 results[index] = lines
+                completed += 1
                 addNext(&group)
+                // 未完且有新词:立刻渐进发布,让鼠标所在区域 ~450-550ms 即有悬停和实时高亮
+                if let onPartial, !Task.isCancelled, completed < tileList.count, !lines.isEmpty {
+                    let partial = assemble(mergeRowSegments(results.flatMap { $0 }))
+                    if !partial.isEmpty { onPartial(partial) }
+                }
             }
         }
         guard !Task.isCancelled else { return [] }

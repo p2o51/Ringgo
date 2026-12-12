@@ -65,6 +65,129 @@ enum ContextLinkBridge {
     }
 }
 
+/// Google 结果页首帧就绪桥:
+/// `didFinish` 会等懒加载图片、统计脚本和流式长尾，常比首屏可阅读晚 500-1500ms。
+/// 在 `declutterScript` 之后的 `.atDocumentEnd` 挂一次 `requestAnimationFrame`，
+/// 仅对 `google.*/search` 主框架触发首帧回调，立即撤掉磨砂骨架（非搜索页如登录/验证码仍走 `didFinish`）。
+enum FirstPaintBridge {
+    static let messageName = "c2sFirstPaint"
+    static let script = #"""
+    (function () {
+      if (!/(^|\.)google\./.test(location.hostname) || location.pathname !== '/search') { return; }
+      var fired = false;
+      function notify() {
+        if (fired) { return; }
+        fired = true;
+        try {
+          window.webkit.messageHandlers.c2sFirstPaint.postMessage(location.href);
+        } catch (e) {}
+      }
+      requestAnimationFrame(function () {
+        requestAnimationFrame(notify);
+      });
+    })();
+    """#
+
+    static func install(on configuration: WKWebViewConfiguration) -> Handler {
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: script, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        let handler = Handler()
+        configuration.userContentController.add(handler, name: messageName)
+        return handler
+    }
+
+    final class Handler: NSObject, WKScriptMessageHandler {
+        var onFirstPaint: ((String) -> Void)?
+        func userContentController(_ userContentController: WKUserContentController,
+                                   didReceive message: WKScriptMessage) {
+            let href = message.body as? String ?? ""
+            onFirstPaint?(href)
+        }
+    }
+}
+
+/// 热态 WKWebView 复用池:
+/// 覆盖层收起会释放 NSHostingView，若同步销毁 WKWebView，下次圈选必须重新冷起
+/// WebContent 进程并重建 DNS/TLS（~350-650ms）。池内保留 1 个轻量空白态实例
+/// （回收时载入 `about:blank` 释放上一次搜索页 DOM 与图片内存，但保持进程与持久 Cookie 热态）。
+@MainActor
+final class WarmWebViewPool {
+    static let shared = WarmWebViewPool()
+
+    struct Entry {
+        let webView: ContextMenuWebView
+        let contextHandler: ContextLinkBridge.Handler
+        let firstPaintHandler: FirstPaintBridge.Handler
+    }
+
+    private var standby: Entry?
+    private var hasWarmedUp = false
+
+    private static let preconnectHTML = """
+    <!doctype html><html><head><meta charset="utf-8">
+    <link rel="preconnect" href="https://www.google.com" crossorigin>
+    <link rel="preconnect" href="https://lens.google.com" crossorigin>
+    <style>html,body{background:transparent}</style></head><body></body></html>
+    """
+    private static let preconnectBaseURL = URL(string: "https://www.google.com/")!
+
+    private init() {}
+
+    /// 启动空闲期预热 WebContent 进程 + Google/Lens DNS/TLS 握手。幂等。
+    func warmUp() {
+        guard !hasWarmedUp, standby == nil else { return }
+        hasWarmedUp = true
+        let entry = makeEntry()
+        entry.webView.loadHTMLString(Self.preconnectHTML, baseURL: Self.preconnectBaseURL)
+        standby = entry
+    }
+
+    /// 借出一个热态 WebView（池空则现场新建）。
+    func checkout() -> Entry {
+        if let entry = standby {
+            standby = nil
+            entry.webView.stopLoading()
+            return entry
+        }
+        return makeEntry()
+    }
+
+    /// 面板卸载时归还:解绑全部代理与回调，退回 `about:blank` 释放页面内存，保留热进程。
+    func recycle(_ entry: Entry) {
+        entry.firstPaintHandler.onFirstPaint = nil
+        entry.webView.navigationDelegate = nil
+        entry.webView.uiDelegate = nil
+        entry.webView.onDidOpenInBrowser = nil
+        entry.webView.lastContextLink = nil
+        entry.webView.stopLoading()
+        if standby == nil {
+            entry.webView.loadHTMLString(
+                "<!doctype html><html><head><style>html,body{background:transparent}</style></head><body></body></html>",
+                baseURL: nil)
+            standby = entry
+        }
+    }
+
+    private func makeEntry() -> Entry {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .default() // 持久会话(Lens 绑定 + 登录留存)
+        config.userContentController.addUserScript(WKUserScript(
+            source: ResultWebView.declutterScript,
+            injectionTime: .atDocumentEnd,
+            forMainFrameOnly: true))
+        let contextHandler = ContextLinkBridge.install(on: config)
+        let firstPaintHandler = FirstPaintBridge.install(on: config)
+        let webView = ContextMenuWebView(frame: .zero, configuration: config)
+        contextHandler.webView = webView
+        webView.customUserAgent = ResultWebView.safariUserAgent
+        webView.allowsMagnification = true
+        webView.underPageBackgroundColor = .clear
+        return Entry(webView: webView,
+                     contextHandler: contextHandler,
+                     firstPaintHandler: firstPaintHandler)
+    }
+}
+
 /// 面板 WebView 的加载源。token 变化 = 强制重新加载:
 /// 去重只为挡住 SwiftUI 重绘风暴,同 query 的「新一次搜索」必须照常加载
 /// (用户可能已在 WebView 里点走,重选同一个词不能静默无效)。
@@ -97,7 +220,7 @@ struct ResultWebView: NSViewRepresentable {
 
     /// iPhone Safari UA:面板是手机比例(390pt),必须要 Google 的**移动版**布局;
     /// 桌面 UA 会按桌面宽度渲染导致横向裁切。上传与结果同一 UA(会话一致)。
-    private static let safariUserAgent =
+    static let safariUserAgent =
         "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -106,7 +229,7 @@ struct ResultWebView: NSViewRepresentable {
     /// Google 自带的顶部搜索条(logo 行 + #tsf 表单,图搜时还含缩略图)纯属重复 → 隐藏。
     /// 结构实测(2026-07-03,移动 UA):顶层 <header> h=107 包住 logo+表单,筛选 tabs 在其外,保留。
     /// 只作用于 /search 路径;登录页、/sorry、第三方站一律不动。
-    private static let declutterScript = #"""
+    static let declutterScript = #"""
     (function () {
       if (!/(^|\.)google\./.test(location.hostname) || location.pathname !== '/search') { return; }
       if (document.getElementById('c2s-declutter')) { return; }
@@ -126,23 +249,22 @@ struct ResultWebView: NSViewRepresentable {
     """#
 
     func makeNSView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        config.websiteDataStore = .default() // 持久会话(Lens 绑定 + 登录留存)
-        config.userContentController.addUserScript(WKUserScript(
-            source: Self.declutterScript,
-            injectionTime: .atDocumentEnd,
-            forMainFrameOnly: true))
-        let contextHandler = ContextLinkBridge.install(on: config)
-        let webView = ContextMenuWebView(frame: .zero, configuration: config)
-        contextHandler.webView = webView
-        context.coordinator.contextHandler = contextHandler
-        webView.customUserAgent = Self.safariUserAgent
+        let entry = WarmWebViewPool.shared.checkout()
+        let webView = entry.webView
+        context.coordinator.poolEntry = entry
+        entry.firstPaintHandler.onFirstPaint = { [weak coordinator = context.coordinator] href in
+            coordinator?.handleSearchFirstPaint(href: href, in: webView)
+        }
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator // target=_blank / window.open 在本视图内打开
-        webView.allowsMagnification = true
-        // 背景透明化(不强求):页面边界外区域与面板材质融合
-        webView.underPageBackgroundColor = .clear
         return webView
+    }
+
+    static func dismantleNSView(_ nsView: WKWebView, coordinator: Coordinator) {
+        if let entry = coordinator.poolEntry {
+            coordinator.poolEntry = nil
+            WarmWebViewPool.shared.recycle(entry)
+        }
     }
 
     func updateNSView(_ webView: WKWebView, context: Context) {
@@ -194,9 +316,19 @@ struct ResultWebView: NSViewRepresentable {
         }
         var parent: ResultWebView
         var lastSource: WebSource?
-        var contextHandler: ContextLinkBridge.Handler?
+        var poolEntry: WarmWebViewPool.Entry?
 
         init(_ parent: ResultWebView) { self.parent = parent }
+
+        func handleSearchFirstPaint(href: String, in webView: WKWebView) {
+            guard !href.isEmpty else { return }
+            if parent.isLoading {
+                parent.isLoading = false
+            }
+            if let url = URL(string: href) ?? webView.url {
+                parent.onURLChange?(url)
+            }
+        }
 
         func webView(_ webView: WKWebView,
                      decidePolicyFor navigationResponse: WKNavigationResponse,

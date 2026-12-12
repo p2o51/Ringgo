@@ -38,21 +38,27 @@ struct OverlayRootView: View {
                                 size: size,
                                 enabled: !(reduceMotion || reduceEffects))
             scrim(size: size)
-            // 四点渐变微光(F14):idle 全屏游走 → 笔刷时收敛笔尖 → 定格后 ambient
-            ShimmerLayer(phase: shimmerPhase, size: size, reduceEffects: reduceEffects || reduceMotion)
+            // 四点渐变微光(F14):独立叶子订阅 brushState,笔刷/悬停移动零根视图重建
+            ShimmerHostView(brushState: viewModel.brushState,
+                            size: size,
+                            reduceEffects: reduceEffects || reduceMotion)
                 .frame(width: size.width, height: size.height)
                 .allowsHitTesting(false)
-            brushCanvas(size: size)
+            BrushCanvasLayer(brushState: viewModel.brushState, size: size)
                 .allowsHitTesting(false)
-            hoverHint
+            HoverHintLayer(hoverState: viewModel.hoverState,
+                           motionReduced: reduceMotion || reduceEffects)
                 .allowsHitTesting(false)
-            wordHighlights
+            WordHighlightLayer(brushState: viewModel.brushState, size: size)
                 .allowsHitTesting(false)
             textHandles
                 .allowsHitTesting(false)
             rectOverlay(size: size)
                 .allowsHitTesting(false)
-            windowHandleLayer(size: size)
+            WindowHandleHostLayer(handles: viewModel.displayedWindowHandles,
+                                  hoverState: viewModel.hoverState,
+                                  paused: !isSheetHidden,
+                                  motionReduced: reduceMotion || reduceEffects)
                 .allowsHitTesting(false)
             interactionLayer(size: size)
             translationLayer
@@ -68,20 +74,9 @@ struct OverlayRootView: View {
         }
     }
 
-    /// 微光形态由选择状态派生(机制 §8 状态机:idle → tracking → ambient)。
-    private var shimmerPhase: ShimmerPhase {
-        if let tip = viewModel.pendingRecognitionTip {
-            return .recognizing(tip: tip)
-        }
-        switch viewModel.state {
-        case .brushing:
-            if let tip = viewModel.brushPoints.last { return .tracking(tip: tip) }
-            return .idle
-        case .textSelected, .rectSelection:
-            return .ambient
-        case .none:
-            return .idle
-        }
+    private var isSheetHidden: Bool {
+        if case .hidden = sheetModel.content { return true }
+        return false
     }
 
     // MARK: - 背景(坐标 P0:像素与词框 1:1 对齐,靠显式点尺寸 frame)
@@ -106,67 +101,6 @@ struct OverlayRootView: View {
         .allowsHitTesting(false)
     }
 
-    // MARK: - 笔刷描边:白芯 6pt + 双层柔光(accent 外晕 + 白内晕,呼应原版
-    //          "中心偏白、边缘泛色"的荧光轨迹;用系统强调色而非写死蓝,保持 mac 生态)
-
-    private func brushCanvas(size: CGSize) -> some View {
-        let points = viewModel.brushPoints
-        return Canvas { context, _ in
-            guard let tip = points.last else { return }
-            if points.count > 1 {
-                var path = Path()
-                path.addLines(points)
-                context.stroke(path, with: .color(Color.accentColor.opacity(0.16)),
-                               style: StrokeStyle(lineWidth: 16, lineCap: .round, lineJoin: .round))
-                context.stroke(path, with: .color(.white.opacity(0.22)),
-                               style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
-                context.stroke(path, with: .color(.white),
-                               style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
-            }
-            // 笔尖:白点 + accent 光斑(bloom 感)
-            context.fill(Path(ellipseIn: CGRect(x: tip.x - 9, y: tip.y - 9, width: 18, height: 18)),
-                         with: .color(Color.accentColor.opacity(0.22)))
-            context.fill(Path(ellipseIn: CGRect(x: tip.x - 4, y: tip.y - 4, width: 8, height: 8)),
-                         with: .color(.white))
-        }
-        .frame(width: size.width, height: size.height)
-    }
-
-    // MARK: - 悬停预示(hover affordance,桌面端专属):
-    //          指到词上 → 轻高亮预告「按下去选它」;比选中态淡一档,不喧宾
-
-    @ViewBuilder private var hoverHint: some View {
-        if let word = viewModel.hoveredWord {
-            let r = word.rect.insetBy(dx: -2, dy: -2)
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(Color.accentColor.opacity(0.14))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.30), lineWidth: 1)
-                )
-                .frame(width: r.width, height: r.height)
-                .offset(x: r.minX, y: r.minY)
-                .animation((reduceMotion || reduceEffects) ? nil : .easeOut(duration: 0.08),
-                           value: word.id)
-        }
-    }
-
-    // MARK: - 词高亮:外扩 2pt、accent 35%、圆角 3、120ms ease 出现
-
-    private var wordHighlights: some View {
-        ZStack(alignment: .topLeading) {
-            ForEach(viewModel.highlightedWords) { word in
-                let r = word.rect.insetBy(dx: -2, dy: -2)
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(Color.accentColor.opacity(0.35))
-                    .frame(width: r.width, height: r.height)
-                    .offset(x: r.minX, y: r.minY)
-            }
-        }
-        .animation((reduceMotion || reduceEffects) ? nil : .easeOut(duration: 0.12),
-                   value: viewModel.highlightedWords)
-    }
-
     // MARK: - 泪滴手柄:首词左上朝上 / 末词右下朝下(命中检测在 ViewModel)
 
     @ViewBuilder private var textHandles: some View {
@@ -179,7 +113,7 @@ struct OverlayRootView: View {
             .animation((reduceMotion || reduceEffects || viewModel.isDraggingHandle)
                        ? nil
                        : .spring(response: 0.30, dampingFraction: 0.80),
-                       value: viewModel.highlightedWords)
+                       value: viewModel.selectionBounds)
             .transition(.opacity)
         }
     }
@@ -237,12 +171,12 @@ struct OverlayRootView: View {
                    value: viewModel.rectSelection)
     }
 
-    /// 光谱辉光环:颜色沿边框持续流转(角向渐变旋转)+ 轻微呼吸;减弱动态 → 静态。
+    /// 光谱辉光环:30fps 节流 + 紧凑局部 drawingGroup 离屏光栅化(避免每帧全屏重算 blur(14))。
     @ViewBuilder private func spectrumRing(_ bracket: CGRect, motionReduced: Bool) -> some View {
         if motionReduced {
             ringShape(bracket, angle: .zero).opacity(0.5)
         } else {
-            TimelineView(.animation) { ctx in
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { ctx in
                 let t = ctx.date.timeIntervalSinceReferenceDate
                 ringShape(bracket, angle: .degrees((t * 24).truncatingRemainder(dividingBy: 360)))
                     .opacity(0.45 + 0.10 * sin(t * 1.6))
@@ -251,15 +185,18 @@ struct OverlayRootView: View {
     }
 
     private func ringShape(_ bracket: CGRect, angle: Angle) -> some View {
-        RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let pad: CGFloat = 28
+        return RoundedRectangle(cornerRadius: 16, style: .continuous)
             .strokeBorder(
                 AngularGradient(gradient: Gradient(colors: Self.spectrum),
                                 center: .center,
                                 angle: angle),
                 lineWidth: 10)
-            .blur(radius: 14)
             .frame(width: bracket.width + 10, height: bracket.height + 10)
-            .offset(x: bracket.minX - 5, y: bracket.minY - 5)
+            .blur(radius: 14)
+            .frame(width: bracket.width + pad * 2, height: bracket.height + pad * 2)
+            .drawingGroup()
+            .offset(x: bracket.minX - pad, y: bracket.minY - pad)
     }
 
     // MARK: - 全屏翻译层(F10;macOS 15+,含不可见 translationTask 宿主)
@@ -275,48 +212,6 @@ struct OverlayRootView: View {
             TranslationLayer(controller: controller,
                              reduceEffects: reduceEffects || reduceMotion)
         }
-    }
-
-    // MARK: - F24 v2 窗口角标(2026-07-17 用户拍板:全部可见窗口右下角常驻;
-    // 悬停角标 → 该窗高亮预览;视觉层 hitTesting(false),命中在 VM)
-
-    /// 动画范式对齐 rectOverlay:transition 挂条件内部、动画挂条件外的容器;
-    /// 减弱动态:保留淡入淡出、位移直切(与本文件其余各层一致)。
-    @ViewBuilder private func windowHandleLayer(size: CGSize) -> some View {
-        let motionReduced = reduceMotion || reduceEffects
-        let hoveredID = viewModel.hoveredWindowHandle?.windowID
-        if motionReduced {
-            windowHandleContent(hoveredID: hoveredID, time: nil)
-        } else {
-            // 一层共享时钟驱动全部角标，避免每个可见窗口各建一个 30fps TimelineView。
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
-                windowHandleContent(hoveredID: hoveredID,
-                                    time: context.date.timeIntervalSinceReferenceDate)
-            }
-        }
-    }
-
-    private func windowHandleContent(hoveredID: UInt32?, time: TimeInterval?) -> some View {
-        ZStack(alignment: .topLeading) {
-            if let hovered = viewModel.hoveredWindowHandle {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .strokeBorder(.white.opacity(0.9), lineWidth: 2)
-                    .frame(width: hovered.frame.width, height: hovered.frame.height)
-                    .shadow(color: Color.accentColor.opacity(0.35), radius: 14)
-                    .offset(x: hovered.frame.minX, y: hovered.frame.minY)
-                    .transition(.opacity)
-            }
-            ForEach(viewModel.displayedWindowHandles, id: \.windowID) { handle in
-                WindowCornerGlyph(hovered: handle.windowID == hoveredID,
-                                  time: time)
-                    .offset(x: handle.corner.x - WindowCornerGlyph.size,
-                            y: handle.corner.y - WindowCornerGlyph.size)
-                    .transition(.opacity)
-            }
-        }
-        .animation(.easeOut(duration: time == nil ? 0.12 : 0.18),
-                   value: viewModel.displayedWindowHandles.isEmpty)
-        .animation(time == nil ? nil : .easeOut(duration: 0.15), value: hoveredID)
     }
 
     // MARK: - 迷你工具条(选区尾部,不压选区;拖拽中由 miniToolbarKind 抑制)
@@ -671,5 +566,150 @@ private struct TranslationLayer: View {
                 TranslationOverlayView(controller: controller, reduceEffects: reduceEffects)
             }
         }
+    }
+}
+
+// MARK: - 热路径叶子隔离层(避免鼠标/笔刷高频事件触发 OverlayRootView 整树重算)
+
+/// 独立观察 brushState.shimmerPhase 的微光宿主。
+private struct ShimmerHostView: View {
+    @ObservedObject var brushState: BrushOverlayState
+    let size: CGSize
+    let reduceEffects: Bool
+
+    var body: some View {
+        ShimmerLayer(phase: brushState.shimmerPhase, size: size, reduceEffects: reduceEffects)
+    }
+}
+
+/// 笔刷描边叶子层:二次贝塞尔中点平滑 + 双层柔光(仅在 brushState.points 变更时重绘本 Canvas)。
+private struct BrushCanvasLayer: View {
+    @ObservedObject var brushState: BrushOverlayState
+    let size: CGSize
+
+    var body: some View {
+        let points = brushState.points
+        Canvas { context, _ in
+            guard let tip = points.last else { return }
+            if points.count > 1 {
+                let path = Self.smoothedPath(points)
+                context.stroke(path, with: .color(Color.accentColor.opacity(0.16)),
+                               style: StrokeStyle(lineWidth: 16, lineCap: .round, lineJoin: .round))
+                context.stroke(path, with: .color(.white.opacity(0.22)),
+                               style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
+                context.stroke(path, with: .color(.white),
+                               style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+            }
+            // 笔尖:白点 + accent 光斑(bloom 感)
+            context.fill(Path(ellipseIn: CGRect(x: tip.x - 9, y: tip.y - 9, width: 18, height: 18)),
+                         with: .color(Color.accentColor.opacity(0.22)))
+            context.fill(Path(ellipseIn: CGRect(x: tip.x - 4, y: tip.y - 4, width: 8, height: 8)),
+                         with: .color(.white))
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    /// 中点二次贝塞尔平滑:比折线 addLines 顺滑得多,快速画圈无尖角折痕。
+    private static func smoothedPath(_ points: [CGPoint]) -> Path {
+        var path = Path()
+        guard let first = points.first else { return path }
+        path.move(to: first)
+        if points.count == 2 {
+            path.addLine(to: points[1])
+            return path
+        }
+        for i in 1..<(points.count - 1) {
+            let mid = CGPoint(x: (points[i].x + points[i + 1].x) * 0.5,
+                              y: (points[i].y + points[i + 1].y) * 0.5)
+            path.addQuadCurve(to: mid, control: points[i])
+        }
+        if let last = points.last {
+            path.addLine(to: last)
+        }
+        return path
+    }
+}
+
+/// 悬停预示叶子层:仅在 hoverState.hoveredWord 真正变化时重绘,移动鼠标零根视图开销。
+private struct HoverHintLayer: View {
+    @ObservedObject var hoverState: HoverOverlayState
+    let motionReduced: Bool
+
+    var body: some View {
+        if let word = hoverState.hoveredWord {
+            let r = word.rect.insetBy(dx: -2, dy: -2)
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(Color.accentColor.opacity(0.14))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .strokeBorder(Color.accentColor.opacity(0.30), lineWidth: 1)
+                )
+                .frame(width: r.width, height: r.height)
+                .offset(x: r.minX, y: r.minY)
+                .animation(motionReduced ? nil : .easeOut(duration: 0.06), value: word.id)
+        }
+    }
+}
+
+/// 词高亮单一 Canvas 叶子层:零 ForEach 视图 diff、零 120ms 淡入拖尾,笔刷滑过即刻亮起。
+private struct WordHighlightLayer: View {
+    @ObservedObject var brushState: BrushOverlayState
+    let size: CGSize
+
+    var body: some View {
+        let words = brushState.highlightedWords
+        Canvas { context, _ in
+            guard !words.isEmpty else { return }
+            let fill = Color.accentColor.opacity(0.35)
+            for word in words {
+                let r = word.rect.insetBy(dx: -2, dy: -2)
+                context.fill(Path(roundedRect: r, cornerRadius: 3, style: .continuous), with: .color(fill))
+            }
+        }
+        .frame(width: size.width, height: size.height)
+    }
+}
+
+/// F24 v2 窗口角标叶子层:隔离观察 hoverState,并在无角标或结果面板展开时暂停 30fps 呼吸时钟。
+private struct WindowHandleHostLayer: View {
+    let handles: [WindowCornerHandle]
+    @ObservedObject var hoverState: HoverOverlayState
+    let paused: Bool
+    let motionReduced: Bool
+
+    var body: some View {
+        let hovered = hoverState.hoveredWindowHandle
+        let hoveredID = hovered?.windowID
+        let shouldPause = motionReduced || paused || handles.isEmpty
+        if shouldPause {
+            content(hovered: hovered, hoveredID: hoveredID, time: nil)
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+                content(hovered: hovered,
+                        hoveredID: hoveredID,
+                        time: context.date.timeIntervalSinceReferenceDate)
+            }
+        }
+    }
+
+    private func content(hovered: WindowCornerHandle?, hoveredID: UInt32?, time: TimeInterval?) -> some View {
+        ZStack(alignment: .topLeading) {
+            if let hovered {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .strokeBorder(.white.opacity(0.9), lineWidth: 2)
+                    .frame(width: hovered.frame.width, height: hovered.frame.height)
+                    .shadow(color: Color.accentColor.opacity(0.35), radius: 14)
+                    .offset(x: hovered.frame.minX, y: hovered.frame.minY)
+                    .transition(.opacity)
+            }
+            ForEach(handles, id: \.windowID) { handle in
+                WindowCornerGlyph(hovered: handle.windowID == hoveredID, time: time)
+                    .offset(x: handle.corner.x - WindowCornerGlyph.size,
+                            y: handle.corner.y - WindowCornerGlyph.size)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: time == nil ? 0.12 : 0.18), value: handles.isEmpty)
+        .animation(time == nil ? nil : .easeOut(duration: 0.15), value: hoveredID)
     }
 }

@@ -23,6 +23,9 @@ struct ShimmerLayer: View {
     @State private var appearedAt: Date?
     /// 每帧平滑器(引用类型:body 求值中更新不触发视图失效,由 TimelineView 供帧)。
     @State private var smoother = Smoother()
+    /// ambient 定格且平滑收尾后暂停全屏 Metal 逐帧渲染(释放 GPU 给结果面板 WebView)。
+    @State private var ambientSettled = false
+    @State private var settleTask: Task<Void, Never>?
 
     /// 静态渐变时间冻结点(取一处四点分布均匀、观感舒服的时刻)。
     private static let frozenTime: Double = 6.0
@@ -32,10 +35,32 @@ struct ShimmerLayer: View {
     var body: some View {
         // 尺寸退化(窗口尚未布局)时不渲染,避免 shader 除零
         if size.width >= 1, size.height >= 1 {
-            TimelineView(.animation(paused: isStatic)) { context in
+            TimelineView(.animation(paused: isStatic || ambientSettled)) { context in
                 shimmerRect(at: context.date)
             }
-            .onAppear { appearedAt = Date() }
+            .onAppear {
+                appearedAt = Date()
+                updateAmbientSettleTimer(for: phase)
+            }
+            .onChange(of: phase) { _, newPhase in
+                updateAmbientSettleTimer(for: newPhase)
+            }
+            .onDisappear { settleTask?.cancel() }
+        }
+    }
+
+    private func updateAmbientSettleTimer(for phase: ShimmerPhase) {
+        settleTask?.cancel()
+        settleTask = nil
+        if case .ambient = phase, !isStatic {
+            // 留 ~450ms 让光球自然散回低饱和 ambient，再冻结 TimelineView 停掉全屏 shader 重绘
+            settleTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 450_000_000)
+                guard !Task.isCancelled else { return }
+                ambientSettled = true
+            }
+        } else {
+            ambientSettled = false
         }
     }
 
@@ -143,16 +168,18 @@ private final class Smoother {
               targetTracking: Double,
               targetSaturation: Double,
               targetOpacity: Double) -> Values {
-        // lerp 系数 ~0.2/帧,按实际帧间隔对 60fps 归一(高刷/掉帧下手感一致)
+        // 笔尖跟随拉紧到 ~0.55/帧(跟手延迟从 ~75ms 压到 ~20ms),
+        // 形态过渡(tracking/saturation/opacity)保持 0.22 柔和衰减,按 60fps 归一。
         let dt = max(0, lastStep.map { now.timeIntervalSince($0) } ?? (1.0 / 60.0))
         lastStep = now
-        let k = 1 - pow(1 - 0.2, dt * 60)
+        let kTip = 1 - pow(1 - 0.55, dt * 60)
+        let k = 1 - pow(1 - 0.22, dt * 60)
 
         // 无跟随目标(idle/ambient)时 tip 原地保留,让辉光在原处展开/收拢
         var t = tip ?? targetTip ?? fallbackTip
         if let target = targetTip {
-            t.x += (target.x - t.x) * k
-            t.y += (target.y - t.y) * k
+            t.x += (target.x - t.x) * kTip
+            t.y += (target.y - t.y) * kTip
         }
         tip = t
 

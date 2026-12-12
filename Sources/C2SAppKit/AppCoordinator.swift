@@ -43,9 +43,11 @@ public final class AppCoordinator: ObservableObject {
 
     private var previousApp: NSRunningApplication?
     private var ocrTask: Task<Void, Never>?
+    private var windowSnapshotTask: Task<Void, Never>?
     private var barcodeTask: Task<Void, Never>?
     private var lensPreparationTask: Task<Void, Never>?
     private var speculativeCapture: Task<CaptureResult, Error>?
+    private var overlaySessionID = 0
     private var settingsSink: AnyCancellable?
     private var workspaceSinks: Set<AnyCancellable> = []
     private var currentCapture: CaptureResult?
@@ -78,6 +80,10 @@ public final class AppCoordinator: ObservableObject {
 
     public func start() {
         capture.prewarm()
+        // 空闲期预热 1 个轻量 WKWebView + Google/Lens DNS/TLS 握手，消除首次搜图/搜字的 WebContent 冷启。
+        DispatchQueue.main.async {
+            WarmWebViewPool.shared.warmUp()
+        }
         tray.onOpenItem = { [weak self] item in
             guard let self else { return }
             // spec S3:覆盖层还在(圈选 📸 后点托盘)→ 先退覆盖层再开编辑器,
@@ -330,6 +336,8 @@ public final class AppCoordinator: ObservableObject {
             return
         }
         phase = .overlayActive
+        overlaySessionID &+= 1
+        let sessionID = overlaySessionID
         currentCapture = result
         lastTextQuery = nil
 
@@ -351,6 +359,9 @@ public final class AppCoordinator: ObservableObject {
         cb.onFocusedOCR = { [weak self] rect in
             await self?.focusedOCR(overlayRect: rect) ?? []
         }
+        cb.onQuickPendingOCR = { [weak self] rect in
+            await self?.focusedOCR(overlayRect: rect) ?? []
+        }
         cb.onLensBlocked = { [weak self] reason in self?.handleLensBlocked(reason) }
         cb.onLensFailure = { [weak self] reason in self?.handleLensFailure(reason) }
         cb.onDismiss = { [weak self] in self?.dismissOverlay() }
@@ -362,20 +373,53 @@ public final class AppCoordinator: ObservableObject {
                             self?.settings.translationTargetCode = code
                         })
 
-        // F24 窗口手柄(spec S7):会话级窗口快照,与 shot 模式同一数据源
-        overlay.updateSearchWindows(WindowSnapshotBuilder.pickables(for: result.context))
+        // F24 窗口手柄(spec S7):CGWindowListCopyWindowInfo 实测 ~50ms IPC，
+        // 移出 MainActor 后台拉取，保证覆盖层打开首帧不卡主线程。
+        let context = result.context
+        let mainHeight = WindowSnapshotBuilder.mainDisplayHeightPoints()
+        windowSnapshotTask?.cancel()
+        windowSnapshotTask = Task.detached(priority: .userInitiated) { [weak self] in
+            let windows = WindowSnapshotBuilder.pickables(for: context,
+                                                          mainDisplayHeight: mainHeight)
+            guard !Task.isCancelled else { return }
+            await self?.applySearchWindows(windows, sessionID: sessionID)
+        }
 
-        // 全量词框在 detached Task 里算(不占主线程,features F3)
+        // 全量词框在 detached Task 里算(不占主线程,features F3):
+        // 光标所在分块最先跑完并渐进回填，鼠标下方的词 ~0.5s 即可悬停/点击，无需苦等整屏。
+        let priorityPoint = context.overlayPoint(fromGlobal: NSEvent.mouseLocation)
         ocrTask?.cancel()
         let image = result.image
-        let context = result.context
         let ocr = self.ocr
-        let overlay = self.overlay
-        ocrTask = Task.detached(priority: .userInitiated) {
-            let words = await ocr.words(in: image, context: context)
-            guard !Task.isCancelled else { return }
-            await MainActor.run { overlay.updateWords(words) }
+        let deliverPartial: @Sendable ([OCRWord]) -> Void = { [weak self] partialWords in
+            guard let coordinator = self else { return }
+            Task { @MainActor in
+                coordinator.applyOCRWords(partialWords, isFinal: false, sessionID: sessionID)
+            }
         }
+        ocrTask = Task.detached(priority: .userInitiated) { [weak self] in
+            let words = await ocr.words(in: image,
+                                        context: context,
+                                        priorityPoint: priorityPoint,
+                                        onPartial: deliverPartial)
+            guard !Task.isCancelled else { return }
+            await self?.applyOCRWords(words, isFinal: true, sessionID: sessionID)
+        }
+    }
+
+    private func applySearchWindows(_ windows: [PickableWindow], sessionID: Int) {
+        guard overlaySessionID == sessionID, phase == .overlayActive else { return }
+        overlay.updateSearchWindows(windows)
+    }
+
+    private func applyShotWindows(_ windows: [PickableWindow], sessionID: Int) {
+        guard overlaySessionID == sessionID, phase == .overlayActive else { return }
+        overlay.updateShotWindows(windows)
+    }
+
+    private func applyOCRWords(_ words: [OCRWord], isFinal: Bool, sessionID: Int) {
+        guard overlaySessionID == sessionID, phase == .overlayActive else { return }
+        overlay.updateWords(words, isFinal: isFinal)
     }
 
     /// 「改选文字」补刀:裁剪当前截图的选区重跑 OCR(F17,小框小字整屏识别漏)。
@@ -388,6 +432,8 @@ public final class AppCoordinator: ObservableObject {
 
     private func presentShotOverlay(with result: CaptureResult) {
         phase = .overlayActive
+        overlaySessionID &+= 1
+        let sessionID = overlaySessionID
         currentCapture = result
 
         var cb = OverlayWindowController.ShotCallbacks()
@@ -397,14 +443,23 @@ public final class AppCoordinator: ObservableObject {
         cb.onDismiss = { [weak self] in self?.dismissOverlay() }
         overlay.presentShot(capture: result, callbacks: cb, reduceEffects: settings.reduceEffects)
 
-        // 命中列表:CGWindowList 同步、便宜,z-order 有文档保证(spec §8)
-        overlay.updateShotWindows(WindowSnapshotBuilder.pickables(for: result.context))
+        let context = result.context
+        let mainHeight = WindowSnapshotBuilder.mainDisplayHeightPoints()
+        windowSnapshotTask?.cancel()
+        windowSnapshotTask = Task.detached(priority: .userInitiated) { [weak self] in
+            let windows = WindowSnapshotBuilder.pickables(for: context,
+                                                          mainDisplayHeight: mainHeight)
+            guard !Task.isCancelled else { return }
+            await self?.applyShotWindows(windows, sessionID: sessionID)
+        }
     }
 
     // MARK: - F25 录制框选(复用截图覆盖层:拖拽 = 区域、点击 = 窗口、⏎ = 全屏)
 
     private func presentRecordOverlay(with result: CaptureResult) {
         phase = .overlayActive
+        overlaySessionID &+= 1
+        let sessionID = overlaySessionID
         currentCapture = result
         let full = CGRect(origin: .zero, size: result.context.pointSize)
 
@@ -417,7 +472,15 @@ public final class AppCoordinator: ObservableObject {
                             hint: L10n.t("record.hint",
                                          "拖拽选择录制区域 · 点击录制窗口 · ⏎ 全屏 · Esc 取消"),
                             flash: false)
-        overlay.updateShotWindows(WindowSnapshotBuilder.pickables(for: result.context))
+        let context = result.context
+        let mainHeight = WindowSnapshotBuilder.mainDisplayHeightPoints()
+        windowSnapshotTask?.cancel()
+        windowSnapshotTask = Task.detached(priority: .userInitiated) { [weak self] in
+            let windows = WindowSnapshotBuilder.pickables(for: context,
+                                                          mainDisplayHeight: mainHeight)
+            guard !Task.isCancelled else { return }
+            await self?.applyShotWindows(windows, sessionID: sessionID)
+        }
     }
 
     /// 选好区域:冻结覆盖层退场,转入录制就绪(外框 + 控制条)。焦点先留在 Ringgo
@@ -512,8 +575,11 @@ public final class AppCoordinator: ObservableObject {
 
     private func dismissOverlay(immediate: Bool = false, restoreFocus: Bool = true) {
         guard phase == .overlayActive else { return }
+        overlaySessionID &+= 1
         ocrTask?.cancel()
         ocrTask = nil
+        windowSnapshotTask?.cancel()
+        windowSnapshotTask = nil
         if let image = currentCapture?.image {
             let ocr = self.ocr
             Task { await ocr.clearCache(for: image) }
@@ -726,10 +792,13 @@ public final class AppCoordinator: ObservableObject {
         lensPreparationTask?.cancel()
         overlay.showResult(.loading(query: nil), query: nil)
         lensPreparationTask = Task.detached(priority: .userInitiated) { [weak self] in
-            let thumbnail = LensService.downscaled(cropped, maxDimension: 240)
+            // 只降采样一次原图，再从已降采样的图派生 240px 缩略图，避免 5K 原图被重复缩放两遍。
             do {
-                // 降采样/JPEG/Base64/HTML 全部离开 MainActor；上传仍在同一 WKWebView 会话。
-                let payload = try LensService().uploadPayload(for: cropped, attempt: attempt)
+                guard let processed = LensService.downscaled(cropped, maxDimension: LensService.maxImageDimension) else {
+                    throw LensService.LensError.encodingFailed
+                }
+                let thumbnail = LensService.downscaled(processed, maxDimension: 240)
+                let payload = try LensService().uploadPayload(forPreparedImage: processed, attempt: attempt)
                 guard !Task.isCancelled else { return }
                 await self?.finishImageSearchPreparation(payload: payload,
                                                          thumbnail: thumbnail,
@@ -802,9 +871,12 @@ public final class AppCoordinator: ObservableObject {
         lensPreparationTask?.cancel()
         overlay.showResult(.loading(query: q), query: q)
         lensPreparationTask = Task.detached(priority: .userInitiated) { [weak self] in
-            let thumbnail = LensService.downscaled(image, maxDimension: 240)
             do {
-                let payload = try LensService().uploadPayload(for: image, attempt: attempt)
+                guard let processed = LensService.downscaled(image, maxDimension: LensService.maxImageDimension) else {
+                    throw LensService.LensError.encodingFailed
+                }
+                let thumbnail = LensService.downscaled(processed, maxDimension: 240)
+                let payload = try LensService().uploadPayload(forPreparedImage: processed, attempt: attempt)
                 guard !Task.isCancelled else { return }
                 await self?.finishScreenQuestionPreparation(payload: payload,
                                                             thumbnail: thumbnail,

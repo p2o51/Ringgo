@@ -13,12 +13,17 @@ import C2SCore
 /// - `SCShareableContent`(现拉):按 windowID 对齐,供整窗实抓用 SCWindow。
 enum WindowSnapshotBuilder {
 
-    /// 可命中窗口列表(front-to-back,覆盖层本地坐标)。同步、便宜(~ms),
-    /// 在覆盖层出现时调用。过滤:普通层(layer==0)、排除自家 PID、alpha>0、
-    /// 最小尺寸、与抓取屏相交。
+    /// 可命中窗口列表(front-to-back,覆盖层本地坐标)。过滤:普通层(layer==0)、
+    /// 排除自家 PID、alpha>0、最小尺寸、与抓取屏相交。
     @MainActor
     static func pickables(for context: DisplayContext) -> [PickableWindow] {
-        let mainHeight = mainDisplayHeightPoints()
+        pickables(for: context, mainDisplayHeight: mainDisplayHeightPoints())
+    }
+
+    /// 脱离 MainActor 的窗口快照构建:调用方先在主线程取一次 `mainDisplayHeightPoints()`，
+    /// 再把 `CGWindowListCopyWindowInfo`（实测 ~50ms IPC）放进后台线程，避免打开覆盖层首帧掉帧。
+    nonisolated static func pickables(for context: DisplayContext,
+                                      mainDisplayHeight mainHeight: CGFloat) -> [PickableWindow] {
         let ownPID = Int32(ProcessInfo.processInfo.processIdentifier)
         let viewport = CGRect(origin: .zero, size: context.pointSize)
         guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],

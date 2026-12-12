@@ -10,6 +10,24 @@ enum TextSwitchOutcome: Equatable {
     case superseded
 }
 
+/// 悬停热路径隔离状态(只由 HoverHintLayer / WindowHandleLayer 订阅):
+/// 鼠标移动每帧不触发 OverlayRootView 根视图重建,仅当悬停词 ID 或窗口角标 ID
+/// 真正变化时才发布一次。
+@MainActor
+final class HoverOverlayState: ObservableObject {
+    @Published var hoveredWord: OCRWord?
+    @Published var hoveredWindowHandle: WindowCornerHandle?
+}
+
+/// 笔刷与微光热路径隔离状态(只由 BrushCanvasLayer / WordHighlightLayer / ShimmerHostView 订阅):
+/// 拖拽笔迹每帧更新 points / shimmerPhase 时完全不重建 OverlayRootView、ResultSheetView 或工具条。
+@MainActor
+final class BrushOverlayState: ObservableObject {
+    @Published var points: [CGPoint] = []
+    @Published var highlightedWords: [OCRWord] = []
+    @Published var shimmerPhase: ShimmerPhase = .idle
+}
+
 /// 选择交互状态机(features F4/F6):笔刷(BrushSession 增量)/轻点选词/
 /// 手柄扩展(同 block 链)/可调矩形。持有 SelectionEngine,发布高亮与选区。
 @MainActor
@@ -31,18 +49,44 @@ final class SelectionViewModel: ObservableObject {
         case top, bottom, left, right
     }
 
-    @Published private(set) var state: SelectionState = .none
-    /// 笔刷折线(已抽稀,覆盖层点坐标)。
-    @Published private(set) var brushPoints: [CGPoint] = []
-    /// 当前高亮词(笔刷实时选区与定格选中共用)。
-    @Published private(set) var highlightedWords: [OCRWord] = []
-    /// 悬停位置(hover affordance 用,不进手势状态机)。
-    @Published var hoverLocation: CGPoint?
+    /// 供叶子视图隔离订阅的热路径状态(避免每帧鼠标/笔刷事件重建整棵覆盖层视图树)。
+    let hoverState = HoverOverlayState()
+    let brushState = BrushOverlayState()
+
+    @Published private(set) var state: SelectionState = .none {
+        didSet { syncShimmerPhase() }
+    }
+    /// 笔刷折线(已抽稀,覆盖层点坐标;转发到热路径隔离状态)。
+    var brushPoints: [CGPoint] {
+        get { brushState.points }
+        set {
+            brushState.points = newValue
+            syncShimmerPhase()
+        }
+    }
+    /// 当前高亮词(笔刷实时选区与定格选中共用;词 ID 集合未变时不重复发布)。
+    var highlightedWords: [OCRWord] {
+        get { brushState.highlightedWords }
+        set {
+            let cur = brushState.highlightedWords
+            if cur.count == newValue.count,
+               zip(cur, newValue).allSatisfy({ $0.id == $1.id && $0.rect == $1.rect }) {
+                return
+            }
+            brushState.highlightedWords = newValue
+            refreshHoverTargets()
+        }
+    }
+    /// 悬停位置(不标 @Published:仅当命中的词或窗口角标变化时才更新 hoverState)。
+    var hoverLocation: CGPoint? {
+        didSet { refreshHoverTargets() }
+    }
     /// F24 v2 会话级窗口快照(coordinator 注入;front-to-back,覆盖层坐标)。
     /// 注入即换算成「所有可见窗口的常驻角标」(遮挡剔除在 Core 纯函数里)。
     var pickableWindows: [PickableWindow] = [] {
         didSet {
             windowHandles = WindowCornerHandles.visible(in: pickableWindows, viewport: viewport)
+            refreshHoverTargets()
         }
     }
     /// F24 v2 可见角标(2026-07-17 用户拍板:每个窗口右下角都有,不只悬停窗)。
@@ -60,12 +104,22 @@ final class SelectionViewModel: ObservableObject {
     /// 「改选文字」框内无已知词时的定向补刀 OCR(裁剪选区重识别,
     /// 返回覆盖层坐标词框;空 = 确实没字)。OverlayWindowController 接线。
     var onFocusedOCR: ((CGRect) async -> [OCRWord])?
+    /// 全屏 OCR 未完成前，用户抢先点/圈落手时的即时局部 OCR（裁剪极小区域 ~150ms 立即定夺，
+    /// 不再干等整屏 4–6 片全部跑完）。与 `onFocusedOCR` 分开接线以保持现有单测语义不变。
+    var onQuickPendingOCR: ((CGRect) async -> [OCRWord])?
 
     // MARK: - 内部
 
     private var engine: SelectionEngine?
     private var session: BrushSession?
     private var viewport: CGSize = .zero
+    /// 整屏 OCR 是否已收尾（false = 仍在分块渐进到达中）。
+    private var fullOCRCompleted = false
+    /// 即时局部 OCR 任务及其代际（用户重划/整屏完成时作废旧结果）。
+    private var quickPendingTask: Task<Void, Never>?
+    private var quickPendingGeneration = 0
+    /// 已收到的最新全屏/渐进词表（供即时局部 OCR 并入）。
+    private var latestBaseWords: [OCRWord] = []
 
     /// 一次拖动手势的角色,按起点命中决定,途中不变。
     private enum DragMode {
@@ -76,7 +130,9 @@ final class SelectionViewModel: ObservableObject {
         case handle(anchorID: Int)
         case rectResize(handle: RectHandle, original: CGRect)
     }
-    private var dragMode: DragMode?
+    private var dragMode: DragMode? {
+        didSet { refreshHoverTargets() }
+    }
 
     private let tapThreshold: CGFloat = 4
     private let handleHitRadius: CGFloat = 20
@@ -93,7 +149,9 @@ final class SelectionViewModel: ObservableObject {
         case tap(CGPoint)
         case brush([CGPoint])
     }
-    private var pendingGesture: PendingGesture?
+    private var pendingGesture: PendingGesture? {
+        didSet { syncShimmerPhase() }
+    }
 
     /// OCR 未完成时，手势已经落成可调矩形，但搜索语义仍待词框裁决。
     /// 覆盖层用这个锚点让四点微光继续聚成光球；`updateWords` 解析 pending
@@ -123,10 +181,17 @@ final class SelectionViewModel: ObservableObject {
 
     /// 全量清理(present/dismiss 时)。engine 一并清空,防上一次抓屏的旧词串场。
     func reset() {
+        quickPendingTask?.cancel()
+        quickPendingTask = nil
+        quickPendingGeneration &+= 1
+        fullOCRCompleted = false
+        latestBaseWords = []
         state = .none
         brushPoints = []
         highlightedWords = []
         hoverLocation = nil
+        hoverState.hoveredWord = nil
+        hoverState.hoveredWindowHandle = nil
         engine = nil
         session = nil
         dragMode = nil
@@ -134,17 +199,26 @@ final class SelectionViewModel: ObservableObject {
         focusedExtras = []
         barcodeResult = nil
         pickableWindows = [] // didSet 顺带清空 windowHandles
+        syncShimmerPhase()
     }
 
     /// OCR 词框到达 → 重建引擎(补刀词并入,见 focusedExtras);
-    /// 笔刷中 → 新引擎上重放完整 path;文字选中 → 按词框映射进新词表
-    /// (映射不全才清,防止整屏 OCR 晚到冲掉刚定格的选区)。
-    func updateWords(_ words: [OCRWord]) {
+    /// - `isFinal == false`: 分块渐进中间波次——更新词表以立即解锁悬停/笔刷,
+    ///   仅当挂起手势已命中文字时提前解析,未命中时不抢跑翻成图搜(等局部快扫或最终全量)。
+    /// - `isFinal == true`: 全屏识别完成——保住已有选区,并对尚未解析的挂起手势做最终定夺。
+    func updateWords(_ words: [OCRWord], isFinal: Bool = true) {
+        latestBaseWords = words
+        if isFinal {
+            fullOCRCompleted = true
+            quickPendingTask?.cancel()
+            quickPendingTask = nil
+        }
         let table = focusedExtras.isEmpty
             ? words
             : OCRWordMerger.merge(base: words, extra: focusedExtras)
         let newEngine = SelectionEngine(words: table)
         engine = newEngine
+        refreshHoverTargets()
         switch state {
         case .brushing:
             let s = BrushSession(engine: newEngine)
@@ -157,41 +231,136 @@ final class SelectionViewModel: ObservableObject {
                let first = mapped.first, let last = mapped.last {
                 state = .textSelected(words: mapped, anchorID: first.id, endID: last.id)
                 highlightedWords = mapped
-            } else {
+            } else if isFinal {
                 clearSelection()
             }
         case .rectSelection(let rect):
             // OCR 完成前落地的手势按原始意图定夺;已手动调整过矩形(pending 已清)则不再动
-            resolvePendingGesture(fallbackRect: rect, engine: newEngine)
+            resolvePendingGesture(fallbackRect: rect, engine: newEngine, allowImageFallback: isFinal)
         case .none:
             break
         }
     }
 
     /// 词框到达后,把 OCR 期间落地的手势按真实词框重新定夺(v3):
-    /// 点在词上 → 选词;划过词 → 文本选择;其余 → 维持矩形(图搜已/将由 route 发出)。
-    private func resolvePendingGesture(fallbackRect: CGRect, engine: SelectionEngine) {
+    /// 点在词上 → 选词;划过词 → 文本选择;其余(仅 allowImageFallback=true 时)→ 维持矩形并路由图搜。
+    private func resolvePendingGesture(fallbackRect: CGRect,
+                                       engine: SelectionEngine,
+                                       allowImageFallback: Bool = true) {
         guard let pending = pendingGesture else { return } // 无 pending = 矩形已定,不重复路由
-        pendingGesture = nil
         switch pending {
         case .tap(let p):
             if let word = engine.tappedWord(at: p) {
+                pendingGesture = nil
+                quickPendingTask?.cancel()
+                quickPendingTask = nil
                 let selection = [word]
                 state = .textSelected(words: selection, anchorID: word.id, endID: word.id)
                 highlightedWords = selection
                 onTextSearch(SelectionEngine.text(for: selection))
-            } else {
+            } else if allowImageFallback {
+                pendingGesture = nil
+                quickPendingTask?.cancel()
+                quickPendingTask = nil
                 route(rect: fallbackRect)
             }
         case .brush(let path):
             let selection = engine.brushSelection(path: path)
             if let first = selection.first, let last = selection.last {
+                pendingGesture = nil
+                quickPendingTask?.cancel()
+                quickPendingTask = nil
                 state = .textSelected(words: selection, anchorID: first.id, endID: last.id)
                 highlightedWords = selection
                 onTextSearch(SelectionEngine.text(for: selection))
-            } else {
+            } else if allowImageFallback {
+                pendingGesture = nil
+                quickPendingTask?.cancel()
+                quickPendingTask = nil
                 route(rect: fallbackRect)
             }
+        }
+    }
+
+    /// 全屏 OCR 还在跑时，对用户刚落下的点/笔刷区域立即触发极小范围局部 OCR（~150ms），
+    /// 命中文字就立刻选字并搜，确认无字就立刻发 Lens 图搜，不等整屏剩余瓦片。
+    private func scheduleQuickPendingOCR(for pending: PendingGesture, fallbackRect: CGRect) {
+        quickPendingTask?.cancel()
+        quickPendingTask = nil
+        guard let onQuickPendingOCR else { return }
+        let roi: CGRect
+        switch pending {
+        case .tap(let p):
+            roi = clampRect(CGRect(x: p.x - 90, y: p.y - 54, width: 180, height: 108))
+        case .brush(let path):
+            let bb = Geometry.boundingBox(of: path) ?? fallbackRect
+            roi = clampRect(bb.insetBy(dx: -28, dy: -28))
+        }
+        guard roi.width >= 8, roi.height >= 8 else { return }
+        quickPendingGeneration &+= 1
+        let gen = quickPendingGeneration
+        quickPendingTask = Task { @MainActor [weak self] in
+            let extra = await onQuickPendingOCR(roi)
+            guard let self, !Task.isCancelled,
+                  self.quickPendingGeneration == gen,
+                  self.pendingGesture != nil,
+                  case .rectSelection(let currentRect) = self.state,
+                  currentRect == fallbackRect else { return }
+            self.quickPendingTask = nil
+            if !extra.isEmpty {
+                self.focusedExtras.append(contentsOf: extra)
+            }
+            let merged = self.focusedExtras.isEmpty
+                ? self.latestBaseWords
+                : OCRWordMerger.merge(base: self.latestBaseWords, extra: self.focusedExtras)
+            let tempEngine = SelectionEngine(words: merged)
+            self.engine = tempEngine
+            self.refreshHoverTargets()
+            self.resolvePendingGesture(fallbackRect: fallbackRect, engine: tempEngine, allowImageFallback: true)
+        }
+    }
+
+    /// 同步微光状态到隔离的 BrushOverlayState（驱动 ShimmerHostView，不触发根视图重建）。
+    private func syncShimmerPhase() {
+        let next: ShimmerPhase
+        if let tip = pendingRecognitionTip {
+            next = .recognizing(tip: tip)
+        } else {
+            switch state {
+            case .brushing:
+                if let tip = brushState.points.last {
+                    next = .tracking(tip: tip)
+                } else {
+                    next = .idle
+                }
+            case .textSelected, .rectSelection:
+                next = .ambient
+            case .none:
+                next = .idle
+            }
+        }
+        if brushState.shimmerPhase != next {
+            brushState.shimmerPhase = next
+        }
+    }
+
+    /// 仅当命中的悬停词或窗口角标真正变化时才更新 hoverState（零冗余重绘）。
+    private func refreshHoverTargets() {
+        let nextWord: OCRWord?
+        if let p = hoverLocation, dragMode == nil,
+           let word = engine?.tappedWord(at: p),
+           !brushState.highlightedWords.contains(where: { $0.id == word.id }) {
+            nextWord = word
+        } else {
+            nextWord = nil
+        }
+        if hoverState.hoveredWord?.id != nextWord?.id || hoverState.hoveredWord?.rect != nextWord?.rect {
+            hoverState.hoveredWord = nextWord
+        }
+
+        let nextHandle: WindowCornerHandle? = hoverLocation.flatMap { windowHandleHit(at: $0) }
+        if hoverState.hoveredWindowHandle?.windowID != nextHandle?.windowID {
+            hoverState.hoveredWindowHandle = nextHandle
         }
     }
 
@@ -269,15 +438,8 @@ final class SelectionViewModel: ObservableObject {
         return false
     }
 
-    /// 悬停预示(hover affordance,桌面端专属):指到哪个词,就预告「按下去选它」。
-    /// 手势进行中不提示;已在选区里的词不提示(点它不会新建搜索,在搜索框编辑)。
-    var hoveredWord: OCRWord? {
-        guard let p = hoverLocation, dragMode == nil,
-              let word = engine?.tappedWord(at: p),
-              !highlightedWords.contains(where: { $0.id == word.id })
-        else { return nil }
-        return word
-    }
+    /// 悬停预示(hover affordance,桌面端专属):由 hoverState 维护,仅命中变化时刷新。
+    var hoveredWord: OCRWord? { hoverState.hoveredWord }
 
     // MARK: - F24 v2 窗口角标(2026-07-17 用户拍板:全窗常驻,不只悬停窗)
 
@@ -287,11 +449,8 @@ final class SelectionViewModel: ObservableObject {
         return windowHandles
     }
 
-    /// 悬停中的角标(命中半径内)→ 其窗口高亮预览「点下去选它」。
-    var hoveredWindowHandle: WindowCornerHandle? {
-        guard let p = hoverLocation else { return nil }
-        return windowHandleHit(at: p)
-    }
+    /// 悬停中的角标(命中半径内)→ 由 hoverState 维护。
+    var hoveredWindowHandle: WindowCornerHandle? { hoverState.hoveredWindowHandle }
 
     private func windowHandleHit(at p: CGPoint) -> WindowCornerHandle? {
         guard dragMode == nil, !isBrushing else { return nil }
@@ -367,6 +526,8 @@ final class SelectionViewModel: ObservableObject {
         case .rectResize:
             // 手动调整过 = 明确的「框」意图:pending 作废,永远图搜(v3 用户拍板)
             pendingGesture = nil
+            quickPendingTask?.cancel()
+            quickPendingTask = nil
             if case .rectSelection(let rect) = state {
                 Haptics.align() // 调整落点
                 route(rect: rect)
@@ -432,8 +593,10 @@ final class SelectionViewModel: ObservableObject {
         let rect = clampRect(CGRect(x: p.x - half, y: p.y - half, width: tapRectSide, height: tapRectSide))
         state = .rectSelection(rect: rect)
         Haptics.confirm() // 新框落定
-        if engine == nil {
-            pendingGesture = .tap(p) // OCR 未完成:词框到达后先看是否点在词上
+        if !fullOCRCompleted {
+            let pending = PendingGesture.tap(p)
+            pendingGesture = pending // OCR 未完成:局部快扫或全屏词框到达后定夺
+            scheduleQuickPendingOCR(for: pending, fallbackRect: rect)
         } else {
             route(rect: rect)
         }
@@ -494,8 +657,10 @@ final class SelectionViewModel: ObservableObject {
             rect = clampRect(rect)
             state = .rectSelection(rect: rect)
             Haptics.confirm() // 新框落定
-            if engine == nil {
-                pendingGesture = .brush(path) // OCR 未完成:词框到达后按真实触碰定夺
+            if !fullOCRCompleted {
+                let pending = PendingGesture.brush(path)
+                pendingGesture = pending // OCR 未完成:局部快扫或全屏词框到达后按真实触碰定夺
+                scheduleQuickPendingOCR(for: pending, fallbackRect: rect)
             } else {
                 route(rect: rect)
             }
@@ -561,7 +726,7 @@ final class SelectionViewModel: ObservableObject {
         pendingGesture = nil
         // 记住补刀词:整屏词表(可能还在飞)晚到时 updateWords 会重新并入
         focusedExtras.append(contentsOf: extra)
-        updateWords(engine?.words ?? [])
+        updateWords(latestBaseWords, isFinal: fullOCRCompleted)
         guard let engine else { return .noText }
         return applyTextSelection(engine.words(inRect: rect)) ? .switched : .noText
     }
@@ -639,6 +804,9 @@ final class SelectionViewModel: ObservableObject {
     // MARK: - 小工具
 
     private func clearSelection() {
+        quickPendingTask?.cancel()
+        quickPendingTask = nil
+        pendingGesture = nil
         state = .none
         highlightedWords = []
         brushPoints = []

@@ -169,4 +169,69 @@ final class TiledOCRTests: XCTestCase {
         }
         XCTAssertEqual(words.map(\.id), Array(0..<words.count))
     }
+
+    /// 16" MBP 3456×2234 在 overlap=160 下只需 4 块（2×2），且光标所在块排第 0 位。
+    func testPrioritizedIndicesPutsPointerTileFirst() {
+        let sizePx = CGSize(width: 3456, height: 2234)
+        let tiles = OCRService.tiles(pixelSize: sizePx)
+        XCTAssertEqual(tiles.count, 4, "3456×2234 应切 2×2 共 4 块")
+
+        // 光标在右下象限（点坐标 1500, 950 @ 2x → 像素 3000, 1900）
+        let order = OCRService.prioritizedIndices(
+            for: tiles,
+            priorityPoint: CGPoint(x: 1500, y: 950),
+            scaleX: 2,
+            scaleY: 2)
+        XCTAssertEqual(order.count, tiles.count)
+        let firstTile = tiles[order[0]]
+        XCTAssertTrue(firstTile.territory.contains(CGPoint(x: 3000, y: 1900)),
+                      "光标所在领地瓦片必须排第一，实际 \(firstTile.territory)")
+    }
+
+    /// 渐进式多块回调应在全屏完成前先吐出局部词，且最终结果完整不重不漏。
+    func testProgressiveStreamingEmitsPartialBeforeCompletion() async {
+        let sizePx = CGSize(width: 3456, height: 2234)
+        let ctx = CGContext(data: nil, width: Int(sizePx.width), height: Int(sizePx.height),
+                            bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpaceCreateDeviceRGB(),
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.setFillColor(CGColor.white)
+        ctx.fill(CGRect(origin: .zero, size: sizePx))
+        let graphics = NSGraphicsContext(cgContext: ctx, flipped: false)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = graphics
+        for (text, p) in [("AlphaTop", CGPoint(x: 300, y: 300)),
+                          ("OmegaBottom", CGPoint(x: 2400, y: 1700))] {
+            NSAttributedString(string: text, attributes: [
+                .font: NSFont.systemFont(ofSize: 44, weight: .medium),
+                .foregroundColor: NSColor.black,
+            ]).draw(at: NSPoint(x: p.x, y: sizePx.height - p.y - 54))
+        }
+        NSGraphicsContext.restoreGraphicsState()
+        let image = ctx.makeImage()!
+
+        let context = DisplayContext(displayID: 1,
+                                     screenFrame: CGRect(origin: .zero, size: CGSize(width: 1728, height: 1117)),
+                                     pointSize: CGSize(width: 1728, height: 1117),
+                                     pixelSize: sizePx,
+                                     scale: 2)
+        final class PartialRecorder: @unchecked Sendable {
+            private let lock = NSLock()
+            var waves: [[OCRWord]] = []
+            func append(_ words: [OCRWord]) {
+                lock.lock(); waves.append(words); lock.unlock()
+            }
+        }
+        let recorder = PartialRecorder()
+        let finalWords = await OCRService().words(
+            in: image,
+            context: context,
+            priorityPoint: CGPoint(x: 1200, y: 850)) { partial in
+                recorder.append(partial)
+            }
+
+        XCTAssertFalse(recorder.waves.isEmpty, "多块 OCR 应至少回填一次中间词框")
+        XCTAssertTrue(finalWords.contains { $0.text.localizedCaseInsensitiveContains("AlphaTop") })
+        XCTAssertTrue(finalWords.contains { $0.text.localizedCaseInsensitiveContains("OmegaBottom") })
+    }
 }

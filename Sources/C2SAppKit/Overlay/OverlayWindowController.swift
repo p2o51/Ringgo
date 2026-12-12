@@ -64,6 +64,8 @@ public final class OverlayWindowController {
         /// 「改选文字」框内无已知词时的定向补刀 OCR(coordinator 裁剪选区重识别;
         /// 返回覆盖层坐标词框,空 = 确实没字)。
         public var onFocusedOCR: (CGRect) async -> [OCRWord] = { _ in [] }
+        /// 整屏 OCR 尚未完成时，用户抢先轻点/画圈/涂抹的局部极速 ROI OCR(~170ms)。
+        public var onQuickPendingOCR: (CGRect) async -> [OCRWord] = { _ in [] }
         public var onDismiss: () -> Void = {}
         public init() {}
     }
@@ -134,6 +136,7 @@ public final class OverlayWindowController {
         viewModel.onImageSearch = callbacks.onImageSearch
         viewModel.onDismiss = callbacks.onDismiss
         viewModel.onFocusedOCR = callbacks.onFocusedOCR
+        viewModel.onQuickPendingOCR = callbacks.onQuickPendingOCR
         sheetModel.content = .hidden
         sheetModel.query = nil
         sheetModel.queryImage = nil
@@ -227,29 +230,21 @@ public final class OverlayWindowController {
         }
         window.setFrame(screenFrame, display: true)
 
-        window.alphaValue = 0
+        // 冻结帧与原屏幕像素对齐，直接 100% 不透明上屏（省去 140ms 窗口淡入延迟），
+        // 由内部 Shimmer / 波纹从第 1 帧起接管进场过渡。
+        window.alphaValue = 1
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
         if let hostingView { window.makeFirstResponder(hostingView) }
         installKeyMonitor()
         if !isPresenting { NSCursor.crosshair.push() }
         isPresenting = true
-
-        if shouldReduceMotion {
-            window.alphaValue = 1
-        } else {
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.14
-                ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
-                window.animator().alphaValue = 1
-            }
-        }
     }
 
-    /// OCR 完成后发布词框(主线程调用)。
-    public func updateWords(_ words: [OCRWord]) {
+    /// OCR 完成后发布词框(主线程调用)。`isFinal == false` 表示单块渐进回填。
+    public func updateWords(_ words: [OCRWord], isFinal: Bool = true) {
         guard isPresenting else { return }
-        viewModel.updateWords(words)
+        viewModel.updateWords(words, isFinal: isFinal)
     }
 
     /// F9 二维码检测结果发布(主线程调用;nil = 清除,如新选区检测未命中)。
@@ -304,7 +299,7 @@ public final class OverlayWindowController {
             releaseContentAfterDismiss()
         } else {
             NSAnimationContext.runAnimationGroup({ ctx in
-                ctx.duration = 0.12
+                ctx.duration = 0.09
                 ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
                 window.animator().alphaValue = 0
             }, completionHandler: { [weak self] in
