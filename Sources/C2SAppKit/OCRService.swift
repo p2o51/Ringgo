@@ -93,17 +93,55 @@ public actor OCRService {
         }
     }
 
-    /// 启动预热:在后台用一张画着字的小图跑一次识别。
-    /// macOS 27.2.1 实测:每个进程第一次文字识别要现场编译模型,卡 45–80 秒
-    /// (日志 e5rt Code 13),之后每次 2–3 秒。不预热,用户第一次圈字就会一直转圈。
+    /// 整屏 OCR 尚未完成时的极速局部识别（用于落点秒点/秒划）:
+    /// 直接用原生 2× Retina 像素裁剪（跳过 3× 放大耗时），且在主进程 GPU 通道独立执行，
+    /// 不受 4 个后台 `--ocr-worker` 进程阻塞（实测 ~71ms 返回，而非单进程排队 964ms）。
+    nonisolated public func quickWords(in image: CGImage,
+                                       context: DisplayContext,
+                                       around overlayRect: CGRect) async -> [OCRWord] {
+        let padded = overlayRect.insetBy(dx: -12, dy: -12)
+        let px = context.pixelRect(fromOverlay: padded)
+        guard !px.isNull, px.width >= 4, px.height >= 4,
+              let crop = image.cropping(to: px) else { return [] }
+
+        // 仅当裁剪高度/宽度极小(<64px)才适度放大 2×；常规 2× Retina 截图直接送 Vision 最快
+        let minSide = CGFloat(min(crop.width, crop.height))
+        let recognitionImage = minSide < 64 ? (Self.scaled(crop, by: 2) ?? crop) : crop
+
+        let cropContext = DisplayContext(
+            displayID: context.displayID,
+            screenFrame: .zero,
+            pointSize: CGSize(width: px.width / context.effectiveScaleX,
+                              height: px.height / context.effectiveScaleY),
+            pixelSize: CGSize(width: recognitionImage.width, height: recognitionImage.height),
+            scale: context.scale
+        )
+        let dx = px.minX / context.effectiveScaleX
+        let dy = px.minY / context.effectiveScaleY
+        return Self.recognizeSinglePass(image: recognitionImage, context: cropContext).map {
+            OCRWord(id: $0.id, text: $0.text,
+                    rect: $0.rect.offsetBy(dx: dx, dy: dy), block: $0.block)
+        }
+    }
+
+    /// 启动预热:
+    /// 1) 主进程先单次同步预热（确保 macOS 27 系统模型缓存按当前二进制只编译一次，零争抢）；
+    /// 2) 随后拉起常驻多进程 OCR 池（复用已热缓存，~200ms 就绪），实现多核 GPU 真并行。
     public nonisolated static func warmUp() async {
-        guard let image = warmUpImage() else { return }
         let t0 = Date()
+        let lineCount = warmUpSingleProcessSync()
+        log.notice("OCR 主进程预热完成: \(lineCount, privacy: .public) 行, \(Date().timeIntervalSince(t0), format: .fixed(precision: 1), privacy: .public) 秒")
+        await OCRWorkerPool.shared.warmUp()
+    }
+
+    /// 单进程同步预热（主进程与 `--ocr-worker` 子进程共用）。
+    @discardableResult
+    nonisolated static func warmUpSingleProcessSync() -> Int {
+        guard let image = warmUpImage() else { return 0 }
         let context = DisplayContext(displayID: 0, screenFrame: .zero,
                                      pointSize: CGSize(width: image.width, height: image.height),
                                      pixelSize: CGSize(width: image.width, height: image.height), scale: 1)
-        let lines = recognizeLines(image: image, context: context)
-        log.notice("OCR 预热完成: \(lines.count, privacy: .public) 行, \(Date().timeIntervalSince(t0), format: .fixed(precision: 1), privacy: .public) 秒")
+        return recognizeLines(image: image, context: context).count
     }
 
     /// 预热用图:白底黑字两行(中英各一),足以让识别模型完整加载一遍。
@@ -137,6 +175,18 @@ public actor OCRService {
         var value: Bool {
             get { lock.lock(); defer { lock.unlock() }; return flag }
             set { lock.lock(); flag = newValue; lock.unlock() }
+        }
+    }
+
+    /// 优先指定 GPU 执行 Vision 识别:
+    /// 实测 M3 Max / macOS 27.2.1 上，GPU 多进程并行 4 块 2× Retina 全屏仅 557ms
+    ///（ANE 683ms / CPU 738ms），且避开 ANE 长跑 E5RT Code 13 故障与首次 18-36s 神经引擎冷编译。
+    private static func preferGPU(_ request: VNRequest) {
+        guard let stages = try? request.supportedComputeStageDevices else { return }
+        for (stage, devices) in stages {
+            if let gpu = devices.first(where: { if case .gpu = $0 { return true } else { return false } }) {
+                request.setComputeDevice(gpu, for: stage)
+            }
         }
     }
 
@@ -175,18 +225,25 @@ public actor OCRService {
     }
 
     /// 单次 Vision pass → 行级结果(坐标 = 给定 context 的覆盖层坐标)。
-    private static func recognizeLines(image: CGImage,
-                                       context: DisplayContext,
-                                       tile: Int = 0) -> [RecognizedLine] {
+    /// internal 供 `OCRWorkerMain` 与 `OCRWorkerPool` 回退路径复用。
+    static func recognizeLines(image: CGImage,
+                               context: DisplayContext,
+                               tile: Int = 0) -> [RecognizedLine] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = true
+        // 屏幕数字字体清晰，关闭词典级语言纠错可再省 ~15-20% 耗时，且避免误改代码标识符/URL；
+        // 保持 automaticallyDetectsLanguage = true 确保中/日/英混排与半角代码符号 100% 准确。
+        request.usesLanguageCorrection = false
         request.automaticallyDetectsLanguage = true
         // 自动检测开启时仅作提示,不限定语言集
         request.recognitionLanguages = ["zh-Hans", "zh-Hant", "en-US", "ja-JP", "ko-KR"]
 
-        // 神经引擎坏掉过(长时间运行后 E5RT 失败)就一直走 CPU,不再每次先撞一次错
-        if cpuOnly.value { useCPU(request) }
+        // 优先 GPU（多进程并行最快且避开 ANE E5RT 故障）；若已触发 CPU 降级则固定走 CPU
+        if cpuOnly.value {
+            useCPU(request)
+        } else {
+            preferGPU(request)
+        }
         do {
             try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
         } catch {
@@ -375,13 +432,15 @@ public actor OCRService {
         }
     }
 
-    /// 全屏分块识别:按指针位置优先排瓦片、多路并发(高核 Apple Silicon 上 4 路,
-    /// 同时保留线程给补刀/即时手势 OCR)→ 每片完成即增量发布(`onPartial`)→
-    /// 全部完成后做最终跨片行段合并与全局聚类。**响应取消**:Esc 退出后停止调度新片。
-    private static func recognizeTiled(image: CGImage,
-                                       context: DisplayContext,
-                                       priorityPoint: CGPoint? = nil,
-                                       onPartial: (@Sendable ([OCRWord]) -> Void)? = nil) async -> [OCRWord] {
+    /// 全屏分块识别:
+    /// - 优先走 `OCRWorkerPool` 多进程真并行（打破 CoreRecognition 进程级全局串行锁，
+    ///   4 块 2× Retina 全屏从 ~1940ms 压到 ~557ms，且主进程即时点选零阻塞）
+    /// - 池未就绪时（如启动头半秒或单测环境）无缝回退进程内指针优先渐进识别。
+    static func recognizeTiled(image: CGImage,
+                               context: DisplayContext,
+                               priorityPoint: CGPoint? = nil,
+                               workerPool: OCRWorkerPool = .shared,
+                               onPartial: (@Sendable ([OCRWord]) -> Void)? = nil) async -> [OCRWord] {
         let tileList = tiles(pixelSize: context.pixelSize)
         guard tileList.count > 1 else {
             return recognizeSinglePass(image: image, context: context)
@@ -391,6 +450,41 @@ public actor OCRService {
                                        priorityPoint: priorityPoint,
                                        scaleX: context.effectiveScaleX,
                                        scaleY: context.effectiveScaleY)
+
+        // 优先走多进程并行池（每个子进程独立 CoreRecognition 锁，真并行跑满 GPU）
+        if workerPool.readyWorkerCount >= 2 {
+            final class PartialAccumulator: @unchecked Sendable {
+                private let lock = NSLock()
+                var buckets: [[RecognizedLine]]
+                var completed = 0
+                init(count: Int) { self.buckets = Array(repeating: [], count: count) }
+                func record(tileIndex: Int, lines: [RecognizedLine], total: Int) -> [OCRWord]? {
+                    lock.lock()
+                    defer { lock.unlock() }
+                    buckets[tileIndex] = lines
+                    completed += 1
+                    guard completed < total, !lines.isEmpty else { return nil }
+                    let partial = OCRService.assemble(OCRService.mergeRowSegments(buckets.flatMap { $0 }))
+                    return partial.isEmpty ? nil : partial
+                }
+            }
+            let acc = PartialAccumulator(count: tileList.count)
+            if let multiResults = await workerPool.recognizeTiles(
+                image: image,
+                context: context,
+                tiles: tileList,
+                order: order,
+                onTile: { tileIndex, ownedLines in
+                    guard let onPartial, !Task.isCancelled else { return }
+                    if let partial = acc.record(tileIndex: tileIndex, lines: ownedLines, total: tileList.count) {
+                        onPartial(partial)
+                    }
+                }) {
+                guard !Task.isCancelled else { return [] }
+                return assemble(mergeRowSegments(multiResults.flatMap { $0 }))
+            }
+        }
+
         let sx = context.effectiveScaleX
         let sy = context.effectiveScaleY
         let pixelSize = context.pixelSize

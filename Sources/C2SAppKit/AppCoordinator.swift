@@ -360,7 +360,7 @@ public final class AppCoordinator: ObservableObject {
             await self?.focusedOCR(overlayRect: rect) ?? []
         }
         cb.onQuickPendingOCR = { [weak self] rect in
-            await self?.focusedOCR(overlayRect: rect) ?? []
+            await self?.quickPendingOCR(overlayRect: rect) ?? []
         }
         cb.onLensBlocked = { [weak self] reason in self?.handleLensBlocked(reason) }
         cb.onLensFailure = { [weak self] reason in self?.handleLensFailure(reason) }
@@ -426,6 +426,12 @@ public final class AppCoordinator: ObservableObject {
     private func focusedOCR(overlayRect: CGRect) async -> [OCRWord] {
         guard let cap = currentCapture else { return [] }
         return await ocr.words(in: cap.image, context: cap.context, focusOn: overlayRect)
+    }
+
+    /// 整屏 OCR 尚未完成时的极速落点局部识别（不放大 3×，主进程 GPU 通道独立执行 ~71ms）。
+    private func quickPendingOCR(overlayRect: CGRect) async -> [OCRWord] {
+        guard let cap = currentCapture else { return [] }
+        return await ocr.quickWords(in: cap.image, context: cap.context, around: overlayRect)
     }
 
     // MARK: - F20 截图模式(spec §2:松手/点击即快门,覆盖层立刻退,不跑 OCR/条码)

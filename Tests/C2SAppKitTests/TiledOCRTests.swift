@@ -234,4 +234,105 @@ final class TiledOCRTests: XCTestCase {
         XCTAssertTrue(finalWords.contains { $0.text.localizedCaseInsensitiveContains("AlphaTop") })
         XCTAssertTrue(finalWords.contains { $0.text.localizedCaseInsensitiveContains("OmegaBottom") })
     }
+
+    /// 极速局部 ROI 识别（不经 3× 放大）应准确命中目标词并映射回全屏覆盖层坐标。
+    func testQuickWordsFindsWordInTightROI() async {
+        let sizePx = CGSize(width: 2400, height: 1400)
+        let ctx = CGContext(data: nil, width: Int(sizePx.width), height: Int(sizePx.height),
+                            bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpaceCreateDeviceRGB(),
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.setFillColor(CGColor.white)
+        ctx.fill(CGRect(origin: .zero, size: sizePx))
+        let graphics = NSGraphicsContext(cgContext: ctx, flipped: false)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = graphics
+        NSAttributedString(string: "QuickTarget", attributes: [
+            .font: NSFont.systemFont(ofSize: 40, weight: .medium),
+            .foregroundColor: NSColor.black,
+        ]).draw(at: NSPoint(x: 1000, y: sizePx.height - 600 - 52))
+        NSGraphicsContext.restoreGraphicsState()
+        let image = ctx.makeImage()!
+
+        let context = DisplayContext(displayID: 1,
+                                     screenFrame: CGRect(origin: .zero, size: CGSize(width: 1200, height: 700)),
+                                     pointSize: CGSize(width: 1200, height: 700),
+                                     pixelSize: sizePx,
+                                     scale: 2)
+        let roi = CGRect(x: 470, y: 270, width: 220, height: 90)
+        let words = await OCRService().quickWords(in: image, context: context, around: roi)
+        XCTAssertTrue(words.contains { $0.text.localizedCaseInsensitiveContains("QuickTarget") },
+                      "quickWords 应命中 QuickTarget，实际 \(words.map(\.text))")
+        if let hit = words.first(where: { $0.text.localizedCaseInsensitiveContains("QuickTarget") }) {
+            XCTAssertTrue(roi.insetBy(dx: -20, dy: -20).contains(CGPoint(x: hit.rect.midX, y: hit.rect.midY)),
+                          "映射坐标应落在原 ROI 内，实际 \(hit.rect)")
+        }
+    }
+
+    /// 零拷贝原始像素导出 + 多进程 `C2S --ocr-worker` 端到端并行分块识别验证。
+    func testMultiProcessWorkerPoolEndToEnd() async {
+        // 先验证共享原始帧写出与清理
+        let sizePx = CGSize(width: 3456, height: 2234)
+        let ctx = CGContext(data: nil, width: Int(sizePx.width), height: Int(sizePx.height),
+                            bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpaceCreateDeviceRGB(),
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.setFillColor(CGColor.white)
+        ctx.fill(CGRect(origin: .zero, size: sizePx))
+        let graphics = NSGraphicsContext(cgContext: ctx, flipped: false)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = graphics
+        let placements: [(String, CGPoint)] = [
+            ("TopLeftWord", CGPoint(x: 300, y: 300)),
+            ("TopRightWord", CGPoint(x: 2400, y: 300)),
+            ("BottomLeftWord", CGPoint(x: 300, y: 1700)),
+            ("BottomRightWord", CGPoint(x: 2400, y: 1700)),
+        ]
+        for (text, p) in placements {
+            NSAttributedString(string: text, attributes: [
+                .font: NSFont.systemFont(ofSize: 44, weight: .medium),
+                .foregroundColor: NSColor.black,
+            ]).draw(at: NSPoint(x: p.x, y: sizePx.height - p.y - 54))
+        }
+        NSGraphicsContext.restoreGraphicsState()
+        let image = ctx.makeImage()!
+
+        let raw = OCRSharedRawFrame.write(image: image)
+        XCTAssertNotNil(raw)
+        if let raw {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: raw.url.path))
+            raw.removeFile()
+            XCTAssertFalse(FileManager.default.fileExists(atPath: raw.url.path))
+        }
+
+        // 查找同构建目录里的 C2S 可执行文件（swift test 会一并构建）
+        let testBundleDir = Bundle(for: Self.self).bundleURL.deletingLastPathComponent()
+        let candidateURLs = [
+            testBundleDir.appendingPathComponent("C2S"),
+            testBundleDir.deletingLastPathComponent().appendingPathComponent("C2S"),
+        ]
+        guard let workerExe = candidateURLs.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+            return
+        }
+
+        let pool = OCRWorkerPool(executableURL: workerExe, workerCount: 4)
+        defer { pool.shutdownSync() }
+        await pool.warmUp()
+        XCTAssertGreaterThanOrEqual(pool.readyWorkerCount, 2, "应成功拉起至少 2 个 --ocr-worker 子进程")
+
+        let context = DisplayContext(displayID: 1,
+                                     screenFrame: CGRect(origin: .zero, size: CGSize(width: 1728, height: 1117)),
+                                     pointSize: CGSize(width: 1728, height: 1117),
+                                     pixelSize: sizePx,
+                                     scale: 2)
+        let words = await OCRService.recognizeTiled(
+            image: image,
+            context: context,
+            priorityPoint: CGPoint(x: 1200, y: 850),
+            workerPool: pool)
+        for (text, _) in placements {
+            XCTAssertTrue(words.contains { $0.text.localizedCaseInsensitiveContains(text) },
+                          "多进程池应识别出 \(text)，实际 \(words.map(\.text))")
+        }
+    }
 }
