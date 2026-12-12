@@ -337,4 +337,106 @@ final class SelectionSwitchTests: XCTestCase {
         vm.switchSelectionToImage()
         XCTAssertEqual(vm.rectSelection, rect)
     }
+
+    /// 51 反馈回归：从左上拖到右下框选图片，但图片角落里有少量文字被误吸成文字选区 →
+    /// 点「改选图片」时必须按用户最原始画下的轨迹外接框还原，绝不能缩成那几个文字的小框。
+    func testSwitchToImageRestoresRawDiagonalBrushBounds() {
+        let tinyWord = OCRWord(id: 0, text: "LOGO", rect: CGRect(x: 130, y: 120, width: 42, height: 16), block: 0)
+        let vm = makeViewModel(words: [tinyWord])
+        var imageRects: [CGRect] = []
+        vm.onImageSearch = { imageRects.append($0) }
+        vm.onTextSearch = { _ in }
+
+        let start = CGPoint(x: 100, y: 100)
+        let mid = CGPoint(x: 145, y: 128) // 划过角落文字
+        let end = CGPoint(x: 520, y: 420)
+        vm.dragChanged(location: start, start: start)
+        vm.dragChanged(location: mid, start: start)
+        vm.dragChanged(location: end, start: start)
+        vm.dragEnded(location: end, start: start)
+
+        XCTAssertEqual(vm.selectedText, "LOGO", "对角线途经文字时先被判为文字选区")
+
+        vm.switchSelectionToImage()
+        guard let rect = vm.rectSelection else {
+            return XCTFail("切换后应为矩形选区")
+        }
+        // 原始轨迹包围盒 (100, 100, 420, 320) 外扩 4pt → (96, 96, 428, 328)
+        XCTAssertEqual(rect.minX, 96, accuracy: 2)
+        XCTAssertEqual(rect.minY, 96, accuracy: 2)
+        XCTAssertEqual(rect.width, 428, accuracy: 2)
+        XCTAssertEqual(rect.height, 328, accuracy: 2)
+        XCTAssertEqual(imageRects, [rect])
+    }
+
+    /// 同上场景，但 OCR 在手势结束后才到达（pending brush 解析成文字）→ 改选图片仍应还原原始轨迹范围。
+    func testSwitchToImageRestoresRawBrushAfterPendingOCR() {
+        let vm = SelectionViewModel()
+        vm.prepare(viewport: CGSize(width: 800, height: 600))
+        var imageRects: [CGRect] = []
+        vm.onImageSearch = { imageRects.append($0) }
+        vm.onTextSearch = { _ in }
+
+        let start = CGPoint(x: 120, y: 110)
+        let mid = CGPoint(x: 160, y: 140)
+        let end = CGPoint(x: 480, y: 390)
+        vm.dragChanged(location: start, start: start)
+        vm.dragChanged(location: mid, start: start)
+        vm.dragChanged(location: end, start: start)
+        vm.dragEnded(location: end, start: start)
+
+        // OCR 异步到达，途经位置有少量文字
+        vm.updateWords([
+            OCRWord(id: 0, text: "水印", rect: CGRect(x: 150, y: 132, width: 32, height: 16), block: 0),
+        ])
+        XCTAssertEqual(vm.selectedText, "水印")
+
+        vm.switchSelectionToImage()
+        guard let rect = vm.rectSelection else {
+            return XCTFail("切换后应为矩形选区")
+        }
+        XCTAssertEqual(rect.minX, 116, accuracy: 2)
+        XCTAssertEqual(rect.minY, 106, accuracy: 2)
+        XCTAssertEqual(rect.width, 368, accuracy: 2)
+        XCTAssertEqual(rect.height, 288, accuracy: 2)
+        XCTAssertEqual(imageRects.last, rect)
+    }
+
+    /// 图片框 → 改选文字 → 改选图片 无损还原原矩形。
+    func testSwitchRectToTextAndBackRestoresOriginalRect() async {
+        let words = [
+            OCRWord(id: 0, text: "标题", rect: CGRect(x: 360, y: 240, width: 40, height: 16), block: 0),
+        ]
+        let vm = makeViewModel(words: words)
+        vm.onTextSearch = { _ in }
+        vm.onImageSearch = { _ in }
+
+        let blank = CGPoint(x: 400, y: 300)
+        vm.dragEnded(location: blank, start: blank)
+        let originalRect = try! XCTUnwrap(vm.rectSelection)
+
+        let outcome = await vm.switchSelectionToText()
+        XCTAssertEqual(outcome, .switched)
+        vm.switchSelectionToImage()
+        XCTAssertEqual(vm.rectSelection, originalRect)
+    }
+
+    /// 选区右下角浮条避让已展开的右侧结果面板（不与之相交且不出屏）。
+    func testMiniToolbarPlacementAvoidsRightDockedResultSheet() {
+        let canvas = CGSize(width: 1440, height: 900)
+        let selection = CGRect(x: 750, y: 300, width: 260, height: 180)
+        let unitSize = CGSize(width: 340, height: 82)
+        let sheetRect = CGRect(x: 1440 - 390 - 24, y: 40, width: 390, height: 820)
+
+        let origin = SelectionMiniToolbar.placement(selection: selection,
+                                                    canvas: canvas,
+                                                    size: unitSize,
+                                                    avoidRect: sheetRect)
+        let placed = CGRect(origin: origin, size: unitSize)
+        XCTAssertFalse(placed.intersects(sheetRect), "浮条不得被结果面板遮挡")
+        XCTAssertGreaterThanOrEqual(placed.minX, 8)
+        XCTAssertLessThanOrEqual(placed.maxX, canvas.width - 8)
+        XCTAssertGreaterThanOrEqual(placed.minY, 8)
+        XCTAssertLessThanOrEqual(placed.maxY, canvas.height - 8)
+    }
 }

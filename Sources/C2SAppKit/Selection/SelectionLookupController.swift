@@ -2,13 +2,12 @@ import AppKit
 import SwiftUI
 import C2SCore
 
-/// ⌥S「划词,不冻结」主流程:
-/// 读选中文字(AX → ⌘C 兜底)→ 语言闸门 → 一个浮窗里叠卡片(翻译短卡 / AI 模式翻译半高卡 + 搜索长卡)。
-/// 读不到选区 → 回退圈选(同 ⌘⇧S)。
-///
-/// 性能:取词在后台线程(AX 同步 IPC 加 0.3s 超时);浮窗先出骨架再并行发网页加载与翻译请求;
-/// 网页卡用热池 WKWebView。关键时间点(按下热键 → 选区读到 / 浮窗出现 / 译文可见 / 搜索首帧)
-/// 记在 `metrics` 并打到 os_log(category "lookup")。
+/// ⌥S「划词，不冻结」主流程：
+/// 读选中文字（AX → ⌘C 兜底）→ 语言判断 → 紧凑的一次性结果框（无 AI Mode 网页）。
+/// - 命中「需要翻译的语言」→ 立即在结果框里输出译文（Apple / Google / DeepL / 大模型），
+///   顶部可一键切换「解释 / 总结 / 润色 / 自定义一次性工具」或按需展开常规 Google 搜索。
+/// - 未命中需要翻译的语言 → 顶部同样提供一次性工具栏，下方展示常规 Google 搜索（非 AI Mode）。
+/// - 读不到选区 → 回退圈选（同 ⌘⇧S）。
 @MainActor
 public final class SelectionLookupController {
 
@@ -26,20 +25,30 @@ public final class SelectionLookupController {
 
     let settings: SelectionTranslateSettings
     let reader = SelectionReader()
+    /// 共享工具库（由 AppCoordinator 注入，确保设置里新建的一次性工具实时同步）。
+    var toolsStore: ToolsStore?
+    private lazy var fallbackToolsStore = ToolsStore()
+    private var activeToolsStore: ToolsStore { toolsStore ?? fallbackToolsStore }
+
     private(set) lazy var panelController: LookupPanelController = makePanelController()
     private(set) var metrics = Metrics()
-    /// 当前浮窗对应的选区与翻译请求(替换选中文字、重试用)。
+    /// 当前浮窗对应的选区与语言判断。
     private(set) var selection: SelectedText?
     private(set) var decision: LanguageGate.Decision?
+    private(set) var activeToolID: String?
+    private(set) var isSearchVisible = false
     private var request: TranslationRequest?
     private var translationTask: Task<Void, Never>?
     private var isReading = false
     private var pressedAt = ContinuousClock.now
     private var appleBridgeStorage: AnyObject?
-    private weak var translationBody: LookupTextBody?
-    private weak var translationCard: LookupCardView?
-    /// 每次换内容 +1:迟到的异步结果(上一轮的翻译/首帧)一律作废。
+    private weak var resultTextBody: LookupTextBody?
+    private weak var resultWebBody: LookupWebBody?
+    private weak var resultCard: LookupCardView?
+    /// 每次新选区 +1：迟到的异步结果一律作废。
     private var generation = 0
+    /// 同一选区内各一次性工具已完成的纯文本结果缓存（切回瞬显）。
+    private var cachedResults: [String: String] = [:]
 
     /// 送进翻译引擎 / 搜索的长度上限(整页误选也不至于把请求撑爆)。
     static let maxTranslateLength = 5000
@@ -86,72 +95,185 @@ public final class SelectionLookupController {
     /// 已拿到选区 → 出浮窗(测试 / 截图工具也走这里)。
     func present(_ selection: SelectedText, pressedAt: ContinuousClock.Instant = .now) {
         generation &+= 1
-        let gen = generation
         self.pressedAt = pressedAt
         metrics = Metrics()
         translationTask?.cancel()
         translationTask = nil
         cancelAppleBridge()
+        cachedResults.removeAll()
         self.selection = selection
 
         let text = selection.text.trimmingCharacters(in: .whitespacesAndNewlines)
         let decision = LanguageGate.decide(text: text,
-                                           readLanguages: settings.readLanguages,
-                                           targetOverride: settings.targetLanguageOverride)
+                                           languagesToTranslate: settings.languagesToTranslate,
+                                           targetLanguage: settings.targetLanguage)
         self.decision = decision
         lookupLog.info("lookup: decision \(String(describing: decision), privacy: .public)")
 
-        var cards: [(view: LookupCardView, sizing: LookupCardLayout.Sizing)] = []
-        let search = makeSearchCard(query: text, generation: gen)
-        var translation: (view: LookupCardView, sizing: LookupCardLayout.Sizing)?
-
-        if case .translate(let source, let target) = decision {
-            let request = TranslationRequest(text: String(text.prefix(Self.maxTranslateLength)),
-                                             source: source, target: target)
-            self.request = request
-            let engineKind = effectiveEngineKind
-            if engineKind == .googleAIMode {
-                translation = (makeAITranslationCard(request: request, generation: gen), .fixedFraction(0.5))
-            } else if let engine = makeEngine(engineKind) {
-                let (card, body) = makeTextTranslationCard(request: request, engine: engineKind)
-                translation = (card, .fitContent)
-                // 译文是第一屏最有用的内容:请求最先发出(后台执行),再去搭网页卡、出窗
-                runTranslation(engine: engine, request: request, body: body, generation: gen)
-            }
+        if case .translate = decision {
+            activeToolID = ToolDefinition.builtInTextTranslateID
+            isSearchVisible = settings.searchCard == .googleSearch
         } else {
-            request = nil
+            activeToolID = nil
+            isSearchVisible = true
         }
 
-        if let translation {
-            cards = settings.cardOrder == .translationFirst
-                ? [translation, (search.view, .fill)]
-                : [(search.view, .fill), translation]
-        } else {
-            cards = [(search.view, .fill)]
-        }
-
-        panelController.setCards(cards)
-        // 网页先发(网络往返最长),再出窗,再发翻译
-        search.body.load(search.url)
-        if let aiBody = translation?.view.body as? LookupWebBody, let url = aiBody.pendingURL {
-            aiBody.load(url)
-        }
-        panelController.show()
+        rebuildCards(showPanel: true)
         metrics.panelShown = ContinuousClock.now - pressedAt
         lookupLog.info("lookup: panel shown at \(Self.ms(self.metrics.panelShown!), privacy: .public)")
+    }
+
+    /// 切换顶部一次性工具（翻译 / 解释 / 总结 / 润色 / 自定义一次性指令）。
+    func selectTool(id: String) {
+        guard selection != nil else { return }
+        if activeToolID == id { return }
+        activeToolID = id
+        rebuildCards(showPanel: false)
+    }
+
+    /// 显示/隐藏底部的常规 Google 搜索卡（不含 AI Mode）。
+    func toggleSearchCard() {
+        guard selection != nil else { return }
+        // 若没有激活任何一次性工具，则保持搜索卡可见避免空窗
+        if isSearchVisible && activeToolID == nil { return }
+        isSearchVisible.toggle()
+        rebuildCards(showPanel: false)
     }
 
     public func close() {
         panelController.close()
     }
 
-    // MARK: - 卡片
+    // MARK: - 组装卡片
 
+    private func rebuildCards(showPanel: Bool) {
+        guard let selection else { return }
+        let gen = generation
+        let text = selection.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        translationTask?.cancel()
+        translationTask = nil
+        cancelAppleBridge()
+        resultTextBody = nil
+        resultWebBody = nil
+        resultCard = nil
+
+        let oneShotTools = activeToolsStore.oneShotTextTools()
+        let stripItems = oneShotTools.map {
+            LookupToolStripView.Item(id: $0.id, title: $0.name, symbol: $0.icon)
+        }
+        panelController.configureToolStrip(items: stripItems,
+                                           activeToolID: activeToolID,
+                                           searchVisible: isSearchVisible)
+        panelController.toolStrip.onSelectTool = { [weak self] id in
+            self?.selectTool(id: id)
+        }
+        panelController.toolStrip.onToggleSearch = { [weak self] in
+            self?.toggleSearchCard()
+        }
+
+        var cards: [(view: LookupCardView, sizing: LookupCardLayout.Sizing)] = []
+        var pendingSearch: (body: LookupWebBody, url: URL)?
+        var pendingOneShotWeb: (body: LookupWebBody, url: URL)?
+
+        var primaryCard: (view: LookupCardView, sizing: LookupCardLayout.Sizing)?
+        if let activeID = activeToolID,
+           let tool = oneShotTools.first(where: { $0.id == activeID }) {
+            if tool.id == ToolDefinition.builtInTextTranslateID {
+                let source: String? = {
+                    if case .translate(let s, _) = decision { return s }
+                    return LanguageGate.detect(text).language
+                }()
+                let req = TranslationRequest(text: String(text.prefix(Self.maxTranslateLength)),
+                                             source: source,
+                                             target: settings.targetLanguage)
+                self.request = req
+                let engineKind = effectiveEngineKind
+                if let engine = makeEngine(engineKind) {
+                    let (card, body) = makeTextResultCard(
+                        title: pairTitle(req),
+                        symbol: "translate",
+                        toolTip: engineKind.displayName,
+                        loadingText: L10n.f("lookup.translating", "正在用 %@ 翻译…", engineKind.displayName),
+                        allowReplace: selection.isEditable
+                    )
+                    primaryCard = (card, .fitContent)
+                    if let cached = cachedResults[tool.id] {
+                        body.setState(.text(cached))
+                        card.titleBar.setPreview(cached)
+                    } else {
+                        runTranslation(engine: engine, request: req, body: body, toolID: tool.id, generation: gen)
+                    }
+                }
+            } else {
+                // 其他一次性 Prompt 工具（解释 / 总结 / 润色 / 自定义一次性指令）
+                self.request = nil
+                let targetName = LanguageCodes.localizedName(settings.targetLanguage)
+                let rendered = tool.renderPrompt(selection: String(text.prefix(Self.maxTranslateLength)),
+                                                 targetLanguage: targetName)
+                if let llm = settings.makeLLMEngine() {
+                    let (card, body) = makeTextResultCard(
+                        title: tool.name,
+                        symbol: tool.icon,
+                        toolTip: llm.model,
+                        loadingText: L10n.f("lookup.running_tool", "正在%@…", tool.name),
+                        allowReplace: selection.isEditable
+                    )
+                    primaryCard = (card, .fitContent)
+                    if let cached = cachedResults[tool.id] {
+                        body.setState(.text(cached))
+                        card.titleBar.setPreview(cached)
+                    } else {
+                        runOneShotLLMPrompt(engine: llm, prompt: rendered, body: body,
+                                            tool: tool, generation: gen)
+                    }
+                } else {
+                    let (card, body, url) = makeOneShotIsolatedCard(tool: tool, prompt: rendered, generation: gen)
+                    let sizing: LookupCardLayout.Sizing = isSearchVisible ? .fixedFraction(0.5) : .fill
+                    primaryCard = (card, sizing)
+                    pendingOneShotWeb = (body, url)
+                }
+            }
+        } else {
+            self.request = nil
+        }
+
+        var searchCardPair: (view: LookupCardView, sizing: LookupCardLayout.Sizing)?
+        if isSearchVisible {
+            let search = makeSearchCard(query: text, generation: gen)
+            searchCardPair = (search.view, .fill)
+            pendingSearch = (search.body, search.url)
+        }
+
+        if let primaryCard, let searchCardPair {
+            cards = settings.cardOrder == .translationFirst
+                ? [primaryCard, searchCardPair]
+                : [searchCardPair, primaryCard]
+        } else if let primaryCard {
+            cards = [primaryCard]
+        } else if let searchCardPair {
+            cards = [searchCardPair]
+        }
+
+        panelController.setCards(cards)
+        if let pendingOneShotWeb {
+            pendingOneShotWeb.body.load(pendingOneShotWeb.url)
+        }
+        if let pendingSearch {
+            pendingSearch.body.load(pendingSearch.url)
+        }
+        if showPanel {
+            panelController.show()
+        } else {
+            panelController.applyLayout(animated: true)
+        }
+    }
+
+    // MARK: - 卡片构造
+
+    /// 常规 Google 搜索卡（绝不启用 AI Mode）。
     private func makeSearchCard(query: String, generation gen: Int) -> (view: LookupCardView, body: LookupWebBody, url: URL) {
-        let kind = settings.searchCard
         let q = String(query.prefix(Self.maxQueryLength))
-        let url = SearchURLBuilder.googleSearch(query: q, viewport: webViewport, darkMode: isDark,
-                                                aiMode: kind == .aiMode)
+        let url = SearchURLBuilder.googleSearch(query: q, viewport: webViewport, darkMode: isDark, aiMode: false)
             ?? URL(string: "https://www.google.com/")!
         let body = LookupWebBody(isolateAnswer: false,
                                  loadingText: L10n.t("lookup.loading_search", "正在打开 Google…"))
@@ -160,49 +282,33 @@ public final class SelectionLookupController {
             self.metrics.searchFirstPaint = ContinuousClock.now - self.pressedAt
             lookupLog.info("lookup: search first paint at \(Self.ms(self.metrics.searchFirstPaint!), privacy: .public)")
         }
-        let card = LookupCardView(id: .search, title: kind.label,
-                                  symbol: kind == .aiMode ? "sparkle.magnifyingglass" : "magnifyingglass",
+        let card = LookupCardView(id: .search,
+                                  title: L10n.t("lookup.search_kind.search", "Google 搜索"),
+                                  symbol: "magnifyingglass",
                                   body: body)
         card.titleBar.setPreview(q)
         card.accessories = [openInBrowserButton(for: body, fallback: url)]
         return (card, body, url)
     }
 
-    private func makeAITranslationCard(request: TranslationRequest, generation gen: Int) -> LookupCardView {
-        let targetName = LanguageCodes.localizedName(request.target)
-        let prompt = L10n.f("lookup.prompt.ai_translate",
-                            "将下面的文字翻译成%1$@,只输出译文:\n\n%2$@",
-                            targetName, String(request.text.prefix(Self.maxQueryLength)))
-        let url = SearchURLBuilder.googleSearch(query: prompt, viewport: webViewport, darkMode: isDark, aiMode: true)
-            ?? URL(string: "https://www.google.com/")!
-        let body = LookupWebBody(isolateAnswer: true,
-                                 loadingText: L10n.t("lookup.loading_ai_translate", "正在请 Google AI 模式翻译…"))
-        body.pendingURL = url
-        body.onRevealed = { [weak self] isolated in
-            guard let self, self.generation == gen else { return }
-            self.metrics.aiTranslationRevealed = ContinuousClock.now - self.pressedAt
-            lookupLog.info("lookup: AI translation revealed (isolated=\(isolated, privacy: .public)) at \(Self.ms(self.metrics.aiTranslationRevealed!), privacy: .public)")
-        }
-        let card = LookupCardView(id: .translation, title: pairTitle(request), symbol: "translate", body: body)
-        card.titleBar.setPreview(TranslationEngineKind.googleAIMode.displayName)
-        card.accessories = [openInBrowserButton(for: body, fallback: url)]
-        return card
-    }
-
-    private func makeTextTranslationCard(request: TranslationRequest,
-                                         engine: TranslationEngineKind) -> (LookupCardView, LookupTextBody) {
+    /// 原生纯文本一次性结果卡（翻译 + 已配置 LLM 的一次性 Prompt 工具共用）。
+    private func makeTextResultCard(title: String,
+                                    symbol: String,
+                                    toolTip: String,
+                                    loadingText: String,
+                                    allowReplace: Bool) -> (LookupCardView, LookupTextBody) {
         let body = LookupTextBody()
-        let card = LookupCardView(id: .translation, title: pairTitle(request), symbol: "translate", body: body)
-        card.titleBar.toolTip = engine.displayName
+        let card = LookupCardView(id: .translation, title: title, symbol: symbol, body: body)
+        card.titleBar.toolTip = toolTip
         var accessories: [NSView] = [
-            LookupCardTitleBar.iconButton(symbol: "doc.on.doc", help: L10n.t("lookup.copy_help", "复制译文(⌘C)")) { [weak self] in
-                _ = self?.copyTranslation()
+            LookupCardTitleBar.iconButton(symbol: "doc.on.doc", help: L10n.t("lookup.copy_help", "复制结果（⌘C）")) { [weak self] in
+                _ = self?.copyResult()
             },
         ]
-        if selection?.isEditable == true {
+        if allowReplace {
             accessories.append(LookupCardTitleBar.iconButton(
                 symbol: "arrow.left.arrow.right.square",
-                help: L10n.t("lookup.replace_help", "用译文替换选中文字")) { [weak self] in
+                help: L10n.t("lookup.replace_help", "替换为结果")) { [weak self] in
                     self?.replaceSelection()
                 })
         }
@@ -211,10 +317,38 @@ public final class SelectionLookupController {
             guard let self, let body else { return }
             self.panelController.setContentHeight(body.naturalHeight(forWidth: self.cardWidth), for: .translation)
         }
-        body.setState(.loading(L10n.f("lookup.translating", "正在用 %@ 翻译…", engine.displayName)))
-        translationBody = body
-        translationCard = card
+        body.setState(.loading(loadingText))
+        resultTextBody = body
+        resultCard = card
         return (card, body)
+    }
+
+    /// 未配置 LLM API 时的一次性 Prompt 兜底卡：剥离页面顶栏/提问气泡/底部追问框，只保留干净回答正文。
+    private func makeOneShotIsolatedCard(tool: ToolDefinition,
+                                         prompt: String,
+                                         generation gen: Int) -> (LookupCardView, LookupWebBody, URL) {
+        let url = SearchURLBuilder.googleSearch(query: String(prompt.prefix(Self.maxQueryLength)),
+                                                viewport: webViewport,
+                                                darkMode: isDark,
+                                                aiMode: true)
+            ?? URL(string: "https://www.google.com/")!
+        let body = LookupWebBody(isolateAnswer: true,
+                                 loadingText: L10n.f("lookup.running_tool", "正在%@…", tool.name))
+        body.pendingURL = url
+        body.onRevealed = { [weak self] isolated in
+            guard let self, self.generation == gen else { return }
+            self.metrics.aiTranslationRevealed = ContinuousClock.now - self.pressedAt
+            lookupLog.info("lookup: one-shot answer revealed (isolated=\(isolated, privacy: .public)) at \(Self.ms(self.metrics.aiTranslationRevealed!), privacy: .public)")
+        }
+        let card = LookupCardView(id: .translation, title: tool.name, symbol: tool.icon, body: body)
+        card.accessories = [
+            LookupCardTitleBar.iconButton(symbol: "doc.on.doc", help: L10n.t("lookup.copy_help", "复制结果（⌘C）")) { [weak self] in
+                _ = self?.copyResult()
+            },
+        ]
+        resultWebBody = body
+        resultCard = card
+        return (card, body, url)
     }
 
     private func openInBrowserButton(for body: LookupWebBody, fallback: URL) -> NSButton {
@@ -229,7 +363,7 @@ public final class SelectionLookupController {
         return "\(source) → \(LanguageCodes.localizedName(request.target))"
     }
 
-    // MARK: - 翻译
+    // MARK: - 翻译 & 一次性指令执行
 
     /// macOS 14 没有 Apple 本机翻译 → 退到 Google 免费端点。
     private var effectiveEngineKind: TranslationEngineKind {
@@ -245,16 +379,15 @@ public final class SelectionLookupController {
     }
 
     private func runTranslation(engine: TranslationEngine, request: TranslationRequest,
-                                body: LookupTextBody, generation gen: Int, download: Bool = false) {
+                                body: LookupTextBody, toolID: String, generation gen: Int, download: Bool = false) {
         translationTask?.cancel()
         if download {
-            body.setState(.loading(L10n.t("lookup.downloading_model", "正在下载翻译模型…")))
+            body.setState(.loading(L10n.t("lookup.downloading_model", "正在下载语言包…")))
         }
         let started = ContinuousClock.now
-        // 网络引擎在后台立即开跑(不等主线程搭完浮窗);Apple 引擎本身在主线程
         let pending: Task<TranslationOutput, Error>
         if download, #available(macOS 15.0, *), let apple = engine as? AppleTranslationEngine {
-            NSApp.activate(ignoringOtherApps: true) // 系统下载确认框需要前台
+            NSApp.activate(ignoringOtherApps: true)
             pending = Task { @MainActor in try await apple.downloadAndTranslate(request) }
         } else {
             pending = Task.detached(priority: .userInitiated) { try await engine.translate(request) }
@@ -268,8 +401,9 @@ public final class SelectionLookupController {
                 }
                 self?.metrics.engineDuration = ContinuousClock.now - started
                 guard let self, let body, !Task.isCancelled, self.generation == gen else { return }
+                self.cachedResults[toolID] = output.text
                 body.setState(.text(output.text))
-                self.translationCard?.titleBar.setPreview(output.text)
+                self.resultCard?.titleBar.setPreview(output.text)
                 self.panelController.panel.displayIfNeeded()
                 self.metrics.translationVisible = ContinuousClock.now - self.pressedAt
                 lookupLog.info("lookup: translation visible at \(Self.ms(self.metrics.translationVisible!), privacy: .public) via \(engine.kind.rawValue, privacy: .public)")
@@ -282,17 +416,52 @@ public final class SelectionLookupController {
                 if case TranslationEngineError.modelNotInstalled = error {
                     body.onAction = { [weak self, weak body] in
                         guard let self, let body else { return }
-                        self.runTranslation(engine: engine, request: request, body: body, generation: gen, download: true)
+                        self.runTranslation(engine: engine, request: request, body: body,
+                                            toolID: toolID, generation: gen, download: true)
                     }
-                    body.setState(.message(message, actionTitle: L10n.t("lookup.download_model", "下载模型")))
+                    body.setState(.message(message, actionTitle: L10n.t("lookup.download_model", "下载语言包")))
                 } else {
                     body.onAction = { [weak self, weak body] in
                         guard let self, let body else { return }
                         body.setState(.loading(L10n.f("lookup.translating", "正在用 %@ 翻译…", engine.kind.displayName)))
-                        self.runTranslation(engine: engine, request: request, body: body, generation: gen)
+                        self.runTranslation(engine: engine, request: request, body: body,
+                                            toolID: toolID, generation: gen)
                     }
                     body.setState(.message(message, actionTitle: L10n.t("common.retry", "重试")))
                 }
+            }
+        }
+    }
+
+    private func runOneShotLLMPrompt(engine: LLMTranslationEngine, prompt: String,
+                                     body: LookupTextBody, tool: ToolDefinition, generation gen: Int) {
+        translationTask?.cancel()
+        let pending = Task.detached(priority: .userInitiated) {
+            try await engine.runOneShotPrompt(prompt)
+        }
+        translationTask = Task { @MainActor [weak self, weak body] in
+            do {
+                let text = try await withTaskCancellationHandler {
+                    try await pending.value
+                } onCancel: {
+                    pending.cancel()
+                }
+                guard let self, let body, !Task.isCancelled, self.generation == gen else { return }
+                self.cachedResults[tool.id] = text
+                body.setState(.text(text))
+                self.resultCard?.titleBar.setPreview(text)
+                self.panelController.panel.displayIfNeeded()
+            } catch is CancellationError {
+                return
+            } catch {
+                guard let self, let body, !Task.isCancelled, self.generation == gen else { return }
+                let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                body.onAction = { [weak self, weak body] in
+                    guard let self, let body else { return }
+                    body.setState(.loading(L10n.f("lookup.running_tool", "正在%@…", tool.name)))
+                    self.runOneShotLLMPrompt(engine: engine, prompt: prompt, body: body, tool: tool, generation: gen)
+                }
+                body.setState(.message(message, actionTitle: L10n.t("common.retry", "重试")))
             }
         }
     }
@@ -302,7 +471,6 @@ public final class SelectionLookupController {
         if let bridge = appleBridgeStorage as? AppleTranslationBridge { return bridge }
         let bridge = AppleTranslationBridge()
         appleBridgeStorage = bridge
-        // 1×1 宿主挂在浮窗里:.translationTask 需要在视图树上,系统下载确认框也以此为锚
         let host = NSHostingView(rootView: AppleTranslationHostView(bridge: bridge))
         host.frame = NSRect(x: 0, y: 0, width: 1, height: 1)
         panelController.panel.contentView?.addSubview(host, positioned: .below, relativeTo: nil)
@@ -317,20 +485,35 @@ public final class SelectionLookupController {
 
     // MARK: - 动作
 
-    /// ⌘C / 复制按钮:复制译文。没有译文(只有搜索卡 / AI 模式翻译卡)返回 false,交给系统。
-    func copyTranslation() -> Bool {
-        guard let text = translationBody?.text, !text.isEmpty else { return false }
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
-        translationCard?.titleBar.flash(L10n.t("lookup.copied", "已复制"))
-        Haptics.confirm()
-        return true
+    /// ⌘C / 复制按钮：复制结果正文（支持原生纯文本与隔离回答卡）。
+    func copyResult() -> Bool {
+        if let text = resultTextBody?.text, !text.isEmpty {
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.setString(text, forType: .string)
+            resultCard?.titleBar.flash(L10n.t("lookup.copied", "已复制"))
+            Haptics.confirm()
+            return true
+        }
+        if let webBody = resultWebBody {
+            webBody.extractAnswerText { [weak self] text in
+                guard let text, !text.isEmpty else { return }
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                pasteboard.setString(text, forType: .string)
+                self?.resultCard?.titleBar.flash(L10n.t("lookup.copied", "已复制"))
+                Haptics.confirm()
+            }
+            return true
+        }
+        return false
     }
 
-    /// 用译文替换来源 App 里的选中文字(AX 写回;不行就粘贴并还原剪贴板)。
+    func copyTranslation() -> Bool { copyResult() }
+
+    /// 用结果替换来源 App 里的选中文字(AX 写回;不行就粘贴并还原剪贴板)。
     func replaceSelection() {
-        guard let selection, let text = translationBody?.text, !text.isEmpty else { return }
+        guard let selection, let text = resultTextBody?.text, !text.isEmpty else { return }
         panelController.close()
         Task { @MainActor [reader] in
             let result = await reader.replace(selection, with: text)
@@ -341,21 +524,18 @@ public final class SelectionLookupController {
 
     // MARK: - 权限
 
-    /// 没有辅助功能权限时每次都说明原因并给「打开辅助功能设置」,不再静默退回圈选
-    /// (51 12-12:静默退回让 ⌥S 看起来和 ⌘⇧S 一样)。第一次额外弹系统授权提示,把 Ringgo 加进列表。
     private func handleMissingAccessibility(fallback: @escaping () -> Void) {
         settings.accessibilityExplained = true
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = L10n.t("lookup.ax.title", "划词需要「辅助功能」权限")
         alert.informativeText = L10n.t("lookup.ax.body",
-            "按下划词热键时,Ringgo 要通过「辅助功能」读取你在当前 App 里选中的文字。读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n在「系统设置 › 隐私与安全性 › 辅助功能」(macOS 27 叫「设备控制和数据访问」)里打开 Ringgo,再按一次热键即可。如果列表里已经打开了却还是不行,把 Ringgo 从列表里删掉再重新加一次。")
-        alert.addButton(withTitle: L10n.t("lookup.ax.grant", "打开辅助功能设置"))
-        alert.addButton(withTitle: L10n.t("lookup.ax.circle", "这次先圈选"))
+            "按下划词热键时，Ringgo 需要通过「辅助功能」读取当前应用的选中文字（无法直接读取时会临时复制并在读取后还原剪贴板）。仅在按下热键时读取一次。\n\n请在「系统设置 › 隐私与安全性 › 辅助功能」（macOS 27 为「设备控制和数据访问」）中允许 Ringgo，然后重试。如果列表中已打开仍无效，请先移除再重新添加。")
+        alert.addButton(withTitle: L10n.t("lookup.ax.grant", "打开系统设置"))
+        alert.addButton(withTitle: L10n.t("lookup.ax.circle", "改用圈选"))
         alert.addButton(withTitle: L10n.t("lookup.ax.cancel", "取消"))
         switch alert.runModal() {
         case .alertFirstButtonReturn:
-            // 让系统把当前这份 Ringgo 登记进列表(旧条目失效、被删掉后也能重新出现),再直接打开那一页。
             SelectionReader.requestAccessibilityTrust()
             Self.openAccessibilitySettings()
         case .alertSecondButtonReturn:
@@ -374,7 +554,7 @@ public final class SelectionLookupController {
 
     private func makePanelController() -> LookupPanelController {
         let controller = LookupPanelController(settings: settings)
-        controller.onCopy = { [weak self] in self?.copyTranslation() ?? false }
+        controller.onCopy = { [weak self] in self?.copyResult() ?? false }
         controller.onClose = { [weak self] in
             guard let self else { return }
             self.generation &+= 1
@@ -383,6 +563,8 @@ public final class SelectionLookupController {
             self.cancelAppleBridge()
             self.selection = nil
             self.request = nil
+            self.activeToolID = nil
+            self.cachedResults.removeAll()
         }
         return controller
     }

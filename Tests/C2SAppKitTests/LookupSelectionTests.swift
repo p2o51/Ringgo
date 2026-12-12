@@ -239,7 +239,8 @@ final class SelectionTranslateSettingsTests: XCTestCase {
         XCTAssertTrue(settings.copyFallbackEnabled, "⌘C 兜底默认开")
 
         settings.engine = .deepl
-        settings.readLanguages = ["ja", "en"]
+        settings.languagesToTranslate = ["ja", "en"]
+        settings.defaultTargetLanguage = "zh-Hans"
         settings.copyFallbackEnabled = false
         settings.setAPIKey("  deepl-key:fx ", for: .deepl)
 
@@ -251,9 +252,9 @@ final class SelectionTranslateSettingsTests: XCTestCase {
 
         let reloaded = SelectionTranslateSettings(defaults: defaults, secrets: secrets)
         XCTAssertEqual(reloaded.engine, .deepl)
-        XCTAssertEqual(reloaded.readLanguages, ["ja", "en"])
+        XCTAssertEqual(reloaded.languagesToTranslate, ["ja", "en"])
         XCTAssertFalse(reloaded.copyFallbackEnabled)
-        XCTAssertEqual(reloaded.targetLanguage, "ja")
+        XCTAssertEqual(reloaded.targetLanguage, "zh-Hans")
         XCTAssertEqual(reloaded.apiKey(for: .deepl), "deepl-key:fx")
 
         var config = TriggerConfig()
@@ -265,7 +266,7 @@ final class SelectionTranslateSettingsTests: XCTestCase {
 
         let engine = try XCTUnwrap(reloaded.makeNetworkEngine(kind: .deepl) as? DeepLEngine)
         XCTAssertEqual(engine.apiKey, "deepl-key:fx")
-        XCTAssertNil(reloaded.makeNetworkEngine(kind: .googleAIMode))
+        XCTAssertNil(reloaded.makeNetworkEngine(kind: .apple))
     }
 
     func testKeychainRoundTrip() throws {

@@ -12,8 +12,11 @@ struct OverlayRootView: View {
     @ObservedObject var tools: ToolsStore
     /// TranslationController(macOS 15+,Any 盒装;旧系统 nil)。
     let translationBox: Any?
+    /// AppleTranslationBridge(macOS 15+,Any 盒装;供圈选一次性文字翻译挂载 .translationTask)。
+    let oneShotAppleBridgeBox: Any?
     let reduceEffects: Bool
     var onAskAboutScreen: (String) -> Void = { _ in }
+    var onAskAboutSelection: (String) -> Void = { _ in }
     var onCopyImage: (CGRect) -> Void = { _ in }
     var onPickTranslationTarget: (String) -> Void = { _ in }
     var onSetDefaultTranslationTarget: (String) -> Void = { _ in }
@@ -212,55 +215,89 @@ struct OverlayRootView: View {
     }
 
     @ViewBuilder private var translationLayer: some View {
-        if #available(macOS 15.0, *),
-           let controller = translationBox as? TranslationController {
-            TranslationLayer(controller: controller,
-                             reduceEffects: reduceEffects || reduceMotion)
+        if #available(macOS 15.0, *) {
+            ZStack(alignment: .topLeading) {
+                if let controller = translationBox as? TranslationController {
+                    TranslationLayer(controller: controller,
+                                     reduceEffects: reduceEffects || reduceMotion)
+                }
+                if let bridge = oneShotAppleBridgeBox as? AppleTranslationBridge {
+                    AppleTranslationHostView(bridge: bridge)
+                }
+            }
         }
     }
 
-    // MARK: - 迷你工具条(选区尾部,不压选区;拖拽中由 miniToolbarKind 抑制)
+    // MARK: - 选区右下角浮条（迷你工具条 + AI Mode 提问框 + 可选二维码卡片；拖拽中隐藏）
 
     @ViewBuilder private func miniToolbar(size: CGSize) -> some View {
-        if case .hidden = sheetModel.content {} // 面板显隐不影响迷你条,仅为读依赖
-        // v3:文字 = [翻译][可视化],图片 = [翻译][可视化][编辑];复制统一走 ⌘C(文字/图片皆可)
         if let kind = viewModel.miniToolbarKind, let bounds = viewModel.selectionBounds {
-            // F9:图片选区解出二维码时,在工具条按钮行下方叠加结果卡片(纯增量,文字选区无)
+            // F9:图片选区解出二维码时,在工具条与提问框下方叠加结果卡片(纯增量,文字选区无)
             let barcode = (kind == .image) ? viewModel.barcodeResult : nil
             let targetKind: ToolTargetKind = (kind == .text) ? .text : .image
             let pinnedCustom = tools.pinnedCustomTools(for: targetKind)
             let overflowCustom = tools.overflowCustomTools(for: targetKind)
+            let showAskBar = !(kind == .image && imageEditExpanded)
             let toolbarSize = SelectionMiniToolbar.estimatedSize(
                 for: kind,
                 editExpanded: kind == .image && imageEditExpanded,
                 pinnedCustomTools: pinnedCustom,
                 hasOverflowMenu: !overflowCustom.isEmpty)
-            // 摆位按「工具条 + 卡片」整体尺寸算 —— 卡片恒在 VStack 底部,
-            // 无论 placement 翻上/翻下/侧移都在按钮行下方。
-            let unitSize = combinedMiniToolbarSize(toolbar: toolbarSize, barcode: barcode)
-            let origin = SelectionMiniToolbar.placement(selection: bounds, canvas: size, size: unitSize)
+            // 摆位按「工具条 + 贴身提问框 + 二维码卡片」整体尺寸算，同时避开已展开的结果面板
+            let unitSize = combinedMiniToolbarSize(toolbar: toolbarSize,
+                                                   showAskBar: showAskBar,
+                                                   barcode: barcode)
+            let avoidSheet = occupiedSheetRect(in: size)
+            let origin = SelectionMiniToolbar.placement(selection: bounds,
+                                                        canvas: size,
+                                                        size: unitSize,
+                                                        avoidRect: avoidSheet)
             let motionReduced = reduceMotion || reduceEffects
 
             VStack(alignment: .trailing, spacing: 8) {
                 miniToolbarBar(kind: kind, bounds: bounds,
                                pinnedCustom: pinnedCustom, overflowCustom: overflowCustom)
+                if showAskBar {
+                    SelectionAskBar(
+                        kind: kind,
+                        reduceEffects: motionReduced,
+                        onSubmit: onAskAboutSelection,
+                        onStartDictation: {
+                            NSApp.sendAction(Selector(("startDictation:")), to: nil, from: nil)
+                        }
+                    )
+                    .id("ask-\(kind)-\(Int(bounds.minX))-\(Int(bounds.minY))-\(Int(bounds.width))-\(Int(bounds.height))")
+                    .transition(motionReduced
+                                ? .opacity
+                                : .opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
+                }
                 if let barcode {
                     BarcodeResultCard(result: barcode,
                                       reduceEffects: motionReduced,
                                       onOpened: { viewModel.onDismiss() })
-                        // 卡片独立入场(不进 .id,不重放工具条入场):淡入 + 从顶滑出
                         .transition(motionReduced
                                     ? .opacity
                                     : .opacity.combined(with: .move(edge: .top)))
                 }
             }
             .offset(x: origin.x, y: origin.y)
-            // 卡片出现/消失(高度变) + 侧翻(origin 变)都走弹性,避免解码后工具条瞬移
             .animation(motionReduced ? .easeOut(duration: 0.15)
                        : .spring(response: 0.3, dampingFraction: 0.85), value: barcode)
             .animation(motionReduced ? .easeOut(duration: 0.15)
                        : .spring(response: 0.3, dampingFraction: 0.85), value: origin)
         }
+    }
+
+    /// 计算已展开的结果面板占据的画布矩形（用于右下角提问框与工具条自动避让）。
+    private func occupiedSheetRect(in canvas: CGSize) -> CGRect? {
+        guard !isSheetHidden else { return nil }
+        let panelSize = ResultSheetView.panelSize(in: canvas)
+        let margin: CGFloat = 24
+        let x = sheetModel.dockTrailing
+            ? canvas.width - panelSize.width - margin
+            : margin
+        let y = (canvas.height - panelSize.height) / 2
+        return CGRect(x: x, y: y, width: panelSize.width, height: panelSize.height)
     }
 
     /// 迷你工具条本体(text/image 两套按钮集);摆位与二维码卡片的组合由 miniToolbar 统一处理。
@@ -309,20 +346,29 @@ struct OverlayRootView: View {
         }
     }
 
-    /// 「工具条 + 二维码卡片」组合尺寸:宽取较大者(卡片 ≤ 工具条宽,右对齐基准不变),
-    /// 高 = 工具条 + 8 间距 + 卡片。无卡片时原样返回工具条尺寸(零回归)。
-    private func combinedMiniToolbarSize(toolbar: CGSize, barcode: BarcodeResult?) -> CGSize {
-        guard let barcode else { return toolbar }
-        let cardHeight = BarcodeResultCard.height(for: barcode)
-        return CGSize(width: max(toolbar.width, BarcodeResultCard.cardWidth),
-                      height: toolbar.height + 8 + cardHeight)
+    /// 「工具条 + 贴身提问框 + 二维码卡片」组合尺寸。
+    private func combinedMiniToolbarSize(toolbar: CGSize,
+                                         showAskBar: Bool,
+                                         barcode: BarcodeResult?) -> CGSize {
+        var width = toolbar.width
+        var height = toolbar.height
+        if showAskBar {
+            width = max(width, SelectionAskBar.width)
+            height += 8 + SelectionAskBar.height
+        }
+        if let barcode {
+            let cardHeight = BarcodeResultCard.height(for: barcode)
+            width = max(width, BarcodeResultCard.cardWidth)
+            height += 8 + cardHeight
+        }
+        return CGSize(width: width, height: height)
     }
 
 
-    // MARK: - 底部工具条(整屏提问 + 翻译入口;笔刷进行中隐藏)
+    // MARK: - 底部工具条（仅在未圈选任何内容时显示；一旦开始画选或已选定图/文字即隐藏，由选区右下角提问框接手）
 
     @ViewBuilder private func bottomToolbar(size: CGSize) -> some View {
-        if !viewModel.isBrushing {
+        if case .none = viewModel.state {
             BottomToolbar(
                 containerWidth: size.width,
                 languages: toolbarState.languages,

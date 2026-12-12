@@ -38,7 +38,7 @@ struct SelectionTranslateSettingsContent: View {
                 HotkeyRecorderRow(
                     label: L10n.t("lookup.settings.hotkey_label", "划词热键"),
                     helperIdle: L10n.t("lookup.settings.hotkey_caption",
-                                       "读取当前 App 里选中的文字,不冻结屏幕;没有选中文字时改为圈选。"),
+                                       "选中文字后按下，直接弹出结果框；未选中文字时进入圈选。"),
                     keyCode: $store.hotkeyKeyCode,
                     modifiers: $store.hotkeyModifiers,
                     defaultKeyCode: SelectionTranslateSettings.defaultKeyCode,
@@ -46,21 +46,21 @@ struct SelectionTranslateSettingsContent: View {
                     resetHelp: L10n.t("lookup.settings.hotkey_reset", "还原为 ⌥S"),
                     conflictCheck: { keyCode, modifiers in
                         if keyCode == appSettings.hotkeyKeyCode && modifiers == appSettings.hotkeyModifiers {
-                            return L10n.t("lookup.settings.conflict_capture", "和圈选热键撞了,换一个。")
+                            return L10n.t("lookup.settings.conflict_capture", "与圈选热键重复，请更换。")
                         }
                         if keyCode == appSettings.shotHotkeyKeyCode && modifiers == appSettings.shotHotkeyModifiers {
-                            return L10n.t("lookup.settings.conflict_shot", "和截图热键撞了,换一个。")
+                            return L10n.t("lookup.settings.conflict_shot", "与截图热键重复，请更换。")
                         }
                         if keyCode == appSettings.recordHotkeyKeyCode && modifiers == appSettings.recordHotkeyModifiers {
-                            return L10n.t("settings.hotkey_conflict_record", "和录制热键撞了,换一个。")
+                            return L10n.t("settings.hotkey_conflict_record", "与录屏热键重复，请更换。")
                         }
                         return nil
                     })
             }
             VStack(alignment: .leading, spacing: 3) {
-                Toggle(L10n.t("lookup.settings.copy_fallback", "读不到时模拟 ⌘C"), isOn: $store.copyFallbackEnabled)
+                Toggle(L10n.t("lookup.settings.copy_fallback", "无法直接取词时自动复制读取"), isOn: $store.copyFallbackEnabled)
                 caption(L10n.t("lookup.settings.copy_fallback_caption",
-                               "部分 App(如 Chrome、Electron 应用)不通过辅助功能提供选中文字。开启后会模拟一次 ⌘C 读取,读完立即把剪贴板原样还原。"))
+                               "在 Chrome 等应用中通过临时复制获取选中文字，读取后立即还原剪贴板。"))
             }
             LabeledContent(L10n.t("lookup.settings.ax_label", "辅助功能权限")) {
                 if axTrusted {
@@ -79,62 +79,53 @@ struct SelectionTranslateSettingsContent: View {
 
     private var languageSection: some View {
         Section(L10n.t("lookup.settings.section.languages", "语言")) {
+            Picker(L10n.t("lookup.settings.default_target", "默认的目标语言"), selection: $store.defaultTargetLanguage) {
+                ForEach(targetOptions) { option in
+                    Text(option.displayName).tag(option.id)
+                }
+            }
+
             VStack(alignment: .leading, spacing: 6) {
-                Text(L10n.t("lookup.settings.read_languages", "我能读的语言"))
-                ForEach(Array(store.readLanguages.enumerated()), id: \.element) { index, code in
-                    HStack(spacing: 8) {
-                        Text(LanguageCodes.localizedName(code))
-                        if index == 0 {
-                            Text(L10n.t("lookup.settings.primary", "首选"))
-                                .font(.caption2)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1)
-                                .background(Capsule().fill(Color.accentColor.opacity(0.18)))
-                        }
-                        Spacer()
-                        if index > 0 {
+                Text(L10n.t("lookup.settings.translate_languages", "需要翻译的语言"))
+                if store.languagesToTranslate.isEmpty {
+                    caption(L10n.t("lookup.settings.translate_languages_empty",
+                                   "未添加语言；划词时不会自动翻译，可随时在结果框里手动点「翻译」。"))
+                } else {
+                    ForEach(Array(store.languagesToTranslate.enumerated()), id: \.element) { index, code in
+                        HStack(spacing: 8) {
+                            Text(LanguageCodes.localizedName(code))
+                            Spacer()
                             Button {
-                                store.readLanguages.move(fromOffsets: IndexSet(integer: index), toOffset: index - 1)
-                            } label: { Image(systemName: "arrow.up") }
+                                store.languagesToTranslate.remove(at: index)
+                            } label: { Image(systemName: "minus.circle") }
                                 .buttonStyle(.borderless)
-                                .help(L10n.t("lookup.settings.move_up", "上移"))
+                                .help(L10n.t("lookup.settings.remove", "移除"))
                         }
-                        Button {
-                            store.readLanguages.remove(at: index)
-                        } label: { Image(systemName: "minus.circle") }
-                            .buttonStyle(.borderless)
-                            .disabled(store.readLanguages.count <= 1)
-                            .help(L10n.t("lookup.settings.remove", "移除"))
                     }
                 }
                 Menu(L10n.t("lookup.settings.add_language", "添加语言…")) {
                     ForEach(addableLanguages) { option in
-                        Button(option.displayName) { store.readLanguages.append(option.id) }
+                        Button(option.displayName) { store.languagesToTranslate.append(option.id) }
                     }
                 }
                 .fixedSize()
-                caption(L10n.t("lookup.settings.read_caption",
-                               "选中的文字是这些语言时不翻译,只显示搜索;其他语言会在上方多一张翻译卡。"))
-            }
-            Picker(L10n.t("lookup.settings.target", "翻译成"), selection: $store.targetLanguageOverride) {
-                Text(L10n.f("lookup.settings.target_follow", "我能读的第一种语言(%@)",
-                            LanguageCodes.localizedName(store.readLanguages.first ?? "en"))).tag("")
-                Divider()
-                ForEach(targetOptions) { option in
-                    Text(option.displayName).tag(option.id)
-                }
+                caption(L10n.t("lookup.settings.translate_languages_caption",
+                               "选中这些语言的文字时，自动显示翻译结果。"))
             }
         }
     }
 
     private var addableLanguages: [TranslationLanguageOption] {
-        let present = Set(store.readLanguages.map(LanguageCodes.normalized))
-        return TranslationLanguageOption.menuOptions().filter { !present.contains(LanguageCodes.normalized($0.id)) }
+        let present = Set(store.languagesToTranslate.map(LanguageCodes.normalized))
+        let targetBase = LanguageCodes.base(store.defaultTargetLanguage)
+        return TranslationLanguageOption.menuOptions().filter {
+            !present.contains(LanguageCodes.normalized($0.id)) && LanguageCodes.base($0.id) != targetBase
+        }
     }
 
     private var targetOptions: [TranslationLanguageOption] {
         var options = TranslationLanguageOption.menuOptions()
-        let selected = store.targetLanguageOverride
+        let selected = store.defaultTargetLanguage
         if !selected.isEmpty, !options.contains(where: { $0.id == selected }) {
             options.append(TranslationLanguageOption.option(for: selected))
         }
@@ -154,27 +145,27 @@ struct SelectionTranslateSettingsContent: View {
             case .apple:
                 if #available(macOS 15.0, *) {
                     caption(L10n.t("lookup.settings.apple_caption",
-                                   "在本机离线翻译。某个语言对第一次使用时需要下载模型(卡片里会出现「下载模型」按钮)。"))
+                                   "本机离线翻译。首次使用某种语言时，按卡片提示下载系统语言包即可。"))
                 } else {
                     caption(L10n.t("lookup.settings.apple_unavailable",
-                                   "Apple 本机翻译需要 macOS 15 或更高版本;当前系统会改用 Google 翻译。"))
+                                   "Apple 本机翻译需要 macOS 15 或更高版本，当前将自动改用 Google 翻译。"))
                 }
             case .google:
-                secureKeyField(L10n.t("lookup.settings.google_key", "API Key(可选)"), text: $googleKey, kind: .google)
+                secureKeyField(L10n.t("lookup.settings.google_key", "API Key（可选）"), text: $googleKey, kind: .google)
                 caption(L10n.t("lookup.settings.google_caption",
-                               "留空 = 使用免费的网页翻译端点;填写 = 使用 Google Cloud Translation 官方 API。"))
+                               "留空使用免费翻译；填写后使用 Google Cloud 官方接口。"))
             case .deepl:
                 secureKeyField("API Key", text: $deeplKey, kind: .deepl)
                 caption(L10n.t("lookup.settings.deepl_caption",
-                               "以 :fx 结尾的 Key 自动使用 DeepL API Free,其余使用 Pro 端点。"))
+                               "以 :fx 结尾自动使用免费版，其余使用专业版。"))
             case .llm:
                 TextField("Base URL", text: $store.llmBaseURL, prompt: Text(LLMTranslationEngine.defaultBaseURL))
-                secureKeyField(L10n.t("lookup.settings.llm_key", "API Key(本地模型可留空)"), text: $llmKey, kind: .llm)
+                secureKeyField(L10n.t("lookup.settings.llm_key", "API Key（本地模型可留空）"), text: $llmKey, kind: .llm)
                 TextField(L10n.t("lookup.settings.llm_model", "模型"), text: $store.llmModel,
                           prompt: Text(LLMTranslationEngine.defaultModel))
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(L10n.t("lookup.settings.llm_prompt", "提示词"))
+                        Text(L10n.t("lookup.settings.llm_prompt", "翻译指令"))
                         Spacer()
                         Button(L10n.t("lookup.settings.reset_prompt", "恢复默认")) {
                             store.llmPrompt = LLMTranslationEngine.defaultPrompt
@@ -189,11 +180,8 @@ struct SelectionTranslateSettingsContent: View {
                         .padding(4)
                         .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .textBackgroundColor)))
                     caption(L10n.t("lookup.settings.llm_caption",
-                                   "支持任何 OpenAI 兼容接口(OpenAI、DeepSeek、OpenRouter、Ollama、LM Studio…)。{text} = 选中的文字,{target_language} = 目标语言。"))
+                                   "兼容 OpenAI 接口（如 OpenAI、DeepSeek、Ollama）。可用 {text} 和 {target_language}；填好后「解释 / 总结 / 润色」等一次性工具也会直接用它出字。"))
                 }
-            case .googleAIMode:
-                caption(L10n.t("lookup.settings.ai_mode_caption",
-                               "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。"))
             }
         }
     }
@@ -215,22 +203,24 @@ struct SelectionTranslateSettingsContent: View {
         DispatchQueue.main.async { keysLoaded = true } // 首次赋值触发的 onChange 不回写钥匙串
     }
 
-    // MARK: - 卡片
+    // MARK: - 结果框
 
     private var cardsSection: some View {
-        Section(L10n.t("lookup.settings.section.cards", "结果卡片")) {
-            Picker(L10n.t("lookup.settings.search_card", "搜索卡"), selection: $store.searchCard) {
+        Section(L10n.t("lookup.settings.section.cards", "结果框")) {
+            Picker(L10n.t("lookup.settings.search_card", "底部搜索"), selection: $store.searchCard) {
                 ForEach(SelectionTranslateSettings.SearchCardKind.allCases) { kind in
                     Text(kind.label).tag(kind)
                 }
             }
-            Picker(L10n.t("lookup.settings.card_order", "卡片顺序"), selection: $store.cardOrder) {
-                ForEach(SelectionTranslateSettings.CardOrder.allCases) { order in
-                    Text(order.label).tag(order)
+            if store.searchCard == .googleSearch {
+                Picker(L10n.t("lookup.settings.card_order", "排列顺序"), selection: $store.cardOrder) {
+                    ForEach(SelectionTranslateSettings.CardOrder.allCases) { order in
+                        Text(order.label).tag(order)
+                    }
                 }
             }
             caption(L10n.t("lookup.settings.cards_caption",
-                           "单击卡片标题折叠,双击让它填满窗口;⌘P 钉住,Esc 关闭,⌘C 复制译文。"))
+                           "⌘C 复制结果，⌘P 固定窗口，Esc 关闭。"))
         }
     }
 

@@ -14,6 +14,7 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
     let panel: LookupPanel
     private let background = NSVisualEffectView()
     private let root = LookupRootView()
+    let toolStrip = LookupToolStripView()
     private(set) var layout: LookupCardLayout
     private(set) var cardViews: [LookupCardID: LookupCardView] = [:]
     private var mouseMonitors: [Any] = []
@@ -21,6 +22,11 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
     private let settings: SelectionTranslateSettings
     private var pinButton: NSButton?
     private var isApplyingLayout = false
+    private var showsToolStrip = false
+
+    private var toolStripHeight: CGFloat {
+        showsToolStrip ? LookupToolStripView.height : 0
+    }
 
     var isPinned = false {
         didSet { updatePinButton() }
@@ -55,9 +61,27 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
         root.autoresizingMask = [.width, .height]
         root.controller = self
         background.addSubview(root)
+        toolStrip.isHidden = true
+        toolStrip.onDragEnded = { [weak self] in self?.rememberPosition() }
+        root.addSubview(toolStrip)
     }
 
     // MARK: - 内容
+
+    /// 配置顶部一次性工具切换条（翻译 / 解释 / 总结 / 润色 / 自定义指令 + 常规搜索开关 + 钉住/关闭）。
+    func configureToolStrip(items: [LookupToolStripView.Item],
+                            activeToolID: String?,
+                            searchVisible: Bool) {
+        showsToolStrip = !items.isEmpty
+        toolStrip.isHidden = !showsToolStrip
+        if showsToolStrip {
+            let controls = makeWindowControls()
+            toolStrip.configure(items: items,
+                                activeToolID: activeToolID,
+                                searchVisible: searchVisible,
+                                windowControls: controls)
+        }
+    }
 
     /// 换上一组卡片(旧卡片先 tearDown)。cards 自上而下。
     func setCards(_ cards: [(view: LookupCardView, sizing: LookupCardLayout.Sizing)]) {
@@ -67,7 +91,7 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
         for (index, item) in cards.enumerated() {
             let view = item.view
             // 先给个非零 frame:零宽时标题栏的 stack 约束会报冲突
-            view.frame = NSRect(x: layout.metrics.padding, y: 0,
+            view.frame = NSRect(x: layout.metrics.padding, y: toolStripHeight,
                                 width: max(1, panel.frame.width - layout.metrics.padding * 2),
                                 height: layout.metrics.titleHeight)
             cardViews[view.id] = view
@@ -76,7 +100,7 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
             view.titleBar.onClick = { [weak self] in self?.toggleCollapse(id) }
             view.titleBar.onDoubleClick = { [weak self] in self?.toggleFill(id) }
             view.titleBar.onDragEnded = { [weak self] in self?.rememberPosition() }
-            if index == 0 { installWindowControls(on: view) }
+            if index == 0, !showsToolStrip { installWindowControls(on: view) }
         }
     }
 
@@ -86,7 +110,7 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
             view.removeFromSuperview()
         }
         cardViews.removeAll()
-        pinButton = nil
+        if !showsToolStrip { pinButton = nil }
     }
 
     /// 卡片正文自然高度变化(译文到达 / 出错)。
@@ -109,7 +133,7 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
 
     /// 出现在鼠标旁(或用户上次拖到的位置)。不激活 App:来源 App 继续在前台。
     func show(near mouse: CGPoint = NSEvent.mouseLocation) {
-        let size = CGSize(width: panel.frame.width, height: layout.windowHeight)
+        let size = CGSize(width: panel.frame.width, height: layout.windowHeight + toolStripHeight)
         let topLeft = resolvedTopLeft(size: size, mouse: mouse)
         panel.setFrame(NSRect(x: topLeft.x, y: topLeft.y - size.height, width: size.width, height: size.height),
                        display: false)
@@ -170,7 +194,7 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
         for card in layout.cards {
             cardViews[card.id]?.isCollapsed = card.isCollapsed
         }
-        let targetHeight = layout.windowHeight
+        let targetHeight = layout.windowHeight + toolStripHeight
         var frame = panel.frame
         let animate = animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && panel.isVisible
         if abs(frame.height - targetHeight) > 0.5 {
@@ -184,6 +208,9 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
     }
 
     fileprivate func layoutCards(animated: Bool) {
+        if showsToolStrip {
+            toolStrip.frame = NSRect(x: 0, y: 0, width: root.bounds.width, height: toolStripHeight)
+        }
         let width = root.bounds.width - layout.metrics.padding * 2
         // 短卡自然高度依赖宽度:宽度变了(拖边缩放)重新量
         for card in layout.cards where card.sizing == .fitContent {
@@ -194,7 +221,7 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
         }
         for slot in layout.slots {
             guard let view = cardViews[slot.id] else { continue }
-            let frame = NSRect(x: layout.metrics.padding, y: slot.minY, width: width, height: slot.height)
+            let frame = NSRect(x: layout.metrics.padding, y: slot.minY + toolStripHeight, width: width, height: slot.height)
             if animated {
                 NSAnimationContext.runAnimationGroup { context in
                     context.duration = 0.18
@@ -207,18 +234,22 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    // MARK: - 窗口控件(钉住 / 关闭,放在最上面那张卡的标题栏)
+    // MARK: - 窗口控件(钉住 / 关闭,优先放顶部工具条,无工具条时放首卡标题栏)
 
-    private func installWindowControls(on card: LookupCardView) {
-        let pin = LookupCardTitleBar.iconButton(symbol: "pin", help: L10n.t("lookup.pin_help", "钉住(⌘P):点别处也不关闭")) { [weak self] in
+    private func makeWindowControls() -> [NSView] {
+        let pin = LookupCardTitleBar.iconButton(symbol: "pin", help: L10n.t("lookup.pin_help", "固定窗口（⌘P）")) { [weak self] in
             self?.isPinned.toggle()
         }
-        let close = LookupCardTitleBar.iconButton(symbol: "xmark", help: L10n.t("lookup.close_help", "关闭(Esc)")) { [weak self] in
+        let close = LookupCardTitleBar.iconButton(symbol: "xmark", help: L10n.t("lookup.close_help", "关闭（Esc）")) { [weak self] in
             self?.close()
         }
         pinButton = pin
-        card.windowControls = [pin, close]
         updatePinButton()
+        return [pin, close]
+    }
+
+    private func installWindowControls(on card: LookupCardView) {
+        card.windowControls = makeWindowControls()
     }
 
     private func updatePinButton() {
@@ -296,8 +327,9 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
     func windowDidEndLiveResize(_ notification: Notification) {
         // 只有「窗口处于基准高度」(有展开的长卡 / 填满模式)时拖出的高度才是新基准;
         // 收缩态拖高度不算,applyLayout 会把窗口收回内容高度
+        let cardsHeight = max(Self.minSize.height, panel.frame.height - toolStripHeight)
         if abs(layout.windowHeight - layout.baseHeight) < 0.5 {
-            layout.baseHeight = max(Self.minSize.height, panel.frame.height)
+            layout.baseHeight = cardsHeight
         }
         settings.panelSize = CGSize(width: panel.frame.width, height: layout.baseHeight)
         rememberPosition()
@@ -307,12 +339,15 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
     func windowDidResize(_ notification: Notification) {
         guard !isApplyingLayout else { return }
         root.frame = background.bounds
+        if showsToolStrip {
+            toolStrip.frame = NSRect(x: 0, y: 0, width: root.bounds.width, height: toolStripHeight)
+        }
         if panel.inLiveResize {
             // 实时缩放:按当前窗口高度临时重算(拖动结束再落为基准)
             var live = layout
-            live.baseHeight = panel.frame.height
+            live.baseHeight = max(Self.minSize.height, panel.frame.height - toolStripHeight)
             let width = root.bounds.width - layout.metrics.padding * 2
-            var y = live.metrics.padding
+            var y = live.metrics.padding + toolStripHeight
             for (card, height) in zip(live.cards, live.heights) {
                 cardViews[card.id]?.frame = NSRect(x: live.metrics.padding, y: y, width: width, height: height)
                 y += height + live.metrics.gap

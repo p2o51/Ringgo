@@ -461,62 +461,93 @@ struct SelectionMiniToolbar: View {
         return CGSize(width: width, height: Metrics.height)
     }
 
-    /// 摆位纯函数。坐标系 = 覆盖层点坐标(左上原点),返回工具条 top-left origin。
+    /// 摆位纯函数。坐标系 = 覆盖层点坐标(左上原点),返回组合单元（工具条 + 提问框 + 二维码卡）的 top-left origin。
     ///
-    /// 候选顺序:
-    /// 1. 选区**右下外侧**:gap 10pt,右对齐选区右缘,水平 clamp 进屏(margin 8)。
-    ///    框体整体在选区之下,水平 clamp 不会造成相交。
-    /// 2. 垂直放不下 → **翻到上方外侧**(同样右对齐 + 水平 clamp)。
-    /// 3. 上下都放不下(高选区贴满上下,垂直 clamp 必然相交)→ 退化到
-    ///    **选区右侧外**(gap 10,垂直居中,垂直 clamp 进屏)。
-    /// 4. 右侧也出屏(高选区又贴右缘)→ 镜像到**左侧外**。
-    /// 5. 全屏级大选区四个方向都无处可放,「不相交」与「不出屏」数学上不可兼得;
-    ///    以**不出屏**为最高优先,压在选区右下角内侧(完整可见、可点)。
-    static func placement(selection: CGRect, canvas: CGSize, size: CGSize) -> CGPoint {
+    /// 候选顺序（同时兼顾不出屏、不遮选区、不与已展开的结果面板 `avoidRect` 相撞）：
+    /// 1. 选区**右下外侧**（gap 10pt，右对齐选区右缘，水平 clamp 进安全区）。
+    /// 2. 选区**右上外侧**（下方空间不够时翻到上方）。
+    /// 3. 选区**右侧外**（上下都放不下时退到右侧）。
+    /// 4. 选区**左侧外**（右侧放不下或与结果面板相撞时镜像到左侧）。
+    /// 5. 兜底：压在选区右下角内侧（优先避开 `avoidRect`，绝不出屏）。
+    static func placement(selection: CGRect,
+                          canvas: CGSize,
+                          size: CGSize,
+                          avoidRect: CGRect? = nil) -> CGPoint {
         let gap = Metrics.gap
         let margin = Metrics.screenMargin
 
-        // clamp 进屏(margin 8);画布比工具条还小的极端情形退到 margin,绝不为负出屏。
-        func clampedX(_ x: CGFloat) -> CGFloat {
-            let maxX = canvas.width - margin - size.width
-            guard maxX >= margin else { return margin }
-            return min(max(x, margin), maxX)
+        // 安全水平范围：优先避开左右停靠的结果面板（若剩余宽度足够放下 size.width）。
+        var safeMinX = margin
+        var safeMaxX = canvas.width - margin
+        if let avoid = avoidRect {
+            let leftSpace = avoid.minX - gap - margin
+            let rightSpace = (canvas.width - margin) - (avoid.maxX + gap)
+            if avoid.midX >= canvas.width / 2, leftSpace >= size.width {
+                safeMaxX = avoid.minX - gap
+            } else if avoid.midX < canvas.width / 2, rightSpace >= size.width {
+                safeMinX = avoid.maxX + gap
+            }
+        }
+
+        func clampedX(_ x: CGFloat, minBound: CGFloat = safeMinX, maxBound: CGFloat = safeMaxX) -> CGFloat {
+            let hi = maxBound - size.width
+            guard hi >= minBound else {
+                let fallbackHi = canvas.width - margin - size.width
+                guard fallbackHi >= margin else { return margin }
+                return min(max(x, margin), fallbackHi)
+            }
+            return min(max(x, minBound), hi)
         }
         func clampedY(_ y: CGFloat) -> CGFloat {
             let maxY = canvas.height - margin - size.height
             guard maxY >= margin else { return margin }
             return min(max(y, margin), maxY)
         }
+        func collidesAvoid(_ origin: CGPoint) -> Bool {
+            guard let avoid = avoidRect else { return false }
+            return CGRect(origin: origin, size: size).intersects(avoid)
+        }
 
-        // 右对齐选区右缘,再水平 clamp 进屏(候选 1/2 共用)。
         let alignedX = clampedX(selection.maxX - size.width)
 
-        // 候选 1:选区下方外侧。y >= selection.maxY + gap,任何水平位置都不会与选区相交。
+        // 候选 1:选区下方外侧（右下角优先）。
         let belowY = selection.maxY + gap
         if belowY + size.height <= canvas.height - margin {
-            return CGPoint(x: alignedX, y: belowY)
+            let candidate = CGPoint(x: alignedX, y: belowY)
+            if !collidesAvoid(candidate) { return candidate }
         }
 
-        // 候选 2:翻到选区上方外侧。整体在选区之上,同样不可能相交。
+        // 候选 2:翻到选区上方外侧。
         let aboveY = selection.minY - gap - size.height
         if aboveY >= margin {
-            return CGPoint(x: alignedX, y: aboveY)
+            let candidate = CGPoint(x: alignedX, y: aboveY)
+            if !collidesAvoid(candidate) { return candidate }
         }
 
-        // 候选 3:选区右侧外,垂直居中(垂直 clamp;框体在选区之右,不相交)。
+        // 候选 3:选区右侧外,垂直居中。
         let sideY = clampedY(selection.midY - size.height / 2)
         let rightX = selection.maxX + gap
-        if rightX + size.width <= canvas.width - margin {
-            return CGPoint(x: rightX, y: sideY)
+        if rightX + size.width <= safeMaxX {
+            let candidate = CGPoint(x: rightX, y: sideY)
+            if !collidesAvoid(candidate) { return candidate }
         }
 
         // 候选 4:镜像到选区左侧外。
         let leftX = selection.minX - gap - size.width
-        if leftX >= margin {
-            return CGPoint(x: leftX, y: sideY)
+        if leftX >= safeMinX {
+            let candidate = CGPoint(x: leftX, y: sideY)
+            if !collidesAvoid(candidate) { return candidate }
         }
 
-        // 兜底:全屏级大选区,无法不相交;保证不出屏,贴选区右下角内侧。
+        // 若有 avoidRect 导致上下候选都碰撞但实际可贴屏幕另一侧，再回退到不检查 avoidRect 的下/上候选
+        if belowY + size.height <= canvas.height - margin {
+            return CGPoint(x: alignedX, y: belowY)
+        }
+        if aboveY >= margin {
+            return CGPoint(x: alignedX, y: aboveY)
+        }
+
+        // 兜底:全屏级大选区,保证不出屏,贴选区右下角内侧（水平避开结果面板）。
         return CGPoint(x: clampedX(selection.maxX - size.width - margin),
                        y: clampedY(selection.maxY - size.height - margin))
     }

@@ -16,6 +16,7 @@ extension AppCoordinator {
         let pressedAt = ContinuousClock.now
         // 圈选/截图会话进行中:前台是自家覆盖层,没有可读的选区
         guard phase == .idle else { return }
+        SelectionLookupController.shared.toolsStore = settings.tools
         SelectionLookupController.shared.lookUp(pressedAt: pressedAt) { [weak self] in
             self?.captureNow()
         }

@@ -1,6 +1,199 @@
 import AppKit
 import WebKit
 
+// MARK: - 顶部一次性工具条（翻译 / 解释 / 总结 / 润色 / 自定义指令 + 常规搜索开关 + 钉住/关闭）
+
+/// 划词浮窗顶部紧凑工具条：支持切换一次性结果工具、按需展开常规 Google 搜索（无 AI Mode），
+/// 空白区拖动可移动浮窗。
+@MainActor
+final class LookupToolStripView: NSView {
+    struct Item: Equatable {
+        let id: String
+        let title: String
+        let symbol: String
+    }
+
+    var onSelectTool: ((String) -> Void)?
+    var onToggleSearch: (() -> Void)?
+    var onDragEnded: (() -> Void)?
+
+    private let scrollView = NSScrollView()
+    private let pillStack = NSStackView()
+    private let rightStack = NSStackView()
+    private let separator = NSBox()
+    private var pillButtons: [String: NSButton] = [:]
+    private var searchButton: NSButton?
+    private var activeToolID: String?
+    private var searchVisible = false
+    private var mouseDownEvent: NSEvent?
+    private var didDrag = false
+
+    static let height: CGFloat = 34
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+
+        pillStack.orientation = .horizontal
+        pillStack.alignment = .centerY
+        pillStack.spacing = 4
+
+        let clip = NSClipView()
+        clip.drawsBackground = false
+        scrollView.contentView = clip
+        scrollView.documentView = pillStack
+        scrollView.drawsBackground = false
+        scrollView.borderType = .noBorder
+        scrollView.hasHorizontalScroller = false
+        scrollView.hasVerticalScroller = false
+        addSubview(scrollView)
+
+        rightStack.orientation = .horizontal
+        rightStack.alignment = .centerY
+        rightStack.spacing = 2
+        addSubview(rightStack)
+
+        separator.boxType = .separator
+        addSubview(separator)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override var isFlipped: Bool { true }
+    override var mouseDownCanMoveWindow: Bool { false }
+
+    func configure(items: [Item],
+                   activeToolID: String?,
+                   searchVisible: Bool,
+                   windowControls: [NSView]) {
+        self.activeToolID = activeToolID
+        self.searchVisible = searchVisible
+
+        pillButtons.removeAll()
+        var views: [NSView] = []
+        for item in items {
+            let btn = makePillButton(item: item, active: item.id == activeToolID)
+            pillButtons[item.id] = btn
+            views.append(btn)
+        }
+        pillStack.setViews(views, in: .leading)
+        pillStack.layoutSubtreeIfNeeded()
+        pillStack.frame = NSRect(origin: .zero,
+                                 size: NSSize(width: pillStack.fittingSize.width, height: Self.height - 6))
+
+        let search = LookupCardTitleBar.iconButton(
+            symbol: "magnifyingglass",
+            help: L10n.t("lookup.toggle_search_help", "显示或隐藏 Google 搜索")
+        ) { [weak self] in
+            self?.onToggleSearch?()
+        }
+        searchButton = search
+        updateSearchButtonAppearance()
+        rightStack.setViews([search] + windowControls, in: .leading)
+        needsLayout = true
+    }
+
+    func setActiveTool(_ id: String?, searchVisible: Bool) {
+        self.activeToolID = id
+        self.searchVisible = searchVisible
+        for (toolID, btn) in pillButtons {
+            stylePillButton(btn, active: toolID == id)
+        }
+        updateSearchButtonAppearance()
+    }
+
+    private func updateSearchButtonAppearance() {
+        searchButton?.contentTintColor = searchVisible ? .controlAccentColor : .secondaryLabelColor
+    }
+
+    private func makePillButton(item: Item, active: Bool) -> NSButton {
+        let id = item.id
+        let btn = ClosureButton { [weak self] in self?.onSelectTool?(id) }
+        btn.title = item.title
+        btn.image = NSImage(systemSymbolName: item.symbol, accessibilityDescription: item.title)
+        btn.imagePosition = .imageLeading
+        btn.symbolConfiguration = .init(pointSize: 10.5, weight: .medium)
+        btn.font = .systemFont(ofSize: 11.5, weight: .medium)
+        btn.isBordered = false
+        btn.bezelStyle = .regularSquare
+        btn.wantsLayer = true
+        btn.layer?.cornerRadius = 6
+        btn.layer?.cornerCurve = .continuous
+        stylePillButton(btn, active: active)
+        btn.sizeToFit()
+        let size = NSSize(width: btn.frame.width + 12, height: 22)
+        btn.widthAnchor.constraint(equalToConstant: size.width).isActive = true
+        btn.heightAnchor.constraint(equalToConstant: size.height).isActive = true
+        return btn
+    }
+
+    private func stylePillButton(_ btn: NSButton, active: Bool) {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            if active {
+                btn.contentTintColor = .controlAccentColor
+                btn.attributedTitle = NSAttributedString(
+                    string: btn.title,
+                    attributes: [.font: NSFont.systemFont(ofSize: 11.5, weight: .semibold),
+                                 .foregroundColor: NSColor.controlAccentColor]
+                )
+                btn.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.14).cgColor
+            } else {
+                btn.contentTintColor = .secondaryLabelColor
+                btn.attributedTitle = NSAttributedString(
+                    string: btn.title,
+                    attributes: [.font: NSFont.systemFont(ofSize: 11.5, weight: .medium),
+                                 .foregroundColor: NSColor.secondaryLabelColor]
+                )
+                btn.layer?.backgroundColor = NSColor.clear.cgColor
+            }
+        }
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        for (toolID, btn) in pillButtons {
+            stylePillButton(btn, active: toolID == activeToolID)
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        let rightSize = rightStack.fittingSize
+        let rightWidth = max(76, rightSize.width)
+        let padH: CGFloat = 8
+        rightStack.frame = NSRect(x: bounds.width - padH - rightWidth,
+                                  y: (bounds.height - 24) / 2,
+                                  width: rightWidth,
+                                  height: 24)
+        let scrollWidth = max(20, rightStack.frame.minX - padH - 6)
+        scrollView.frame = NSRect(x: padH, y: 3, width: scrollWidth, height: bounds.height - 6)
+        pillStack.frame = NSRect(x: 0, y: 0,
+                                 width: max(scrollWidth, pillStack.fittingSize.width),
+                                 height: scrollView.bounds.height)
+        separator.frame = NSRect(x: 8, y: bounds.height - 1, width: max(0, bounds.width - 16), height: 1)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        mouseDownEvent = event
+        didDrag = false
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let start = mouseDownEvent, !didDrag else { return }
+        let dx = event.locationInWindow.x - start.locationInWindow.x
+        let dy = event.locationInWindow.y - start.locationInWindow.y
+        guard dx * dx + dy * dy > 9 else { return }
+        didDrag = true
+        window?.performDrag(with: start)
+        onDragEnded?()
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        mouseDownEvent = nil
+        didDrag = false
+    }
+}
+
 // MARK: - 卡片外壳(纯 AppKit:标题栏 + 正文容器)
 
 /// 一张结果卡:标题栏(单击折叠 / 双击填满 / 拖动移窗)+ 正文。
@@ -528,6 +721,23 @@ final class LookupWebBody: NSView, WKNavigationDelegate, WKUIDelegate {
     private func installIsolation(in webView: WKWebView) {
         guard isolateAnswer else { return }
         webView.evaluateJavaScript(AIModeAnswerIsolation.script, completionHandler: nil)
+    }
+
+    /// 提取已隔离的回答正文纯文本（用于 ⌘C / 复制按钮一键复制）。
+    func extractAnswerText(completion: @escaping @MainActor (String?) -> Void) {
+        guard let webView else { completion(nil); return }
+        let js = #"""
+        (function () {
+          var el = document.querySelector('[data-container-id="main-col"]') || document.querySelector('[data-subtree="aimc"]');
+          return el ? (el.innerText || '').trim() : '';
+        })();
+        """#
+        webView.evaluateJavaScript(js) { result, _ in
+            let text = (result as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            MainActor.assumeIsolated {
+                completion((text?.isEmpty == false) ? text : nil)
+            }
+        }
     }
 
     // MARK: WKNavigationDelegate

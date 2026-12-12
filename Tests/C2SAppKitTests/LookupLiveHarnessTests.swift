@@ -29,7 +29,8 @@ final class LookupLiveHarnessTests: XCTestCase {
         defaultsSuite = "dev.ringgo.tests.live.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: defaultsSuite)!
         settings = SelectionTranslateSettings(defaults: defaults, secrets: InMemorySecretStore())
-        settings.readLanguages = ["zh-Hans"]
+        settings.defaultTargetLanguage = "zh-Hans"
+        settings.languagesToTranslate = ["en", "ja"]
         settings.panelTopLeft = CGPoint(x: 160, y: (NSScreen.main?.visibleFrame.maxY ?? 900) - 40)
         controller = SelectionLookupController(settings: settings)
         controller.panelController.closesOnOutsideClick = false
@@ -94,27 +95,26 @@ final class LookupLiveHarnessTests: XCTestCase {
         let pressed = ContinuousClock.now
         controller.present(selection("圆周率的前十位是多少"), pressedAt: pressed)
         await waitUntil(15) { self.controller.metrics.searchFirstPaint != nil }
-        XCTAssertEqual(controller.decision, .searchOnly(detected: "zh-Hans", reason: .readsLanguage))
+        XCTAssertEqual(controller.decision, .searchOnly(detected: "zh-Hans", reason: .sameAsTarget))
         record("search-only")
         try await settle(2.5)
         try capture("2-search-only.png")
     }
 
-    func test3_AIModeTranslationTopCard() throws {
-        try runInApp { try await self.test3_AIModeTranslationTopCardBody() }
+    func test3_OneShotExplainCard() throws {
+        try runInApp { try await self.test3_OneShotExplainCardBody() }
     }
 
-    private func test3_AIModeTranslationTopCardBody() async throws {
-        settings.engine = .googleAIMode
-        settings.searchCard = .googleSearch
+    private func test3_OneShotExplainCardBody() async throws {
+        settings.engine = .google
+        settings.searchCard = .none
         let pressed = ContinuousClock.now
         controller.present(selection(english), pressedAt: pressed)
+        controller.selectTool(id: "builtin.text.explain")
         await waitUntil(20) { self.controller.metrics.aiTranslationRevealed != nil }
-        await waitUntil(10) { self.controller.metrics.searchFirstPaint != nil }
-        record("ai-mode-translation")
-        // 回答是流式的,多等一会儿让两张卡都出完
-        try await settle(6)
-        try capture("4-ai-mode-translation-top-card.png")
+        record("one-shot-explain")
+        try await settle(4)
+        try capture("4-one-shot-explain.png")
         if let web = (controller.panelController.cardViews[.translation]?.body as? LookupWebBody)?.webView {
             let isolated = try await web.evaluateJavaScript(
                 "document.querySelectorAll('[data-c2s-hide]').length + '/' + (document.querySelector('[data-container-id=\"main-col\"]') ? 'found' : 'missing')") as? String

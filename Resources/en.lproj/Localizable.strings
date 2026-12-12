@@ -174,58 +174,58 @@
 "settings.shot.section.trigger" = "Screenshot";
 /* hotkey recorder label */
 "settings.shot.hotkey_label" = "Screenshot Hotkey";
-/* hotkey recorder helper text */
-"settings.shot.hotkey_caption" = "Drag = area, click = window, ⏎ = full screen. Release to capture.";
+/* quick screenshot hotkey caption */
+"settings.shot.hotkey_caption" = "Drag for a region, click a window, or press ⏎ for full screen.";
 /* reset button tooltip */
 "settings.shot.hotkey_reset" = "Reset to ⌘⇧X";
 /* validation when shot hotkey equals search hotkey */
 "settings.shot.hotkey_conflict" = "Clashes with the Circle to Search hotkey — pick another.";
 /* validation when search hotkey equals shot hotkey */
 "settings.shot.hotkey_conflict_reverse" = "Clashes with the screenshot hotkey — pick another.";
-/* settings section header */
-"settings.shot.section.output" = "Output";
-/* toggle */
-"settings.shot.copy_toggle" = "Copy to clipboard after capture";
-/* toggle caption */
-"settings.shot.copy_caption" = "Writes both PNG and TIFF, so pasting works even in older apps.";
-/* toggle */
-"settings.shot.save_toggle" = "Save to disk automatically";
+/* Screenshot settings section */
+"settings.shot.section.output" = "Saving & Clipboard";
+/* copy screenshot toggle */
+"settings.shot.copy_toggle" = "Copy Screenshots to Clipboard";
+/* copy screenshot caption */
+"settings.shot.copy_caption" = "Ready to paste right after capture.";
+/* auto save toggle */
+"settings.shot.save_toggle" = "Save Screenshots Automatically";
 /* button: reset save directory */
 "settings.shot.dir_reset" = "Use Default";
 /* button: pick save directory */
 "settings.shot.dir_choose" = "Choose…";
-/* caption when chosen dir is TCC-protected (spec §7) */
-"settings.shot.dir_tcc_caption" = "Saving to Desktop, Documents or Downloads makes the system ask for permission the first time.";
+/* TCC folder notice */
+"settings.shot.dir_tcc_caption" = "macOS will ask for permission the first time you save to Desktop, Documents, or Downloads.";
 /* text field label */
 "settings.shot.template_label" = "Filename Template";
-/* template caption */
-"settings.shot.template_caption" = "{date} = 2026-07-16, {time} = 14.22.33; duplicates get (2) appended.";
+/* filename template caption */
+"settings.shot.template_caption" = "Use {date} and {time}; duplicates are numbered automatically.";
 /* picker label */
 "settings.shot.format_label" = "Image Format";
-/* picker caption */
-"settings.shot.format_caption" = "Window captures are always PNG — otherwise the rounded corners lose transparency.";
+/* shot format caption */
+"settings.shot.format_caption" = "Window captures always use PNG to keep transparent corners.";
 /* toggle */
 "settings.shot.shadow_toggle" = "Window captures include shadow";
 /* toggle */
 "settings.shot.sound_toggle" = "Shutter sound";
-/* settings section header (F21 Quick Access) */
-"settings.shot.section.tray" = "Tray";
-/* picker label */
-"settings.shot.tray_corner_label" = "Tray Position";
+/* Screenshot tray section */
+"settings.shot.section.tray" = "Capture Preview";
+/* tray corner picker */
+"settings.shot.tray_corner_label" = "Position";
 /* picker option */
 "settings.shot.tray_bottom_left" = "Bottom Left";
 /* picker option */
 "settings.shot.tray_bottom_right" = "Bottom Right";
-/* toggle */
-"settings.shot.tray_dismiss_toggle" = "Auto-dismiss tray";
+/* tray auto dismiss toggle */
+"settings.shot.tray_dismiss_toggle" = "Auto-Hide Preview";
 /* picker label */
 "settings.shot.tray_dismiss_seconds" = "Dismiss After";
 /* picker option: seconds */
 "settings.shot.tray_seconds" = "%d s";
 /* picker option: minutes (auto-dismiss long durations) */
 "settings.shot.tray_minutes" = "%d min";
-/* caption */
-"settings.shot.tray_dismiss_caption" = "Dismissing never deletes anything — the file and clipboard copy stay. The timer pauses while you hover the tray.";
+/* tray auto dismiss caption */
+"settings.shot.tray_dismiss_caption" = "Hiding the preview keeps your saved files and clipboard intact.";
 /* settings window title */
 "settings.window_title" = "Ringgo Settings";
 /* settings tab */
@@ -240,32 +240,32 @@
 "settings.tab.about" = "About";
 /* section header above main hotkey */
 "settings.general.section.capture" = "Circle to Search";
-/* section header */
-"settings.general.section.more_triggers" = "More Ways to Activate";
+/* General settings section */
+"settings.general.section.more_triggers" = "Other Triggers";
 /* section header */
 "settings.general.section.launch" = "Launch";
-/* toggle */
-"settings.charge.toggle" = "Press-and-Hold";
-/* toggle caption */
-"settings.charge.caption" = "Hold ⌘⇧ for about 250 ms to activate; release before the threshold to cancel.";
+/* charge trigger toggle */
+"settings.charge.toggle" = "Hold ⌘⇧ to Trigger";
+/* charge trigger caption */
+"settings.charge.caption" = "Hold ⌘⇧ for about 0.25s to open; release early to cancel.";
 /* toggle */
 "settings.double_shift.toggle" = "Double-Tap Shift";
-/* toggle caption */
-"settings.double_shift.caption" = "Optional; requires Accessibility permission, which is requested only when enabled.";
+/* double shift caption */
+"settings.double_shift.caption" = "Requires Accessibility permission, requested when enabled.";
 /* warning row */
 "settings.double_shift.no_ax" = "Accessibility permission not granted yet";
-/* toggle */
-"settings.multitouch.toggle" = "Three-Finger Double-Tap on Trackpad (Experimental)";
-/* toggle caption */
-"settings.multitouch.caption" = "Double-tap with three fingers in any foreground app. No Accessibility permission needed; may conflict with system three-finger gestures.";
+/* multitouch toggle */
+"settings.multitouch.toggle" = "Three-Finger Double Tap (Experimental)";
+/* multitouch caption */
+"settings.multitouch.caption" = "Double-tap the trackpad with three fingers; may conflict with system gestures.";
 /* status row, %d = count */
 "settings.multitouch.connected" = "%d trackpad(s) connected";
 /* status row */
 "settings.multitouch.sleeping" = "Sleeping; will reconnect automatically on wake";
 /* toggle */
 "settings.launch_at_login.toggle" = "Launch Ringgo at Login";
-/* toggle caption */
-"settings.launch_at_login.caption" = "Starts silently in the menu bar when you log in to your Mac.";
+/* launch at login caption */
+"settings.launch_at_login.caption" = "Open automatically when you log in.";
 /* appearance option */
 "appearance.system" = "System";
 /* appearance option */
@@ -274,8 +274,8 @@
 "appearance.light" = "Light";
 /* toggle */
 "settings.reduce_effects.toggle" = "Reduce Motion Effects";
-/* toggle caption */
-"settings.reduce_effects.caption" = "Turns off decorative animations like shimmer and ripple; panels fade instead.";
+/* reduce effects caption */
+"settings.reduce_effects.caption" = "Disables shimmer and ripple effects and uses simple fades.";
 /* labeled content */
 "settings.search.default_engine" = "Default Engine";
 /* caption */
@@ -300,8 +300,8 @@
 "settings.perm.screen_section" = "Screen Recording";
 /* permission row title */
 "settings.perm.screen_title" = "Screen Recording";
-/* permission row detail */
-"settings.perm.screen_detail" = "Selections and screenshots capture a single frame; the screen is only recorded after you press Record. Nothing is uploaded automatically.";
+/* screen recording permission description */
+"settings.perm.screen_detail" = "Used for circling, screenshots, and recording. Captured locally only when you trigger it.";
 /* hint row */
 "settings.perm.screen_restart_hint" = "After allowing, restart Ringgo for it to take effect.";
 /* section header */
@@ -378,8 +378,8 @@
 "hotkey.enter_new" = "Enter a new shortcut…";
 /* helper text */
 "hotkey.helper_recording" = "Press the new key combination; Esc to cancel.";
-/* helper text */
-"hotkey.helper_idle" = "Press it in any app to start a selection.";
+/* circle hotkey caption */
+"hotkey.helper_idle" = "Press in any app to circle text or images on screen.";
 /* validation */
 "hotkey.need_modifier" = "A global shortcut must include at least one modifier key (⌘⌥⌃⇧).";
 /* keycap name for space */
@@ -592,8 +592,8 @@
 "record.system_audio" = "System Audio";
 /* hotkey recorder conflict */
 "settings.hotkey_conflict_record" = "That's already the recording shortcut — pick another.";
-/* F25 settings caption */
-"settings.record.codec_caption" = "H.264 plays everywhere (long side up to 4096 px). HEVC files are smaller and can record a 5K screen at full size.";
+/* video codec caption */
+"settings.record.codec_caption" = "H.264 plays everywhere; HEVC makes smaller files and supports full 5K.";
 /* F25 codec segment */
 "settings.record.codec_h264" = "H.264 (Compatible)";
 /* F25 codec segment */
@@ -602,94 +602,94 @@
 "settings.record.codec_label" = "Codec";
 /* F25 settings */
 "settings.record.fps_label" = "Frame Rate";
-/* F25 settings caption */
-"settings.record.gif_caption" = "Identical frames are merged automatically, so mostly-still recordings get much smaller. GIFs have no sound.";
+/* GIF caption */
+"settings.record.gif_caption" = "Static frames are merged to keep files small (no audio).";
 /* F25 settings */
 "settings.record.gif_scale_label" = "Size";
 /* F25 GIF scale segment */
 "settings.record.gif_scale_retina" = "Sharp (2x)";
 /* F25 GIF scale segment */
 "settings.record.gif_scale_standard" = "Standard (1x)";
-/* F25 settings caption */
-"settings.record.hotkey_caption" = "Select an area, then pick a format on the control bar. Press again while recording to stop. You can also start from the menu bar icon.";
-/* F25 settings */
+/* recording hotkey caption */
+"settings.record.hotkey_caption" = "Select an area to record; press again to stop.";
+/* recording hotkey row label */
 "settings.record.hotkey_label" = "Recording Shortcut";
 /* F25 settings */
 "settings.record.hotkey_reset" = "Reset to ⌘⇧6";
 /* F25 Live Photo target */
 "settings.record.live_both" = "Both";
-/* F25 settings caption */
-"settings.record.live_both_caption" = "Saves to Photos and also puts a single-file Motion Photo in your screenshots folder.";
-/* F25 settings */
+/* live photo both caption */
+"settings.record.live_both_caption" = "Saves to Photos and also keeps a Motion Photo in your Screenshots folder.";
+/* live photo save target */
 "settings.record.live_label" = "Save To";
 /* F25 Live Photo target */
 "settings.record.live_motion" = "Single-file Motion Photo";
-/* F25 settings caption */
-"settings.record.live_motion_caption" = "One .jpg with the video embedded — easy to share. Google Photos and Android play it; Apple Photos shows it as a still image.";
+/* live photo Motion Photo caption */
+"settings.record.live_motion_caption" = "Saves a single .jpg with embedded video for Google Photos and Android.";
 /* F25 Live Photo target */
 "settings.record.live_photos" = "Photos App";
-/* F25 settings caption */
-"settings.record.live_photos_caption" = "Plays when you press and hold on Apple devices and syncs to your iPhone via iCloud. The first time, you'll be asked to allow adding to Photos.";
-/* F25 settings caption */
-"settings.record.output_caption" = "Recordings are saved to the same folder as screenshots and follow the same file name template, auto-save and clipboard settings.";
+/* live photo Photos caption */
+"settings.record.live_photos_caption" = "Saves to Photos and syncs with iCloud. Requires Photos access the first time.";
+/* Recording output caption */
+"settings.record.output_caption" = "Change the shortcut in General. Recordings save to your Screenshots folder.";
 /* F25 settings section */
 "settings.record.section.live" = "Live Photos";
-/* F25 settings section */
+/* Recording settings section */
 "settings.record.section.trigger" = "Recording";
-/* settings tab */
+/* settings sidebar item 5 */
 "settings.tab.recording" = "Recording";
 /* F25 tray action for Live Photo saved only to Photos */
 "tray.open_photos" = "View in Photos";
 /* F25 tray action / context menu for recordings */
 "tray.preview" = "Preview";
-/* Menu bar selection lookup */
-"menu.lookup_selection" = "Translate / Ask Selection";
+/* menu bar action for translating selected text */
+"menu.lookup_selection" = "Translate Selection";
 /* Menu bar open folder */
 "menu.open_screenshots_folder" = "Open Screenshots Folder…";
-/* Settings tab 1 */
-"settings.tab.general_hotkeys" = "General & Hotkeys";
-/* Settings tab 2 */
-"settings.tab.tools" = "Tools & Prompts";
+/* settings sidebar item 1 */
+"settings.tab.general_hotkeys" = "General";
+/* settings sidebar item 3 */
+"settings.tab.tools" = "Tools";
 /* Settings tab 3 */
 "settings.tab.selection_translate" = "Selection & Translate";
-/* Settings tab 4 */
-"settings.tab.screenshot_tray" = "Screenshots & Tray";
+/* settings sidebar item 4 */
+"settings.tab.screenshot_tray" = "Screenshots";
 /* Settings tab 6 */
 "settings.tab.appearance_permissions" = "Appearance & Access";
-/* Settings general hotkeys section */
-"settings.general.section.hotkeys" = "Global Hotkeys";
+/* General settings section */
+"settings.general.section.hotkeys" = "Shortcuts";
 /* Settings editor section */
 "settings.shot.section.editor" = "Annotation Editor";
-/* Settings editor panel default toggle */
-"settings.shot.editor_panel_toggle" = "Show Search & AI panel by default in Editor";
-/* Settings editor panel caption */
-"settings.shot.editor_panel_caption" = "When enabled, opening the editor from the tray shows the Ringgo Search & AI panel on the right. You can collapse it anytime.";
-/* Settings accessibility detail */
-"settings.perm.ax_detail_unified" = "Used for reading selected text in other apps and Double-Shift trigger. Not needed for the main Circle hotkey.";
-/* Tools settings segmented picker */
+/* editor side panel toggle */
+"settings.shot.editor_panel_toggle" = "Show Side Panel When Opening Editor";
+/* editor side panel caption */
+"settings.shot.editor_panel_caption" = "Shows search and tools next to the annotation canvas. You can collapse it anytime.";
+/* accessibility permission description */
+"settings.perm.ax_detail_unified" = "Used for Translate Selection and Double-Shift trigger. Not needed for the circle shortcut.";
+/* tools settings target picker */
 "settings.tools.kind_label" = "Applies To";
-/* Tools settings text segment */
-"settings.tools.kind_text" = "Text Tools";
-/* Tools settings image segment */
-"settings.tools.kind_image" = "Image Tools";
-/* Tools settings text caption */
-"settings.tools.caption_text" = "Actions shown for selected text. Supports {selection} and {target_language} variables.";
-/* Tools settings image caption */
-"settings.tools.caption_image" = "Actions shown for selected images and in the Editor panel. Sends the image with your prompt to AI Mode.";
+/* tools target text */
+"settings.tools.kind_text" = "Text";
+/* tools target image */
+"settings.tools.kind_image" = "Image";
+/* tools text caption */
+"settings.tools.caption_text" = "Available for text selections. Supports {selection} and {target_language}.";
+/* tools image caption */
+"settings.tools.caption_image" = "Available for image selections and in the annotation editor.";
 /* Tools built-in section */
 "settings.tools.section_builtin" = "Built-in Tools";
-/* Tools custom section */
-"settings.tools.section_custom" = "Custom Prompts";
-/* Tools empty state */
-"settings.tools.empty_custom" = "No custom tools yet. Add your own prompts (e.g. Explain Code, Polish, Summarize) or duplicate a built-in tool.";
+/* custom tools section header */
+"settings.tools.section_custom" = "Custom Tools";
+/* empty custom tools caption */
+"settings.tools.empty_custom" = "No custom tools yet. Create your own prompts or duplicate a built-in tool.";
 /* Tools add button */
 "settings.tools.add_custom" = "New Custom Tool…";
 /* Tools built-in badge */
 "settings.tools.builtin_badge" = "Built-in";
-/* Tools model tooltip */
-"settings.tools.model_help" = "Preferred AI Mode model (falls back to Default if unavailable).";
-/* Tools pin tooltip */
-"settings.tools.pin_help" = "Pin to selection toolbar (otherwise placed in ⋯ menu).";
+/* model picker tooltip */
+"settings.tools.model_help" = "Model";
+/* pin tool tooltip */
+"settings.tools.pin_help" = "Pin to toolbar (otherwise shown in the ⋯ menu)";
 /* Tools duplicate menu item */
 "settings.tools.duplicate" = "Duplicate as Custom Tool";
 /* Tools delete menu item */
@@ -704,14 +704,14 @@
 "settings.tools.icon_label" = "Icon";
 /* Tool editor model */
 "settings.tools.model_label" = "AI Mode Model";
-/* Tool editor pin toggle */
-"settings.tools.pin_toggle" = "Pin to selection toolbar";
-/* Tool editor prompt label */
-"settings.tools.prompt_label" = "Prompt Template";
-/* Tool editor prompt hint text */
-"settings.tools.prompt_hint_text" = "Placeholders: {selection} (selected text), {target_language} (target language).";
-/* Tool editor prompt hint image */
-"settings.tools.prompt_hint_image" = "Placeholder: {target_language}. The selected image is attached automatically.";
+/* pin tool toggle */
+"settings.tools.pin_toggle" = "Pin to Toolbar";
+/* prompt editor label */
+"settings.tools.prompt_label" = "Instruction";
+/* prompt hint for text tools */
+"settings.tools.prompt_hint_text" = "Variables: {selection} (selected text), {target_language} (target language).";
+/* prompt hint for image tools */
+"settings.tools.prompt_hint_image" = "Variables: {target_language} (target language). The selected image is attached automatically.";
 /* Duplicated tool name suffix */
 "tools.copy_suffix" = " Copy";
 /* AI Mode model default */
@@ -722,8 +722,8 @@
 "tools.model.neon" = "4 Neon (Deep Analysis)";
 /* AI Mode model carbon */
 "tools.model.carbon" = "4 Carbon (Complex)";
-/* Built-in text translate template */
-"tools.template.translate_text" = "Translate the following text to {target_language}:\n\n{selection}";
+/* built-in translate text prompt */
+"tools.template.translate_text" = "Translate the following text into {target_language}. Output only the translation:\n\n{selection}";
 /* Built-in text visualize template */
 "tools.template.visualize_text" = "Visualize the following content: generate a chart/diagram if suited for data or structure, or an image with nano banana if visual:\n\n{selection}";
 /* Built-in image translate template */
@@ -784,18 +784,18 @@
 "lookup.prompt.ai_translate" = "Translate the following text into %1$@. Output only the translation:\n\n%2$@";
 /* selection lookup (⌥S) / translation engines */
 "lookup.loading_ai_translate" = "Asking Google AI Mode to translate…";
-/* selection lookup (⌥S) / translation engines */
-"lookup.copy_help" = "Copy translation (⌘C)";
-/* selection lookup (⌥S) / translation engines */
-"lookup.replace_help" = "Replace the selected text with the translation";
+/* copy button tooltip */
+"lookup.copy_help" = "Copy Result (⌘C)";
+/* replace button tooltip */
+"lookup.replace_help" = "Replace Selection";
 /* selection lookup (⌥S) / translation engines */
 "lookup.translating" = "Translating with %@…";
 /* selection lookup (⌥S) / translation engines */
 "lookup.auto_detect" = "Detected";
-/* selection lookup (⌥S) / translation engines */
-"lookup.downloading_model" = "Downloading the translation model…";
-/* selection lookup (⌥S) / translation engines */
-"lookup.download_model" = "Download Model";
+/* Apple Translate download status */
+"lookup.downloading_model" = "Downloading language pack…";
+/* Apple Translate download button */
+"lookup.download_model" = "Download Pack";
 /* selection lookup (⌥S) / translation engines */
 "lookup.copied" = "Copied";
 /* selection lookup (⌥S) / translation engines */
@@ -808,9 +808,9 @@
 "lookup.ax.circle" = "Use Circle to Search This Time";
 /* selection lookup (⌥S) / translation engines */
 "lookup.ax.cancel" = "Cancel";
-/* selection lookup (⌥S) / translation engines */
-"lookup.pin_help" = "Pin (⌘P): stay open when you click elsewhere";
-/* selection lookup (⌥S) / translation engines */
+/* pin window button tooltip */
+"lookup.pin_help" = "Pin Window (⌘P)";
+/* close button tooltip */
 "lookup.close_help" = "Close (Esc)";
 /* selection lookup (⌥S) / translation engines */
 "lookup.a11y.panel" = "Look Up results";
@@ -818,8 +818,8 @@
 "lookup.engine.apple" = "Apple (on-device)";
 /* selection lookup (⌥S) / translation engines */
 "lookup.engine.google" = "Google Translate";
-/* selection lookup (⌥S) / translation engines */
-"lookup.engine.llm" = "LLM (OpenAI-compatible)";
+/* LLM engine display name */
+"lookup.engine.llm" = "LLM (OpenAI-Compatible)";
 /* selection lookup (⌥S) / translation engines */
 "lookup.engine.ai_mode" = "Google AI Mode";
 /* selection lookup (⌥S) / translation engines */
@@ -842,30 +842,30 @@
 "lookup.err.unsupported" = "Translation for %@ isn't supported yet";
 /* selection lookup (⌥S) / translation engines */
 "lookup.search_kind.ai_mode" = "Google AI Mode";
-/* selection lookup (⌥S) / translation engines */
-"lookup.search_kind.search" = "Google Search";
-/* selection lookup (⌥S) / translation engines */
-"lookup.order.translation_first" = "Translation on top, search below";
-/* selection lookup (⌥S) / translation engines */
-"lookup.order.search_first" = "Search on top, translation below";
+/* searchCard option: regular Google search */
+"lookup.search_kind.search" = "Include Google Search";
+/* card order option */
+"lookup.order.translation_first" = "Result on Top";
+/* card order option */
+"lookup.order.search_first" = "Search on Top";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.section.trigger" = "Look Up";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_enabled" = "Enable Look Up shortcut";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_label" = "Look Up shortcut";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.hotkey_caption" = "Reads the text selected in the current app without freezing the screen. With nothing selected, starts Circle to Search instead.";
+/* lookup hotkey caption */
+"lookup.settings.hotkey_caption" = "Press with text selected to open the result box; otherwise starts circling.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_reset" = "Reset to ⌥S";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.conflict_capture" = "That's already the Circle to Search shortcut — pick another.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.conflict_shot" = "That's already the screenshot shortcut — pick another.";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.copy_fallback" = "Simulate ⌘C when the text can't be read";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.copy_fallback_caption" = "Some apps (such as Chrome and Electron apps) don't expose the selection through Accessibility. When on, Ringgo simulates ⌘C once to read it, then restores your clipboard exactly as it was.";
+/* copy fallback toggle */
+"lookup.settings.copy_fallback" = "Use Temporary Copy When Needed";
+/* copy fallback caption */
+"lookup.settings.copy_fallback_caption" = "For apps like Chrome that don't expose selection directly. Your clipboard is restored immediately.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.ax_label" = "Accessibility";
 /* selection lookup (⌥S) / translation engines */
@@ -890,45 +890,85 @@
 "lookup.settings.section.engine" = "Translation Engine";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.engine" = "Engine";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.apple_caption" = "Translates offline on this Mac. The first time you use a language pair, its model needs to be downloaded (the card shows a Download Model button).";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.apple_unavailable" = "On-device Apple translation requires macOS 15 or later; Google Translate is used on this system instead.";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.google_key" = "API Key (optional)";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.google_caption" = "Leave empty to use the free web endpoint; enter a key to use the official Google Cloud Translation API.";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.deepl_caption" = "Keys ending in :fx use DeepL API Free automatically; other keys use the Pro endpoint.";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.llm_key" = "API Key (optional for local models)";
+/* Apple engine caption */
+"lookup.settings.apple_caption" = "Offline on-device translation. Download language packs from the card the first time you use them.";
+/* Apple engine unavailable caption */
+"lookup.settings.apple_unavailable" = "Apple Translate requires macOS 15 or later. Google Translate will be used instead.";
+/* Google API key label */
+"lookup.settings.google_key" = "API Key (Optional)";
+/* Google engine caption */
+"lookup.settings.google_caption" = "Leave blank for free translation, or enter a key for Google Cloud Translation.";
+/* DeepL caption */
+"lookup.settings.deepl_caption" = "Keys ending in :fx use DeepL Free; all others use Pro.";
+/* LLM key label */
+"lookup.settings.llm_key" = "API Key (Optional for Local Models)";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.llm_model" = "Model";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.llm_prompt" = "Prompt";
+/* LLM translation prompt header */
+"lookup.settings.llm_prompt" = "Translation Prompt";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.reset_prompt" = "Restore Default";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.llm_caption" = "Works with any OpenAI-compatible API (OpenAI, DeepSeek, OpenRouter, Ollama, LM Studio…). {text} = the selected text, {target_language} = the target language.";
+/* LLM engine caption */
+"lookup.settings.llm_caption" = "Works with OpenAI-compatible APIs (OpenAI, DeepSeek, Ollama). Supports {text} and {target_language}; also powers one-shot tools like Explain and Summarize.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.ai_mode_caption" = "The top card shows only Google AI Mode's answer (about half the window). If the page layout isn't recognized, the whole page is shown.";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.section.cards" = "Result Cards";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.search_card" = "Search card";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.card_order" = "Card order";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.cards_caption" = "Click a card's title to collapse it; double-click to make it fill the window. ⌘P pins, Esc closes, ⌘C copies the translation.";
+/* lookup result box section */
+"lookup.settings.section.cards" = "Result Box";
+/* picker for optional bottom Google search card */
+"lookup.settings.search_card" = "Bottom Search";
+/* card order picker */
+"lookup.settings.card_order" = "Card Order";
+/* lookup result box shortcuts caption */
+"lookup.settings.cards_caption" = "⌘C to copy, ⌘P to pin, Esc to close.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "Couldn't register the Look Up shortcut (OSStatus %d). Another app may be using it — choose a different shortcut in Settings.";
 /* Settings hotkey conflict with selection lookup */
 "settings.hotkey_conflict_lookup" = "Conflicts with the selection hotkey. Pick another.";
 /* toggle */
 "settings.right_click_exit.toggle" = "Right-Click to Exit";
-/* toggle caption */
-"settings.right_click_exit.caption" = "Right-click anywhere on the selection screen (search, screenshot or recording) to exit, just like pressing Esc. Right-clicking in the results panel or a text field still shows the usual menu.";
+/* right-click exit caption */
+"settings.right_click_exit.caption" = "Right-click anywhere on the overlay to exit, just like Esc.";
 /* toggle */
 "settings.pointer_shake.toggle" = "Wiggle Pointer to Search";
-/* toggle caption */
-"settings.pointer_shake.caption" = "Point at something and give the pointer a quick wiggle to search it right there. No permissions needed, and it works alongside the system's “Shake mouse pointer to locate”.";
+/* pointer shake caption */
+"settings.pointer_shake.caption" = "Wiggle the pointer over anything to start circling in place.";
+/* picker for default target language */
+"lookup.settings.default_target" = "Default Target Language";
+/* header for whitelist of languages to auto-translate */
+"lookup.settings.translate_languages" = "Languages to Translate";
+/* empty state for translate languages */
+"lookup.settings.translate_languages_empty" = "No languages added. You can still click Translate manually in the result box.";
+/* caption under languages to translate */
+"lookup.settings.translate_languages_caption" = "Automatically shows a translation when you select text in these languages.";
+/* searchCard option: no search card */
+"lookup.search_kind.none" = "Result Box Only";
+/* tool strip search toggle tooltip */
+"lookup.toggle_search_help" = "Show or Hide Google Search";
+/* loading indicator for one-shot prompt tool */
+"lookup.running_tool" = "Running %@…";
+/* tool output style picker */
+"settings.tools.output_style_label" = "Result Style";
+/* ToolOutputStyle.oneShot label */
+"tools.output.one_shot" = "One-Shot Result Box";
+/* ToolOutputStyle.aiMode label */
+"tools.output.ai_mode" = "AI Mode Discussion";
+/* built-in text explain tool */
+"tools.builtin.explain" = "Explain";
+/* built-in text summarize tool */
+"tools.builtin.summarize" = "Summarize";
+/* built-in text polish tool */
+"tools.builtin.polish" = "Polish";
+/* built-in explain text prompt */
+"tools.template.explain_text" = "Explain the following concisely in {target_language}. Get straight to the point:\n\n{selection}";
+/* built-in summarize text prompt */
+"tools.template.summarize_text" = "Summarize the key points of the following in {target_language} (3–5 bullet points max):\n\n{selection}";
+/* built-in polish text prompt */
+"tools.template.polish_text" = "Polish the following text so it reads naturally and clearly while keeping its meaning. Output only the revised text:\n\n{selection}";
+/* contextual AI Mode ask bar placeholder for image selection */
+"selection_ask.placeholder_image" = "Ask about this image…";
+/* contextual AI Mode ask bar placeholder for text selection */
+"selection_ask.placeholder_text" = "Ask about this text…";
+/* contextual AI Mode ask bar submit tooltip */
+"selection_ask.submit_help" = "Ask in AI Mode (⏎)";
+/* contextual AI Mode ask bar submit accessibility label */
+"selection_ask.submit_a11y" = "Send Question";

@@ -1,18 +1,18 @@
 import Foundation
 import NaturalLanguage
 
-/// 划词「要不要翻译」的语言闸门(纯逻辑,可单测)。
+/// 划词「要不要自动翻译」的语言判断（纯逻辑，可单测）。
 ///
-/// 规则(UX 方案第 3 条):NLLanguageRecognizer 识别选中文字的语言;
-/// 属于「我能读的语言」→ 不出翻译卡,只出搜索卡;否则 → 翻译卡 + 搜索卡。
-/// 目标语言 = 设置里的覆盖值,否则「我能读的语言」第一项。
-/// 比较只看语言码(zh-Hans 与 zh-Hant 视为同一种语言:读简体的人一般也读得懂繁体)。
+/// 规则：NLLanguageRecognizer 识别选中文字的语言；
+/// - 属于「需要翻译的语言」且不是目标语言 → 自动翻译为「默认的目标语言」；
+/// - 否则（已是目标语言、不在翻译列表内、或不是自然语言）→ 不自动翻译。
+/// 比较只看基础语言码（zh-Hans 与 zh-Hant 视为同语言）。
 enum LanguageGate {
 
     enum SearchOnlyReason: Equatable {
-        /// 识别出的语言用户能读。
-        case readsLanguage
-        /// 识别不出(太短/混杂)。宁可不翻,搜索卡照样能帮上忙。
+        /// 识别出的语言不在「需要翻译的语言」列表里。
+        case notInTranslateList
+        /// 识别不出(太短/混杂)。
         case undetermined
         /// 没有字母类文字(纯数字、符号、URL 之类)。
         case notLinguistic
@@ -67,47 +67,55 @@ enum LanguageGate {
     }
 
     /// - Parameters:
-    ///   - readLanguages: 「我能读的语言」(BCP-47,顺序 = 优先级)。
-    ///   - targetOverride: 设置里指定的目标语言(nil/空 = 用 readLanguages 第一项)。
+    ///   - languagesToTranslate: 「需要翻译的语言」（白名单，BCP-47）。
+    ///   - targetLanguage: 「默认的目标语言」（BCP-47，空时退回系统首选语言）。
     static func decide(text: String,
-                       readLanguages: [String],
-                       targetOverride: String?,
+                       languagesToTranslate: [String],
+                       targetLanguage: String,
                        detection: Detection? = nil) -> Decision {
         guard isLinguistic(text) else { return .searchOnly(detected: nil, reason: .notLinguistic) }
         let detection = detection ?? detect(text)
         guard let source = detection.language else {
             return .searchOnly(detected: nil, reason: .undetermined)
         }
-        let readBases = Set(readLanguages.map(LanguageCodes.base))
-        if readBases.contains(LanguageCodes.base(source)) {
-            return .searchOnly(detected: source, reason: .readsLanguage)
-        }
-        // 低置信度(短词常见):候选里有用户能读的语言且不弱 → 按「能读」处理,别乱翻
-        if detection.confidence < 0.5,
-           detection.hypotheses.contains(where: { readBases.contains(LanguageCodes.base($0.key)) && $0.value >= 0.2 }) {
-            return .searchOnly(detected: source, reason: .readsLanguage)
-        }
-        let target = resolvedTarget(readLanguages: readLanguages, targetOverride: targetOverride)
-        if LanguageCodes.base(target) == LanguageCodes.base(source) {
+        let target = resolvedTarget(targetLanguage)
+        let targetBase = LanguageCodes.base(target)
+        let sourceBase = LanguageCodes.base(source)
+        if sourceBase == targetBase {
             return .searchOnly(detected: source, reason: .sameAsTarget)
         }
-        return .translate(source: source, target: target)
+        // 短词低置信度且候选里包含目标语言（占比 ≥ 0.2）：按目标语言处理，避免把短词误判成外语乱翻
+        if detection.confidence < 0.5,
+           detection.hypotheses.contains(where: { LanguageCodes.base($0.key) == targetBase && $0.value >= 0.2 }) {
+            return .searchOnly(detected: source, reason: .sameAsTarget)
+        }
+        let translateBases = Set(languagesToTranslate.map(LanguageCodes.base))
+        if translateBases.contains(sourceBase) {
+            return .translate(source: source, target: target)
+        }
+        return .searchOnly(detected: source, reason: .notInTranslateList)
     }
 
-    static func resolvedTarget(readLanguages: [String], targetOverride: String?) -> String {
-        if let override = targetOverride?.trimmingCharacters(in: .whitespaces), !override.isEmpty {
-            return LanguageCodes.normalized(override)
+    static func resolvedTarget(_ targetLanguage: String?,
+                               preferred: [String] = Locale.preferredLanguages) -> String {
+        if let raw = targetLanguage?.trimmingCharacters(in: .whitespaces), !raw.isEmpty {
+            return LanguageCodes.normalized(raw)
         }
-        return readLanguages.first.map(LanguageCodes.normalized) ?? "en"
+        return defaultTargetLanguage(preferred: preferred)
     }
 
-    /// 默认「我能读的语言」= 系统偏好语言(规范化、去重)。
-    static func defaultReadLanguages(preferred: [String] = Locale.preferredLanguages) -> [String] {
-        var result: [String] = []
-        for raw in preferred {
-            let code = LanguageCodes.normalized(raw)
-            if !result.contains(code) { result.append(code) }
+    /// 「默认的目标语言」= 系统第一首选语言（规范化，默认 en）。
+    static func defaultTargetLanguage(preferred: [String] = Locale.preferredLanguages) -> String {
+        if let first = preferred.first, !first.trimmingCharacters(in: .whitespaces).isEmpty {
+            return LanguageCodes.normalized(first)
         }
-        return result.isEmpty ? ["en"] : result
+        return "en"
+    }
+
+    /// 默认「需要翻译的语言」= 常见外语（排除默认目标语言自身）。
+    static func defaultLanguagesToTranslate(target: String = defaultTargetLanguage()) -> [String] {
+        let targetBase = LanguageCodes.base(target)
+        let common = ["en", "ja", "ko", "fr", "de", "es", "zh-Hans"]
+        return common.filter { LanguageCodes.base($0) != targetBase }
     }
 }

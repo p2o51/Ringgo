@@ -91,6 +91,11 @@ struct ResultSheetView: View {
         return false
     }
 
+    private var isOneShotContent: Bool {
+        if case .oneShot = model.content { return true }
+        return false
+    }
+
     /// 同步进搜索框的查询串:model.query 优先,loading 的乐观预填兜底。
     private var syncedQuery: String? {
         if let q = model.query, !q.isEmpty { return q }
@@ -214,13 +219,15 @@ struct ResultSheetView: View {
                 .fill(Color.secondary.opacity(0.4))
                 .frame(width: 36, height: 5)
             HStack {
-                ConfirmOpenButton(
-                    urlProvider: { model.currentPageURL },
-                    disabledReason: isLensContent
-                        ? L10n.t("result.lens_bound_reason", "Lens 结果与本面板会话绑定,外部浏览器打开会失效")
-                        : (model.currentPageURL == nil ? L10n.t("result.page_not_loaded", "页面尚未加载") : nil),
-                    onOpened: { model.onDismiss?() }) // 打开即退出覆盖层,浏览器就在眼前
-                    .padding(.leading, 10)
+                if !isOneShotContent {
+                    ConfirmOpenButton(
+                        urlProvider: { model.currentPageURL },
+                        disabledReason: isLensContent
+                            ? L10n.t("result.lens_bound_reason", "Lens 结果与本面板会话绑定,外部浏览器打开会失效")
+                            : (model.currentPageURL == nil ? L10n.t("result.page_not_loaded", "页面尚未加载") : nil),
+                        onOpened: { model.onDismiss?() }) // 打开即退出覆盖层,浏览器就在眼前
+                        .padding(.leading, 10)
+                }
                 Spacer()
                 HStack(spacing: 6) {
                     if let onCollapse = model.onCollapse {
@@ -380,6 +387,8 @@ struct ResultSheetView: View {
                 }
             }
             .animation(.easeOut(duration: 0.12), value: webLoading)
+        case .oneShot(let card):
+            OneShotResultView(content: card, loadToken: model.loadToken)
         case .error(let message, let retry, let login):
             errorCard(message: message, retry: retry, login: login)
         }

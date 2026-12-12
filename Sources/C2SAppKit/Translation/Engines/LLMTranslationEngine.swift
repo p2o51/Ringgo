@@ -45,6 +45,13 @@ struct LLMTranslationEngine: HTTPTranslationEngine {
     }
 
     func makeRequest(_ request: TranslationRequest) throws -> URLRequest {
+        let prompt = Self.renderPrompt(template: promptTemplate, text: request.text,
+                                       targetLanguage: LanguageCodes.englishName(request.target))
+        return try makePromptRequest(prompt: prompt)
+    }
+
+    /// 执行任意已展开的一次性指令（供「解释 / 总结 / 润色 / 自定义指令」复用于同一干净结果框）。
+    func makePromptRequest(prompt: String) throws -> URLRequest {
         guard let url = Self.chatCompletionsURL(base: baseURL) else {
             throw TranslationEngineError.missingConfiguration("Base URL")
         }
@@ -56,8 +63,6 @@ struct LLMTranslationEngine: HTTPTranslationEngine {
         urlRequest.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
         let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         if !key.isEmpty { urlRequest.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
-        let prompt = Self.renderPrompt(template: promptTemplate, text: request.text,
-                                       targetLanguage: LanguageCodes.englishName(request.target))
         let body: [String: Any] = [
             "model": modelName,
             "messages": [["role": "user", "content": prompt]],
@@ -66,6 +71,17 @@ struct LLMTranslationEngine: HTTPTranslationEngine {
         ]
         urlRequest.httpBody = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
         return urlRequest
+    }
+
+    func runOneShotPrompt(_ prompt: String) async throws -> String {
+        let urlRequest = try makePromptRequest(prompt: prompt)
+        let (data, response) = try await transport.data(for: urlRequest)
+        guard let http = response as? HTTPURLResponse else { throw TranslationEngineError.malformedResponse }
+        guard (200..<300).contains(http.statusCode) else {
+            throw TranslationEngineError.http(status: http.statusCode,
+                                              message: HTTPErrorMessage.extract(from: data))
+        }
+        return try parse(data: data, response: http).text
     }
 
     func parse(data: Data, response: HTTPURLResponse) throws -> TranslationOutput {

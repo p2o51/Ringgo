@@ -56,6 +56,8 @@ public final class OverlayWindowController {
         public var onLensFailure: (String) -> Void = { _ in }
         /// 底部工具条:整屏提问(整张截图发 Lens + 配上文字,安卓同款)。
         public var onAskAboutScreen: (String) -> Void = { _ in }
+        /// 选区右下角提问框:带当前圈选图片或文字直接向 AI Mode 提问。
+        public var onAskAboutSelection: (String) -> Void = { _ in }
         /// 迷你工具条:复制图片选区(coordinator 裁剪并写剪贴板)。
         public var onCopyImage: (CGRect) -> Void = { _ in }
         /// 面板页面 URL 变化(整屏提问等待带 vsrid 的结果页就绪)。
@@ -121,6 +123,16 @@ public final class OverlayWindowController {
         if #available(macOS 15.0, *) { return TranslationController() }
         return nil
     }()
+    /// 供圈选一次性文字翻译挂载 `.translationTask` 的 AppleTranslationBridge（macOS 15+）。
+    private var oneShotAppleBridgeBox: Any? = {
+        if #available(macOS 15.0, *) { return AppleTranslationBridge() }
+        return nil
+    }()
+
+    @available(macOS 15.0, *)
+    var oneShotAppleBridge: AppleTranslationBridge? {
+        oneShotAppleBridgeBox as? AppleTranslationBridge
+    }
     private var onSetDefaultTranslationTarget: (String) -> Void = { _ in }
 
     /// 画布右键退出(设置「右键退出」;coordinator 每次进覆盖层前同步)。
@@ -199,8 +211,10 @@ public final class OverlayWindowController {
                                    toolbarState: toolbarState,
                                    tools: tools,
                                    translationBox: translationBox,
+                                   oneShotAppleBridgeBox: oneShotAppleBridgeBox,
                                    reduceEffects: reduceEffects,
                                    onAskAboutScreen: callbacks.onAskAboutScreen,
+                                   onAskAboutSelection: callbacks.onAskAboutSelection,
                                    onCopyImage: callbacks.onCopyImage,
                                    onPickTranslationTarget: { [weak self] code in
                                        // 仅修改本次会话语言，不静默覆写全局设置
@@ -340,6 +354,9 @@ public final class OverlayWindowController {
         NSCursor.pop()
         if #available(macOS 15.0, *), let tc = translationBox as? TranslationController {
             tc.dismiss()
+        }
+        if #available(macOS 15.0, *), let bridge = oneShotAppleBridgeBox as? AppleTranslationBridge {
+            bridge.cancel()
         }
         viewModel.reset()
         shotViewModel.reset()

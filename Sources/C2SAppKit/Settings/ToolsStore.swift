@@ -31,14 +31,33 @@ public final class ToolsStore: ObservableObject {
         builtInTools(for: target) + customTools.filter { $0.target == target }
     }
 
-    /// 返回用户置顶的自定义工具（用于选区迷你工具条与编辑器芯片栏）。
+    /// 返回用户置顶的自定义工具 + 除翻译/可视化之外的置顶内置文字工具（用于选区迷你工具条与编辑器芯片栏）。
     public func pinnedCustomTools(for target: ToolTargetKind) -> [ToolDefinition] {
-        customTools.filter { $0.target == target && $0.isPinned }
+        let extraBuiltIns: [ToolDefinition]
+        if target == .text {
+            let coreIDs: Set<String> = [ToolDefinition.builtInTextTranslateID, ToolDefinition.builtInTextVisualizeID]
+            extraBuiltIns = builtInTools(for: .text).filter { !coreIDs.contains($0.id) && $0.isPinned }
+        } else {
+            extraBuiltIns = []
+        }
+        return extraBuiltIns + customTools.filter { $0.target == target && $0.isPinned }
     }
 
-    /// 返回收进「⋯」溢出菜单的自定义工具。
+    /// 返回收进「⋯」溢出菜单的工具（未置顶的扩展内置文字工具 + 未置顶自定义工具）。
     public func overflowCustomTools(for target: ToolTargetKind) -> [ToolDefinition] {
-        customTools.filter { $0.target == target && !$0.isPinned }
+        let extraBuiltIns: [ToolDefinition]
+        if target == .text {
+            let coreIDs: Set<String> = [ToolDefinition.builtInTextTranslateID, ToolDefinition.builtInTextVisualizeID]
+            extraBuiltIns = builtInTools(for: .text).filter { !coreIDs.contains($0.id) && !$0.isPinned }
+        } else {
+            extraBuiltIns = []
+        }
+        return extraBuiltIns + customTools.filter { $0.target == target && !$0.isPinned }
+    }
+
+    /// 供划词一次性结果框使用的全部一次性文字工具（翻译 + 解释 / 总结 / 润色 + 自定义一次性文字工具）。
+    public func oneShotTextTools() -> [ToolDefinition] {
+        tools(for: .text).filter { $0.outputStyle == .oneShot }
     }
 
     public func tool(id: String) -> ToolDefinition? {
@@ -58,10 +77,44 @@ public final class ToolsStore: ObservableObject {
                     name: L10n.t("common.translate", "翻译"),
                     icon: "translate",
                     target: .text,
-                    promptTemplate: L10n.t("tools.template.translate_text", "将下面的文字翻译成{target_language}:\n\n{selection}"),
+                    promptTemplate: L10n.t("tools.template.translate_text", "将下面的文字翻译成{target_language}，只输出译文：\n\n{selection}"),
                     model: .default,
+                    outputStyle: .oneShot,
                     isBuiltIn: true,
                     isPinned: true
+                ),
+                ToolDefinition(
+                    id: ToolDefinition.builtInTextExplainID,
+                    name: L10n.t("tools.builtin.explain", "解释"),
+                    icon: "lightbulb",
+                    target: .text,
+                    promptTemplate: L10n.t("tools.template.explain_text", "用{target_language}简明解释下面的内容，直奔要点，不要寒暄：\n\n{selection}"),
+                    model: .default,
+                    outputStyle: .oneShot,
+                    isBuiltIn: true,
+                    isPinned: true
+                ),
+                ToolDefinition(
+                    id: ToolDefinition.builtInTextSummarizeID,
+                    name: L10n.t("tools.builtin.summarize", "总结"),
+                    icon: "list.bullet.rectangle",
+                    target: .text,
+                    promptTemplate: L10n.t("tools.template.summarize_text", "用{target_language}提炼下面内容的核心要点（3–5 条以内）：\n\n{selection}"),
+                    model: .default,
+                    outputStyle: .oneShot,
+                    isBuiltIn: true,
+                    isPinned: true
+                ),
+                ToolDefinition(
+                    id: ToolDefinition.builtInTextPolishID,
+                    name: L10n.t("tools.builtin.polish", "润色"),
+                    icon: "wand.and.rays",
+                    target: .text,
+                    promptTemplate: L10n.t("tools.template.polish_text", "润色下面的文字，让表达更自然清晰，保持原意并只输出修改后的正文：\n\n{selection}"),
+                    model: .default,
+                    outputStyle: .oneShot,
+                    isBuiltIn: true,
+                    isPinned: false
                 ),
                 ToolDefinition(
                     id: ToolDefinition.builtInTextVisualizeID,
@@ -71,6 +124,7 @@ public final class ToolsStore: ObservableObject {
                     promptTemplate: L10n.t("tools.template.visualize_text",
                                            "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n{selection}"),
                     model: .default,
+                    outputStyle: .aiMode,
                     isBuiltIn: true,
                     isPinned: true
                 ),
@@ -85,6 +139,7 @@ public final class ToolsStore: ObservableObject {
                     promptTemplate: L10n.t("tools.template.translate_image",
                                            "请把这张图片里的所有文字翻译成{target_language},按原文的结构和顺序输出译文。"),
                     model: .default,
+                    outputStyle: .aiMode,
                     isBuiltIn: true,
                     isPinned: true
                 ),
@@ -96,6 +151,7 @@ public final class ToolsStore: ObservableObject {
                     promptTemplate: L10n.t("tools.template.visualize_image",
                                            "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。"),
                     model: .default,
+                    outputStyle: .aiMode,
                     isBuiltIn: true,
                     isPinned: true
                 ),
@@ -107,6 +163,7 @@ public final class ToolsStore: ObservableObject {
                     promptTemplate: L10n.t("tools.template.edit_image",
                                            "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:{selection}"),
                     model: .default,
+                    outputStyle: .aiMode,
                     isBuiltIn: true,
                     isPinned: true
                 ),
@@ -196,6 +253,15 @@ public final class ToolsStore: ObservableObject {
     private func saveBuiltInOverrides() {
         if let data = try? JSONEncoder().encode(builtInOverrides) {
             defaults.set(data, forKey: Keys.builtInOverrides)
+        }
+    }
+}
+
+public extension ToolOutputStyle {
+    var displayName: String {
+        switch self {
+        case .oneShot: return L10n.t("tools.output.one_shot", "一次性结果框")
+        case .aiMode: return L10n.t("tools.output.ai_mode", "AI Mode 讨论")
         }
     }
 }

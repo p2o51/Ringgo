@@ -174,58 +174,58 @@
 "settings.shot.section.trigger" = "スクリーンショット";
 /* hotkey recorder label */
 "settings.shot.hotkey_label" = "スクリーンショットのホットキー";
-/* hotkey recorder helper text */
-"settings.shot.hotkey_caption" = "ドラッグ=範囲、クリック=ウインドウ、⏎=全画面。離した瞬間に撮影。";
+/* quick screenshot hotkey caption */
+"settings.shot.hotkey_caption" = "ドラッグで範囲、クリックでウインドウ、⏎ で全画面を撮影します。";
 /* reset button tooltip */
 "settings.shot.hotkey_reset" = "⌘⇧X に戻す";
 /* validation when shot hotkey equals search hotkey */
 "settings.shot.hotkey_conflict" = "かこって検索のホットキーと重複しています。別のキーを。";
 /* validation when search hotkey equals shot hotkey */
 "settings.shot.hotkey_conflict_reverse" = "スクリーンショットのホットキーと重複しています。別のキーを。";
-/* settings section header */
-"settings.shot.section.output" = "出力";
-/* toggle */
+/* Screenshot settings section */
+"settings.shot.section.output" = "保存とクリップボード";
+/* copy screenshot toggle */
 "settings.shot.copy_toggle" = "撮影後にクリップボードへコピー";
-/* toggle caption */
-"settings.shot.copy_caption" = "PNG と TIFF を両方書き込むので、古いアプリでも貼り付けられます。";
-/* toggle */
-"settings.shot.save_toggle" = "自動的にディスクへ保存";
+/* copy screenshot caption */
+"settings.shot.copy_caption" = "撮影後すぐに貼り付けられます。";
+/* auto save toggle */
+"settings.shot.save_toggle" = "スクリーンショットを自動保存";
 /* button: reset save directory */
 "settings.shot.dir_reset" = "デフォルトに戻す";
 /* button: pick save directory */
 "settings.shot.dir_choose" = "選択…";
-/* caption when chosen dir is TCC-protected (spec §7) */
-"settings.shot.dir_tcc_caption" = "デスクトップ・書類・ダウンロードに保存する場合、初回はシステムが許可を求めます。";
+/* TCC folder notice */
+"settings.shot.dir_tcc_caption" = "デスクトップ・書類・ダウンロードへ保存する場合、初回のみ許可が必要です。";
 /* text field label */
 "settings.shot.template_label" = "ファイル名テンプレート";
-/* template caption */
-"settings.shot.template_caption" = "{date} = 2026-07-16、{time} = 14.22.33。同名の場合は (2) を追加。";
+/* filename template caption */
+"settings.shot.template_caption" = "{date}（日付）と {time}（時刻）が使えます。重複時は自動で連番になります。";
 /* picker label */
 "settings.shot.format_label" = "画像形式";
-/* picker caption */
-"settings.shot.format_caption" = "ウインドウ撮影は常に PNG。でないと角丸の透明が失われます。";
+/* shot format caption */
+"settings.shot.format_caption" = "ウインドウ撮影は透過角丸を保つため常に PNG で保存されます。";
 /* toggle */
 "settings.shot.shadow_toggle" = "ウインドウ撮影に影を付ける";
 /* toggle */
 "settings.shot.sound_toggle" = "シャッター音";
-/* settings section header (F21 Quick Access) */
-"settings.shot.section.tray" = "トレイ";
-/* picker label */
-"settings.shot.tray_corner_label" = "トレイの位置";
+/* Screenshot tray section */
+"settings.shot.section.tray" = "プレビュー";
+/* tray corner picker */
+"settings.shot.tray_corner_label" = "表示位置";
 /* picker option */
 "settings.shot.tray_bottom_left" = "左下";
 /* picker option */
 "settings.shot.tray_bottom_right" = "右下";
-/* toggle */
-"settings.shot.tray_dismiss_toggle" = "トレイを自動的にたたむ";
+/* tray auto dismiss toggle */
+"settings.shot.tray_dismiss_toggle" = "プレビューを自動で隠す";
 /* picker label */
 "settings.shot.tray_dismiss_seconds" = "たたむまでの時間";
 /* picker option: seconds */
 "settings.shot.tray_seconds" = "%d 秒";
 /* picker option: minutes (auto-dismiss long durations) */
 "settings.shot.tray_minutes" = "%d 分";
-/* caption */
-"settings.shot.tray_dismiss_caption" = "たたんでも削除はされません。ファイルもクリップボードも残ります。トレイにカーソルを置くと一時停止。";
+/* tray auto dismiss caption */
+"settings.shot.tray_dismiss_caption" = "隠れても保存済みファイルやクリップボードは残ります。";
 /* settings window title */
 "settings.window_title" = "Ringgo 設定";
 /* settings tab */
@@ -240,32 +240,32 @@
 "settings.tab.about" = "情報";
 /* section header above main hotkey */
 "settings.general.section.capture" = "かこって検索";
-/* section header */
-"settings.general.section.more_triggers" = "その他の呼び出し方法";
+/* General settings section */
+"settings.general.section.more_triggers" = "その他の起動方法";
 /* section header */
 "settings.general.section.launch" = "起動";
-/* toggle */
-"settings.charge.toggle" = "長押しで呼び出し";
-/* toggle caption */
-"settings.charge.caption" = "⌘⇧ を約 250 ミリ秒押し続けると呼び出されます。しきい値の前に離すとキャンセルされます。";
+/* charge trigger toggle */
+"settings.charge.toggle" = "⌘⇧ 長押しで起動";
+/* charge trigger caption */
+"settings.charge.caption" = "⌘⇧ を約 0.25 秒長押しすると起動し、途中で離すとキャンセルされます。";
 /* toggle */
 "settings.double_shift.toggle" = "Shift ダブルタップで呼び出し";
-/* toggle caption */
-"settings.double_shift.caption" = "オプション機能です。アクセシビリティ権限が必要で、オンにしたときにのみ許可を求めます。";
+/* double shift caption */
+"settings.double_shift.caption" = "アクセシビリティ権限が必要です（有効時に確認されます）。";
 /* warning row */
 "settings.double_shift.no_ax" = "アクセシビリティ権限が未許可です";
-/* toggle */
-"settings.multitouch.toggle" = "トラックパッドの 3 本指ダブルタップ（実験的）";
-/* toggle caption */
-"settings.multitouch.caption" = "任意のアプリの前面で 3 本指で 2 回続けて軽くタップします。アクセシビリティ権限は不要ですが、システムの 3 本指ジェスチャと競合する場合があります。";
+/* multitouch toggle */
+"settings.multitouch.toggle" = "トラックパッド3本指ダブルタップ（実験的）";
+/* multitouch caption */
+"settings.multitouch.caption" = "トラックパッドを3本指で2回タップして起動します。システムジェスチャと競合する場合があります。";
 /* status row, %d = count */
 "settings.multitouch.connected" = "%d 台のトラックパッドに接続済み";
 /* status row */
 "settings.multitouch.sleeping" = "スリープ中です。復帰時に自動的に再接続します";
 /* toggle */
 "settings.launch_at_login.toggle" = "ログイン時に Ringgo を起動";
-/* toggle caption */
-"settings.launch_at_login.caption" = "Mac へのログイン時にメニューバーで静かに起動します。";
+/* launch at login caption */
+"settings.launch_at_login.caption" = "ログイン時に自動で起動し、メニューバーに常駐します。";
 /* appearance option */
 "appearance.system" = "システムに合わせる";
 /* appearance option */
@@ -274,8 +274,8 @@
 "appearance.light" = "ライト";
 /* toggle */
 "settings.reduce_effects.toggle" = "動きを減らす";
-/* toggle caption */
-"settings.reduce_effects.caption" = "きらめきや波紋などの装飾アニメーションをオフにし、パネルはフェードで表示します。";
+/* reduce effects caption */
+"settings.reduce_effects.caption" = "光彩や波紋アニメーションをオフにし、フェード表示にします。";
 /* labeled content */
 "settings.search.default_engine" = "デフォルトの検索エンジン";
 /* caption */
@@ -300,8 +300,8 @@
 "settings.perm.screen_section" = "画面収録";
 /* permission row title */
 "settings.perm.screen_title" = "画面収録";
-/* permission row detail */
-"settings.perm.screen_detail" = "選択とスクリーンショットでは 1 フレームだけキャプチャし、画面収録は「収録開始」を押したときだけ行います。自動でアップロードすることはありません。";
+/* screen recording permission description */
+"settings.perm.screen_detail" = "囲み検索・撮影・収録に使用します。必要なときだけローカルで読み取り、自動送信はしません。";
 /* hint row */
 "settings.perm.screen_restart_hint" = "許可した後、有効にするには Ringgo を再起動してください。";
 /* section header */
@@ -378,8 +378,8 @@
 "hotkey.enter_new" = "新しいショートカットを入力…";
 /* helper text */
 "hotkey.helper_recording" = "新しいキーの組み合わせを押してください。Esc でキャンセル。";
-/* helper text */
-"hotkey.helper_idle" = "どのアプリでも押すだけで選択を開始できます。";
+/* circle hotkey caption */
+"hotkey.helper_idle" = "どのアプリでも押すだけで画面上の文字や画像を囲めます。";
 /* validation */
 "hotkey.need_modifier" = "グローバルショートカットには修飾キー（⌘⌥⌃⇧）を 1 つ以上含める必要があります。";
 /* keycap name for space */
@@ -592,8 +592,8 @@
 "record.system_audio" = "システムオーディオ";
 /* hotkey recorder conflict */
 "settings.hotkey_conflict_record" = "収録ショートカットと重なっています。別の組み合わせにしてください。";
-/* F25 settings caption */
-"settings.record.codec_caption" = "H.264 はどこでも再生でき、長辺は最大 4096 px。HEVC はファイルが小さく、5K 画面もそのままの解像度で収録できます。";
+/* video codec caption */
+"settings.record.codec_caption" = "H.264 は互換性が高く、HEVC は軽量で 5K 原寸収録に対応します。";
 /* F25 codec segment */
 "settings.record.codec_h264" = "H.264（互換性）";
 /* F25 codec segment */
@@ -602,94 +602,94 @@
 "settings.record.codec_label" = "コーデック";
 /* F25 settings */
 "settings.record.fps_label" = "フレームレート";
-/* F25 settings caption */
-"settings.record.gif_caption" = "変化のないフレームは自動でまとめるので、静止の多い収録はかなり小さくなります。GIF に音声は入りません。";
+/* GIF caption */
+"settings.record.gif_caption" = "静止フレームを結合して容量を抑えます（音声なし）。";
 /* F25 settings */
 "settings.record.gif_scale_label" = "サイズ";
 /* F25 GIF scale segment */
 "settings.record.gif_scale_retina" = "高精細（2x）";
 /* F25 GIF scale segment */
 "settings.record.gif_scale_standard" = "標準（1x）";
-/* F25 settings caption */
-"settings.record.hotkey_caption" = "範囲を選んだらコントロールバーで形式を選択。収録中にもう一度押すと停止します。メニューバーのアイコンからも開始できます。";
-/* F25 settings */
+/* recording hotkey caption */
+"settings.record.hotkey_caption" = "範囲を選んで収録を開始し、もう一度押すと停止します。";
+/* recording hotkey row label */
 "settings.record.hotkey_label" = "収録ショートカット";
 /* F25 settings */
 "settings.record.hotkey_reset" = "⌘⇧6 に戻す";
 /* F25 Live Photo target */
 "settings.record.live_both" = "両方";
-/* F25 settings caption */
-"settings.record.live_both_caption" = "「写真」に保存し、スクリーンショットのフォルダにも単一ファイルの Motion Photo を置きます。";
-/* F25 settings */
+/* live photo both caption */
+"settings.record.live_both_caption" = "「写真」に保存しつつ、スクリーンショットフォルダにも Motion Photo を残します。";
+/* live photo save target */
 "settings.record.live_label" = "保存先";
 /* F25 Live Photo target */
 "settings.record.live_motion" = "単一ファイルの Motion Photo";
-/* F25 settings caption */
-"settings.record.live_motion_caption" = "動画を埋め込んだ 1 つの .jpg。共有しやすい形式です。Google フォトや Android では再生でき、Apple の「写真」では静止画として表示されます。";
+/* live photo Motion Photo caption */
+"settings.record.live_motion_caption" = "動画を埋め込んだ .jpg を保存します（Google フォトや Android で再生可能）。";
 /* F25 Live Photo target */
 "settings.record.live_photos" = "「写真」App";
-/* F25 settings caption */
-"settings.record.live_photos_caption" = "Apple デバイスで長押しすると再生され、iCloud で iPhone に同期されます。初回は「写真」への追加の許可を求められます。";
-/* F25 settings caption */
-"settings.record.output_caption" = "収録はスクリーンショットと同じフォルダに保存され、ファイル名テンプレート、自動保存、クリップボードの設定も共通です。";
+/* live photo Photos caption */
+"settings.record.live_photos_caption" = "「写真」に保存され iCloud で同期されます（初回のみ写真へのアクセス許可が必要）。";
+/* Recording output caption */
+"settings.record.output_caption" = "ショートカットは「一般」で変更できます。収録ファイルはスクリーンショットフォルダに保存されます。";
 /* F25 settings section */
 "settings.record.section.live" = "Live Photos";
-/* F25 settings section */
-"settings.record.section.trigger" = "収録";
-/* settings tab */
-"settings.tab.recording" = "収録";
+/* Recording settings section */
+"settings.record.section.trigger" = "画面収録";
+/* settings sidebar item 5 */
+"settings.tab.recording" = "画面収録";
 /* F25 tray action for Live Photo saved only to Photos */
 "tray.open_photos" = "「写真」で表示";
 /* F25 tray action / context menu for recordings */
 "tray.preview" = "プレビュー";
-/* Menu bar selection lookup */
-"menu.lookup_selection" = "選択テキストを翻訳 / AIに質問";
+/* menu bar action for translating selected text */
+"menu.lookup_selection" = "選択テキストを翻訳";
 /* Menu bar open folder */
 "menu.open_screenshots_folder" = "スクリーンショットフォルダを開く…";
-/* Settings tab 1 */
-"settings.tab.general_hotkeys" = "一般・ショートカット";
-/* Settings tab 2 */
-"settings.tab.tools" = "ツール・プロンプト";
+/* settings sidebar item 1 */
+"settings.tab.general_hotkeys" = "一般";
+/* settings sidebar item 3 */
+"settings.tab.tools" = "ツール";
 /* Settings tab 3 */
 "settings.tab.selection_translate" = "選択・翻訳";
-/* Settings tab 4 */
+/* settings sidebar item 4 */
 "settings.tab.screenshot_tray" = "スクリーンショット";
 /* Settings tab 6 */
 "settings.tab.appearance_permissions" = "外観・権限";
-/* Settings general hotkeys section */
-"settings.general.section.hotkeys" = "グローバルショートカット";
+/* General settings section */
+"settings.general.section.hotkeys" = "ショートカット";
 /* Settings editor section */
 "settings.shot.section.editor" = "注釈エディタ";
-/* Settings editor panel default toggle */
-"settings.shot.editor_panel_toggle" = "エディタ起動時に検索・AIパネルを表示";
-/* Settings editor panel caption */
-"settings.shot.editor_panel_caption" = "オンにすると、エディタを開いたときに右側に検索・AIパネルが表示されます。ツールバーからいつでも折りたためます。";
-/* Settings accessibility detail */
-"settings.perm.ax_detail_unified" = "他アプリの選択テキスト取得とShift 2回押しに使用します。メインの囲み検索には不要です。";
-/* Tools settings segmented picker */
+/* editor side panel toggle */
+"settings.shot.editor_panel_toggle" = "エディタ起動時にサイドパネルを開く";
+/* editor side panel caption */
+"settings.shot.editor_panel_caption" = "注釈エディタの右側に検索とツールを表示します。いつでも折りたためます。";
+/* accessibility permission description */
+"settings.perm.ax_detail_unified" = "選択テキストの翻訳と Shift ダブル押し起動に使います。囲み検索には不要です。";
+/* tools settings target picker */
 "settings.tools.kind_label" = "対象";
-/* Tools settings text segment */
-"settings.tools.kind_text" = "テキストツール";
-/* Tools settings image segment */
-"settings.tools.kind_image" = "画像ツール";
-/* Tools settings text caption */
-"settings.tools.caption_text" = "テキスト選択時に表示されるアクション。{selection} と {target_language} 変数に対応。";
-/* Tools settings image caption */
-"settings.tools.caption_image" = "画像選択時やエディタ右パネルに表示され、画像と指示をAI Modeへ送信します。";
+/* tools target text */
+"settings.tools.kind_text" = "テキスト";
+/* tools target image */
+"settings.tools.kind_image" = "画像";
+/* tools text caption */
+"settings.tools.caption_text" = "テキスト選択時に使えます。{selection}（選択文字）と {target_language}（翻訳先言語）に対応。";
+/* tools image caption */
+"settings.tools.caption_image" = "画像の選択時や注釈エディタで使えます。";
 /* Tools built-in section */
 "settings.tools.section_builtin" = "組み込みツール";
-/* Tools custom section */
-"settings.tools.section_custom" = "カスタムプロンプト";
-/* Tools empty state */
-"settings.tools.empty_custom" = "カスタムツールはまだありません。よく使うプロンプトを追加するか、組み込みツールを複製して編集できます。";
+/* custom tools section header */
+"settings.tools.section_custom" = "カスタムツール";
+/* empty custom tools caption */
+"settings.tools.empty_custom" = "カスタムツールはまだありません。新規作成するか、組み込みツールを複製して編集できます。";
 /* Tools add button */
 "settings.tools.add_custom" = "カスタムツールを作成…";
 /* Tools built-in badge */
 "settings.tools.builtin_badge" = "組み込み";
-/* Tools model tooltip */
-"settings.tools.model_help" = "使用するAI Modeモデル（利用不可の場合はデフォルトにフォールバック）。";
-/* Tools pin tooltip */
-"settings.tools.pin_help" = "ツールバーに固定（オフ時は ⋯ メニューに収納）。";
+/* model picker tooltip */
+"settings.tools.model_help" = "モデル";
+/* pin tool tooltip */
+"settings.tools.pin_help" = "ツールバーに固定（オフ時は ⋯ メニューへ格納）";
 /* Tools duplicate menu item */
 "settings.tools.duplicate" = "カスタムツールとして複製";
 /* Tools delete menu item */
@@ -704,14 +704,14 @@
 "settings.tools.icon_label" = "アイコン";
 /* Tool editor model */
 "settings.tools.model_label" = "AI Mode モデル";
-/* Tool editor pin toggle */
-"settings.tools.pin_toggle" = "選択ツールバーに固定";
-/* Tool editor prompt label */
-"settings.tools.prompt_label" = "プロンプトテンプレート";
-/* Tool editor prompt hint text */
-"settings.tools.prompt_hint_text" = "変数：{selection}（選択テキスト）、{target_language}（翻訳先言語）。";
-/* Tool editor prompt hint image */
-"settings.tools.prompt_hint_image" = "変数：{target_language}。選択した画像は自動で添付されます。";
+/* pin tool toggle */
+"settings.tools.pin_toggle" = "ツールバーに固定";
+/* prompt editor label */
+"settings.tools.prompt_label" = "指示内容";
+/* prompt hint for text tools */
+"settings.tools.prompt_hint_text" = "利用可能な変数：{selection}（選択文字）、{target_language}（翻訳先言語）。";
+/* prompt hint for image tools */
+"settings.tools.prompt_hint_image" = "利用可能な変数：{target_language}（翻訳先言語）。選択した画像は自動で添付されます。";
 /* Duplicated tool name suffix */
 "tools.copy_suffix" = "（コピー）";
 /* AI Mode model default */
@@ -722,8 +722,8 @@
 "tools.model.neon" = "4 Neon（詳細分析）";
 /* AI Mode model carbon */
 "tools.model.carbon" = "4 Carbon（高度な処理）";
-/* Built-in text translate template */
-"tools.template.translate_text" = "次のテキストを{target_language}に翻訳してください:\n\n{selection}";
+/* built-in translate text prompt */
+"tools.template.translate_text" = "次の文章を{target_language}に翻訳し、訳文のみ出力してください：\n\n{selection}";
 /* Built-in text visualize template */
 "tools.template.visualize_text" = "次の内容を視覚化してください。データや構造なら図表を、情景ならnano bananaで画像を生成してください:\n\n{selection}";
 /* Built-in image translate template */
@@ -784,18 +784,18 @@
 "lookup.prompt.ai_translate" = "次のテキストを%1$@に翻訳し、訳文だけを出力してください:\n\n%2$@";
 /* selection lookup (⌥S) / translation engines */
 "lookup.loading_ai_translate" = "Google AI モードに翻訳を依頼しています…";
-/* selection lookup (⌥S) / translation engines */
-"lookup.copy_help" = "訳文をコピー(⌘C)";
-/* selection lookup (⌥S) / translation engines */
-"lookup.replace_help" = "選択したテキストを訳文で置き換える";
+/* copy button tooltip */
+"lookup.copy_help" = "結果をコピー（⌘C）";
+/* replace button tooltip */
+"lookup.replace_help" = "選択テキストを置換";
 /* selection lookup (⌥S) / translation engines */
 "lookup.translating" = "%@ で翻訳中…";
 /* selection lookup (⌥S) / translation engines */
 "lookup.auto_detect" = "自動検出";
-/* selection lookup (⌥S) / translation engines */
-"lookup.downloading_model" = "翻訳モデルをダウンロード中…";
-/* selection lookup (⌥S) / translation engines */
-"lookup.download_model" = "モデルをダウンロード";
+/* Apple Translate download status */
+"lookup.downloading_model" = "言語パックをダウンロード中…";
+/* Apple Translate download button */
+"lookup.download_model" = "言語パックを入手";
 /* selection lookup (⌥S) / translation engines */
 "lookup.copied" = "コピーしました";
 /* selection lookup (⌥S) / translation engines */
@@ -808,18 +808,18 @@
 "lookup.ax.circle" = "今回はかこって検索を使う";
 /* selection lookup (⌥S) / translation engines */
 "lookup.ax.cancel" = "キャンセル";
-/* selection lookup (⌥S) / translation engines */
-"lookup.pin_help" = "ピン留め(⌘P):ほかをクリックしても閉じない";
-/* selection lookup (⌥S) / translation engines */
-"lookup.close_help" = "閉じる(Esc)";
+/* pin window button tooltip */
+"lookup.pin_help" = "ウインドウを固定（⌘P）";
+/* close button tooltip */
+"lookup.close_help" = "閉じる（Esc）";
 /* selection lookup (⌥S) / translation engines */
 "lookup.a11y.panel" = "選択テキストの結果";
 /* selection lookup (⌥S) / translation engines */
 "lookup.engine.apple" = "Apple(デバイス上)";
 /* selection lookup (⌥S) / translation engines */
 "lookup.engine.google" = "Google 翻訳";
-/* selection lookup (⌥S) / translation engines */
-"lookup.engine.llm" = "LLM(OpenAI 互換)";
+/* LLM engine display name */
+"lookup.engine.llm" = "LLM（OpenAI 互換）";
 /* selection lookup (⌥S) / translation engines */
 "lookup.engine.ai_mode" = "Google AI モード";
 /* selection lookup (⌥S) / translation engines */
@@ -842,30 +842,30 @@
 "lookup.err.unsupported" = "%@ の翻訳にはまだ対応していません";
 /* selection lookup (⌥S) / translation engines */
 "lookup.search_kind.ai_mode" = "Google AI モード";
-/* selection lookup (⌥S) / translation engines */
-"lookup.search_kind.search" = "Google 検索";
-/* selection lookup (⌥S) / translation engines */
-"lookup.order.translation_first" = "翻訳を上、検索を下";
-/* selection lookup (⌥S) / translation engines */
-"lookup.order.search_first" = "検索を上、翻訳を下";
+/* searchCard option: regular Google search */
+"lookup.search_kind.search" = "Google 検索を併記";
+/* card order option */
+"lookup.order.translation_first" = "結果を上、検索を下";
+/* card order option */
+"lookup.order.search_first" = "検索を上、結果を下";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.section.trigger" = "選択テキスト";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_enabled" = "選択テキスト検索のショートカットを有効にする";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_label" = "選択テキスト検索";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.hotkey_caption" = "画面を止めずに、現在のアプリで選択されているテキストを読み取ります。何も選択されていないときは「かこって検索」を開きます。";
+/* lookup hotkey caption */
+"lookup.settings.hotkey_caption" = "文字を選んで押すと結果ボックスを開きます。未選択のときは囲み検索になります。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_reset" = "⌥S に戻す";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.conflict_capture" = "かこって検索のショートカットと重なっています。別の組み合わせにしてください。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.conflict_shot" = "スクリーンショットのショートカットと重なっています。別の組み合わせにしてください。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.copy_fallback" = "読み取れないときは ⌘C を送信する";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.copy_fallback_caption" = "一部のアプリ(Chrome や Electron アプリなど)はアクセシビリティ経由で選択テキストを提供しません。オンにすると ⌘C を一度送信して読み取り、直後にクリップボードを元どおりに戻します。";
+/* copy fallback toggle */
+"lookup.settings.copy_fallback" = "取得できないときに一時コピーで読み取る";
+/* copy fallback caption */
+"lookup.settings.copy_fallback_caption" = "Chrome など直接取得できないアプリで一時的にコピーし、直後にクリップボードを元に戻します。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.ax_label" = "アクセシビリティ";
 /* selection lookup (⌥S) / translation engines */
@@ -890,45 +890,85 @@
 "lookup.settings.section.engine" = "翻訳エンジン";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.engine" = "エンジン";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.apple_caption" = "この Mac 上でオフライン翻訳します。言語の組み合わせを初めて使うときはモデルのダウンロードが必要です(カードに「モデルをダウンロード」ボタンが表示されます)。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.apple_unavailable" = "Apple のデバイス上翻訳には macOS 15 以降が必要です。このシステムでは Google 翻訳を使います。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.google_key" = "API キー(任意)";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.google_caption" = "空欄なら無料の Web エンドポイント、キーを入力すると Google Cloud Translation の公式 API を使います。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.deepl_caption" = ":fx で終わるキーは自動的に DeepL API Free を、それ以外は Pro のエンドポイントを使います。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.llm_key" = "API キー(ローカルモデルは空欄可)";
+/* Apple engine caption */
+"lookup.settings.apple_caption" = "オフラインで翻訳します。初めて使う言語はカードの案内に従って言語パックをダウンロードしてください。";
+/* Apple engine unavailable caption */
+"lookup.settings.apple_unavailable" = "Apple 翻訳には macOS 15 以降が必要です。現在は Google 翻訳を使用します。";
+/* Google API key label */
+"lookup.settings.google_key" = "API キー（任意）";
+/* Google engine caption */
+"lookup.settings.google_caption" = "空欄のままなら無料翻訳、入力すると Google Cloud 公式 API を使います。";
+/* DeepL caption */
+"lookup.settings.deepl_caption" = "末尾が :fx のキーは Free 版、それ以外は Pro 版を自動で使用します。";
+/* LLM key label */
+"lookup.settings.llm_key" = "API キー（ローカルモデルは空欄可）";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.llm_model" = "モデル";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.llm_prompt" = "プロンプト";
+/* LLM translation prompt header */
+"lookup.settings.llm_prompt" = "翻訳プロンプト";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.reset_prompt" = "デフォルトに戻す";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.llm_caption" = "OpenAI 互換の API(OpenAI、DeepSeek、OpenRouter、Ollama、LM Studio など)に対応します。{text} = 選択テキスト、{target_language} = 翻訳先の言語。";
+/* LLM engine caption */
+"lookup.settings.llm_caption" = "OpenAI 互換 API（OpenAI・DeepSeek・Ollama など）に対応。{text} と {target_language} が使え、解説・要約・推敲などの結果ボックスにも使われます。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.ai_mode_caption" = "上のカードに Google AI モードの回答だけを表示します(ウインドウの約半分)。ページ構成を認識できないときはページ全体を表示します。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.section.cards" = "結果カード";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.search_card" = "検索カード";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.card_order" = "カードの順序";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.cards_caption" = "カードのタイトルをクリックで折りたたみ、ダブルクリックでウインドウいっぱいに表示。⌘P でピン留め、Esc で閉じる、⌘C で訳文をコピー。";
+/* lookup result box section */
+"lookup.settings.section.cards" = "結果ボックス";
+/* picker for optional bottom Google search card */
+"lookup.settings.search_card" = "下部の検索";
+/* card order picker */
+"lookup.settings.card_order" = "並び順";
+/* lookup result box shortcuts caption */
+"lookup.settings.cards_caption" = "⌘C でコピー、⌘P で固定、Esc で閉じます。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "選択テキスト検索のショートカットを登録できませんでした(OSStatus %d)。ほかのアプリが使用している可能性があります。設定で別のショートカットにしてください。";
 /* Settings hotkey conflict with selection lookup */
 "settings.hotkey_conflict_lookup" = "選択翻訳のショートカットと重複しています。別のキーを選んでください。";
 /* toggle */
 "settings.right_click_exit.toggle" = "右クリックで終了";
-/* toggle caption */
-"settings.right_click_exit.caption" = "囲んで検索・スクリーンショット・収録の選択画面で右クリックすると、Esc と同じく終了します。結果パネルや入力欄では、これまでどおりメニューが開きます。";
+/* right-click exit caption */
+"settings.right_click_exit.caption" = "囲み検索・撮影・収録の画面を右クリックすると Esc と同じく終了します。";
 /* toggle */
 "settings.pointer_shake.toggle" = "ポインタを振って呼び出し";
-/* toggle caption */
-"settings.pointer_shake.caption" = "検索したいものを指して、ポインタをすばやく何度か振ると、その場で囲んで検索します。権限は不要で、システムの「マウスポインタをシェイクして見つける」と併用できます。";
+/* pointer shake caption */
+"settings.pointer_shake.caption" = "対象の上でポインタを素早く振るとその場で囲み検索を開きます。";
+/* picker for default target language */
+"lookup.settings.default_target" = "デフォルトの翻訳先言語";
+/* header for whitelist of languages to auto-translate */
+"lookup.settings.translate_languages" = "翻訳する言語";
+/* empty state for translate languages */
+"lookup.settings.translate_languages_empty" = "言語が未設定です。結果ボックスの「翻訳」からいつでも手動で翻訳できます。";
+/* caption under languages to translate */
+"lookup.settings.translate_languages_caption" = "これらの言語の文字を選択したときに自動で翻訳結果を表示します。";
+/* searchCard option: no search card */
+"lookup.search_kind.none" = "結果ボックスのみ";
+/* tool strip search toggle tooltip */
+"lookup.toggle_search_help" = "Google 検索を表示／非表示";
+/* loading indicator for one-shot prompt tool */
+"lookup.running_tool" = "%@を実行中…";
+/* tool output style picker */
+"settings.tools.output_style_label" = "表示形式";
+/* ToolOutputStyle.oneShot label */
+"tools.output.one_shot" = "結果ボックス（一括出力）";
+/* ToolOutputStyle.aiMode label */
+"tools.output.ai_mode" = "AI モードで対話";
+/* built-in text explain tool */
+"tools.builtin.explain" = "解説";
+/* built-in text summarize tool */
+"tools.builtin.summarize" = "要約";
+/* built-in text polish tool */
+"tools.builtin.polish" = "推敲";
+/* built-in explain text prompt */
+"tools.template.explain_text" = "次の内容を{target_language}で簡潔に解説してください。前置きは不要です：\n\n{selection}";
+/* built-in summarize text prompt */
+"tools.template.summarize_text" = "次の内容の要点を{target_language}で 3〜5 個にまとめてください：\n\n{selection}";
+/* built-in polish text prompt */
+"tools.template.polish_text" = "次の文章を元の意味を保ったまま自然で読みやすく推敲し、修正後の本文のみ出力してください：\n\n{selection}";
+/* contextual AI Mode ask bar placeholder for image selection */
+"selection_ask.placeholder_image" = "この画像について質問…";
+/* contextual AI Mode ask bar placeholder for text selection */
+"selection_ask.placeholder_text" = "この文章について質問…";
+/* contextual AI Mode ask bar submit tooltip */
+"selection_ask.submit_help" = "AI モードで質問（⏎）";
+/* contextual AI Mode ask bar submit accessibility label */
+"selection_ask.submit_a11y" = "質問を送信";

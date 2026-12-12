@@ -25,7 +25,7 @@ public struct MenuBarMenu: View {
             // 菜单一打开就预热抓屏管线(features §F1 hover 预热)
             .onAppear { coordinator.prewarmCapture() }
 
-        Button(L10n.t("menu.lookup_selection", "划词翻译 / 问 AI")) {
+        Button(L10n.t("menu.lookup_selection", "划词翻译")) {
             if let onLookupSelection {
                 onLookupSelection()
             } else {

@@ -136,6 +136,29 @@ public struct QueryModeChip: Equatable, Sendable {
     }
 }
 
+/// 一次性结果框内容（翻译 / 解释 / 总结 / 润色等无需多轮追问的 Prompt 型工具，无 AI Mode 网页杂音）。
+public struct OneShotResultContent {
+    public enum Body {
+        case loading(String)
+        case text(String)
+        case error(message: String, actionTitle: String?, action: (() -> Void)?)
+        /// 未配置 OpenAI 兼容接口时的答案隔离兜底（剥离 AI Mode 顶栏/提问气泡/底部追问框，仅保留正文）。
+        case isolatedWeb(URL)
+    }
+
+    public let title: String
+    public let icon: String
+    public let subtitle: String?
+    public let body: Body
+
+    public init(title: String, icon: String, subtitle: String? = nil, body: Body) {
+        self.title = title
+        self.icon = icon
+        self.subtitle = subtitle
+        self.body = body
+    }
+}
+
 /// 底部结果面板内容状态(ui-style §4.6)。
 public enum ResultContent {
     case hidden
@@ -144,6 +167,8 @@ public enum ResultContent {
     case web(URL)
     /// Lens 图搜:面板 WebView 内表单上传(见 LensUploadPayload 注释)。
     case lensUpload(LensUploadPayload)
+    /// 一次性纯文本 / 隔离答案结果框（翻译、解释、总结、润色等无需后续讨论的工具）。
+    case oneShot(OneShotResultContent)
     /// 原生错误卡;绝不把错误串当搜索词(features §8)。
     /// login:被 Google 风控(403)时的恢复动作 —— 在面板里登录 Google 一次。
     case error(message: String, retry: (() -> Void)?, login: (() -> Void)?)

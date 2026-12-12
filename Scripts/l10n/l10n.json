@@ -532,10 +532,10 @@
       "ctx": "hotkey recorder label"
     },
     "settings.shot.hotkey_caption": {
-      "zh-Hans": "拖拽 = 区域、点击 = 整窗、⏎ = 全屏,松手即拍。",
-      "en": "Drag = area, click = window, ⏎ = full screen. Release to capture.",
-      "ja": "ドラッグ=範囲、クリック=ウインドウ、⏎=全画面。離した瞬間に撮影。",
-      "ctx": "hotkey recorder helper text"
+      "zh-Hans": "拖选区域、点击窗口，或按 ⏎ 截全屏。",
+      "en": "Drag for a region, click a window, or press ⏎ for full screen.",
+      "ja": "ドラッグで範囲、クリックでウインドウ、⏎ で全画面を撮影します。",
+      "ctx": "quick screenshot hotkey caption"
     },
     "settings.shot.hotkey_reset": {
       "zh-Hans": "还原为 ⌘⇧X",
@@ -556,28 +556,28 @@
       "ctx": "validation when search hotkey equals shot hotkey"
     },
     "settings.shot.section.output": {
-      "zh-Hans": "产物",
-      "en": "Output",
-      "ja": "出力",
-      "ctx": "settings section header"
+      "zh-Hans": "保存与剪贴板",
+      "en": "Saving & Clipboard",
+      "ja": "保存とクリップボード",
+      "ctx": "Screenshot settings section"
     },
     "settings.shot.copy_toggle": {
-      "zh-Hans": "拍后复制到剪贴板",
-      "en": "Copy to clipboard after capture",
+      "zh-Hans": "截图后复制到剪贴板",
+      "en": "Copy Screenshots to Clipboard",
       "ja": "撮影後にクリップボードへコピー",
-      "ctx": "toggle"
+      "ctx": "copy screenshot toggle"
     },
     "settings.shot.copy_caption": {
-      "zh-Hans": "PNG、TIFF 各写一份,贴到老应用里也认。",
-      "en": "Writes both PNG and TIFF, so pasting works even in older apps.",
-      "ja": "PNG と TIFF を両方書き込むので、古いアプリでも貼り付けられます。",
-      "ctx": "toggle caption"
+      "zh-Hans": "拍完自动写入剪贴板，方便直接粘贴。",
+      "en": "Ready to paste right after capture.",
+      "ja": "撮影後すぐに貼り付けられます。",
+      "ctx": "copy screenshot caption"
     },
     "settings.shot.save_toggle": {
-      "zh-Hans": "自动保存到磁盘",
-      "en": "Save to disk automatically",
-      "ja": "自動的にディスクへ保存",
-      "ctx": "toggle"
+      "zh-Hans": "自动保存截图",
+      "en": "Save Screenshots Automatically",
+      "ja": "スクリーンショットを自動保存",
+      "ctx": "auto save toggle"
     },
     "settings.shot.dir_reset": {
       "zh-Hans": "还原默认",
@@ -592,10 +592,10 @@
       "ctx": "button: pick save directory"
     },
     "settings.shot.dir_tcc_caption": {
-      "zh-Hans": "存到桌面/文稿/下载的话,系统第一次会弹窗要权限。",
-      "en": "Saving to Desktop, Documents or Downloads makes the system ask for permission the first time.",
-      "ja": "デスクトップ・書類・ダウンロードに保存する場合、初回はシステムが許可を求めます。",
-      "ctx": "caption when chosen dir is TCC-protected (spec §7)"
+      "zh-Hans": "保存到桌面、文稿或下载文件夹时，首次需要系统授权。",
+      "en": "macOS will ask for permission the first time you save to Desktop, Documents, or Downloads.",
+      "ja": "デスクトップ・書類・ダウンロードへ保存する場合、初回のみ許可が必要です。",
+      "ctx": "TCC folder notice"
     },
     "settings.shot.template_label": {
       "zh-Hans": "文件名模板",
@@ -604,10 +604,10 @@
       "ctx": "text field label"
     },
     "settings.shot.template_caption": {
-      "zh-Hans": "{date} = 2026-07-16,{time} = 14.22.33;同名自动追加 (2)。",
-      "en": "{date} = 2026-07-16, {time} = 14.22.33; duplicates get (2) appended.",
-      "ja": "{date} = 2026-07-16、{time} = 14.22.33。同名の場合は (2) を追加。",
-      "ctx": "template caption"
+      "zh-Hans": "支持 {date}（日期）和 {time}（时间），重名时自动编号。",
+      "en": "Use {date} and {time}; duplicates are numbered automatically.",
+      "ja": "{date}（日付）と {time}（時刻）が使えます。重複時は自動で連番になります。",
+      "ctx": "filename template caption"
     },
     "settings.shot.format_label": {
       "zh-Hans": "图片格式",
@@ -616,10 +616,10 @@
       "ctx": "picker label"
     },
     "settings.shot.format_caption": {
-      "zh-Hans": "窗口截图一律 PNG,不然圆角就不透明了。",
-      "en": "Window captures are always PNG — otherwise the rounded corners lose transparency.",
-      "ja": "ウインドウ撮影は常に PNG。でないと角丸の透明が失われます。",
-      "ctx": "picker caption"
+      "zh-Hans": "窗口截图固定保存为 PNG，以保留透明圆角。",
+      "en": "Window captures always use PNG to keep transparent corners.",
+      "ja": "ウインドウ撮影は透過角丸を保つため常に PNG で保存されます。",
+      "ctx": "shot format caption"
     },
     "settings.shot.shadow_toggle": {
       "zh-Hans": "窗口截图带阴影",
@@ -634,16 +634,16 @@
       "ctx": "toggle"
     },
     "settings.shot.section.tray": {
-      "zh-Hans": "托盘",
-      "en": "Tray",
-      "ja": "トレイ",
-      "ctx": "settings section header (F21 Quick Access)"
+      "zh-Hans": "截图预览",
+      "en": "Capture Preview",
+      "ja": "プレビュー",
+      "ctx": "Screenshot tray section"
     },
     "settings.shot.tray_corner_label": {
-      "zh-Hans": "托盘位置",
-      "en": "Tray Position",
-      "ja": "トレイの位置",
-      "ctx": "picker label"
+      "zh-Hans": "出现位置",
+      "en": "Position",
+      "ja": "表示位置",
+      "ctx": "tray corner picker"
     },
     "settings.shot.tray_bottom_left": {
       "zh-Hans": "左下角",
@@ -658,10 +658,10 @@
       "ctx": "picker option"
     },
     "settings.shot.tray_dismiss_toggle": {
-      "zh-Hans": "自动收起托盘",
-      "en": "Auto-dismiss tray",
-      "ja": "トレイを自動的にたたむ",
-      "ctx": "toggle"
+      "zh-Hans": "自动收起预览",
+      "en": "Auto-Hide Preview",
+      "ja": "プレビューを自動で隠す",
+      "ctx": "tray auto dismiss toggle"
     },
     "settings.shot.tray_dismiss_seconds": {
       "zh-Hans": "收起延时",
@@ -682,10 +682,10 @@
       "ctx": "picker option: minutes (auto-dismiss long durations)"
     },
     "settings.shot.tray_dismiss_caption": {
-      "zh-Hans": "收起不删图:文件和剪贴板里的都还在。鼠标放在托盘上时不计时。",
-      "en": "Dismissing never deletes anything — the file and clipboard copy stay. The timer pauses while you hover the tray.",
-      "ja": "たたんでも削除はされません。ファイルもクリップボードも残ります。トレイにカーソルを置くと一時停止。",
-      "ctx": "caption"
+      "zh-Hans": "自动收起不会删除图片；鼠标悬停时暂停计时。",
+      "en": "Hiding the preview keeps your saved files and clipboard intact.",
+      "ja": "隠れても保存済みファイルやクリップボードは残ります。",
+      "ctx": "tray auto dismiss caption"
     },
     "settings.window_title": {
       "zh-Hans": "Ringgo 设置",
@@ -730,10 +730,10 @@
       "ctx": "section header above main hotkey"
     },
     "settings.general.section.more_triggers": {
-      "zh-Hans": "更多唤起方式",
-      "en": "More Ways to Activate",
-      "ja": "その他の呼び出し方法",
-      "ctx": "section header"
+      "zh-Hans": "其他唤起方式",
+      "en": "Other Triggers",
+      "ja": "その他の起動方法",
+      "ctx": "General settings section"
     },
     "settings.general.section.launch": {
       "zh-Hans": "启动",
@@ -742,16 +742,16 @@
       "ctx": "section header"
     },
     "settings.charge.toggle": {
-      "zh-Hans": "蓄力唤起",
-      "en": "Press-and-Hold",
-      "ja": "長押しで呼び出し",
-      "ctx": "toggle"
+      "zh-Hans": "长按 ⌘⇧ 唤起",
+      "en": "Hold ⌘⇧ to Trigger",
+      "ja": "⌘⇧ 長押しで起動",
+      "ctx": "charge trigger toggle"
     },
     "settings.charge.caption": {
-      "zh-Hans": "按住 ⌘⇧ 约 250 毫秒唤起；阈值前松开即取消。",
-      "en": "Hold ⌘⇧ for about 250 ms to activate; release before the threshold to cancel.",
-      "ja": "⌘⇧ を約 250 ミリ秒押し続けると呼び出されます。しきい値の前に離すとキャンセルされます。",
-      "ctx": "toggle caption"
+      "zh-Hans": "按住 ⌘⇧ 约 0.25 秒即可唤起，提前松开取消。",
+      "en": "Hold ⌘⇧ for about 0.25s to open; release early to cancel.",
+      "ja": "⌘⇧ を約 0.25 秒長押しすると起動し、途中で離すとキャンセルされます。",
+      "ctx": "charge trigger caption"
     },
     "settings.double_shift.toggle": {
       "zh-Hans": "双击 Shift 唤起",
@@ -760,10 +760,10 @@
       "ctx": "toggle"
     },
     "settings.double_shift.caption": {
-      "zh-Hans": "可选能力，需要辅助功能权限；开启时才会向系统申请。",
-      "en": "Optional; requires Accessibility permission, which is requested only when enabled.",
-      "ja": "オプション機能です。アクセシビリティ権限が必要で、オンにしたときにのみ許可を求めます。",
-      "ctx": "toggle caption"
+      "zh-Hans": "需要「辅助功能」权限，开启时再申请。",
+      "en": "Requires Accessibility permission, requested when enabled.",
+      "ja": "アクセシビリティ権限が必要です（有効時に確認されます）。",
+      "ctx": "double shift caption"
     },
     "settings.double_shift.no_ax": {
       "zh-Hans": "尚未授予辅助功能权限",
@@ -772,16 +772,16 @@
       "ctx": "warning row"
     },
     "settings.multitouch.toggle": {
-      "zh-Hans": "三指双击触控板（实验性）",
-      "en": "Three-Finger Double-Tap on Trackpad (Experimental)",
-      "ja": "トラックパッドの 3 本指ダブルタップ（実験的）",
-      "ctx": "toggle"
+      "zh-Hans": "三指轻点两下触控板（实验性）",
+      "en": "Three-Finger Double Tap (Experimental)",
+      "ja": "トラックパッド3本指ダブルタップ（実験的）",
+      "ctx": "multitouch toggle"
     },
     "settings.multitouch.caption": {
-      "zh-Hans": "在任意 App 前台连续三指轻点两次。无需辅助功能权限；可能与系统三指手势冲突。",
-      "en": "Double-tap with three fingers in any foreground app. No Accessibility permission needed; may conflict with system three-finger gestures.",
-      "ja": "任意のアプリの前面で 3 本指で 2 回続けて軽くタップします。アクセシビリティ権限は不要ですが、システムの 3 本指ジェスチャと競合する場合があります。",
-      "ctx": "toggle caption"
+      "zh-Hans": "在触控板上三指轻点两下唤起，可能与系统三指手势冲突。",
+      "en": "Double-tap the trackpad with three fingers; may conflict with system gestures.",
+      "ja": "トラックパッドを3本指で2回タップして起動します。システムジェスチャと競合する場合があります。",
+      "ctx": "multitouch caption"
     },
     "settings.multitouch.connected": {
       "zh-Hans": "已连接 %d 个触控板",
@@ -802,10 +802,10 @@
       "ctx": "toggle"
     },
     "settings.launch_at_login.caption": {
-      "zh-Hans": "登录 Mac 时在菜单栏静默启动。",
-      "en": "Starts silently in the menu bar when you log in to your Mac.",
-      "ja": "Mac へのログイン時にメニューバーで静かに起動します。",
-      "ctx": "toggle caption"
+      "zh-Hans": "开机自动启动，常驻菜单栏。",
+      "en": "Open automatically when you log in.",
+      "ja": "ログイン時に自動で起動し、メニューバーに常駐します。",
+      "ctx": "launch at login caption"
     },
     "appearance.system": {
       "zh-Hans": "跟随系统",
@@ -832,10 +832,10 @@
       "ctx": "toggle"
     },
     "settings.reduce_effects.caption": {
-      "zh-Hans": "关闭微光游走、涟漪等装饰性动画，面板改用淡入淡出。",
-      "en": "Turns off decorative animations like shimmer and ripple; panels fade instead.",
-      "ja": "きらめきや波紋などの装飾アニメーションをオフにし、パネルはフェードで表示します。",
-      "ctx": "toggle caption"
+      "zh-Hans": "关闭光晕与涟漪动画，面板改为淡入淡出。",
+      "en": "Disables shimmer and ripple effects and uses simple fades.",
+      "ja": "光彩や波紋アニメーションをオフにし、フェード表示にします。",
+      "ctx": "reduce effects caption"
     },
     "settings.search.default_engine": {
       "zh-Hans": "默认引擎",
@@ -910,10 +910,10 @@
       "ctx": "permission row title"
     },
     "settings.perm.screen_detail": {
-      "zh-Hans": "圈选、截图时只截一帧；只有按下「开始录制」才会录屏。都不会自动上传。",
-      "en": "Selections and screenshots capture a single frame; the screen is only recorded after you press Record. Nothing is uploaded automatically.",
-      "ja": "選択とスクリーンショットでは 1 フレームだけキャプチャし、画面収録は「収録開始」を押したときだけ行います。自動でアップロードすることはありません。",
-      "ctx": "permission row detail"
+      "zh-Hans": "用于圈选、截图和录屏，画面仅在需要时于本机读取，不会自动上传。",
+      "en": "Used for circling, screenshots, and recording. Captured locally only when you trigger it.",
+      "ja": "囲み検索・撮影・収録に使用します。必要なときだけローカルで読み取り、自動送信はしません。",
+      "ctx": "screen recording permission description"
     },
     "settings.perm.screen_restart_hint": {
       "zh-Hans": "允许后需要重新启动 Ringgo 才会生效。",
@@ -1144,10 +1144,10 @@
       "ctx": "helper text"
     },
     "hotkey.helper_idle": {
-      "zh-Hans": "在任何应用中按下即可开始圈选。",
-      "en": "Press it in any app to start a selection.",
-      "ja": "どのアプリでも押すだけで選択を開始できます。",
-      "ctx": "helper text"
+      "zh-Hans": "在任意应用里按下，直接圈选屏幕上的文字或图片。",
+      "en": "Press in any app to circle text or images on screen.",
+      "ja": "どのアプリでも押すだけで画面上の文字や画像を囲めます。",
+      "ctx": "circle hotkey caption"
     },
     "hotkey.need_modifier": {
       "zh-Hans": "全局热键需包含至少一个修饰键（⌘⌥⌃⇧）。",
@@ -1786,10 +1786,10 @@
       "ctx": "hotkey recorder conflict"
     },
     "settings.record.codec_caption": {
-      "zh-Hans": "H.264 哪儿都能播,长边最大 4096 像素;HEVC 体积更小,5K 屏也能按原尺寸录。",
-      "en": "H.264 plays everywhere (long side up to 4096 px). HEVC files are smaller and can record a 5K screen at full size.",
-      "ja": "H.264 はどこでも再生でき、長辺は最大 4096 px。HEVC はファイルが小さく、5K 画面もそのままの解像度で収録できます。",
-      "ctx": "F25 settings caption"
+      "zh-Hans": "H.264 兼容性最好；HEVC 文件更小，支持 5K 原分辨率录制。",
+      "en": "H.264 plays everywhere; HEVC makes smaller files and supports full 5K.",
+      "ja": "H.264 は互換性が高く、HEVC は軽量で 5K 原寸収録に対応します。",
+      "ctx": "video codec caption"
     },
     "settings.record.codec_h264": {
       "zh-Hans": "H.264(兼容)",
@@ -1816,10 +1816,10 @@
       "ctx": "F25 settings"
     },
     "settings.record.gif_caption": {
-      "zh-Hans": "画面没变化的帧会自动合并,静止多的录屏能小很多。GIF 不带声音。",
-      "en": "Identical frames are merged automatically, so mostly-still recordings get much smaller. GIFs have no sound.",
-      "ja": "変化のないフレームは自動でまとめるので、静止の多い収録はかなり小さくなります。GIF に音声は入りません。",
-      "ctx": "F25 settings caption"
+      "zh-Hans": "自动合并静止帧以减小体积（GIF 不含声音）。",
+      "en": "Static frames are merged to keep files small (no audio).",
+      "ja": "静止フレームを結合して容量を抑えます（音声なし）。",
+      "ctx": "GIF caption"
     },
     "settings.record.gif_scale_label": {
       "zh-Hans": "尺寸",
@@ -1840,16 +1840,16 @@
       "ctx": "F25 GIF scale segment"
     },
     "settings.record.hotkey_caption": {
-      "zh-Hans": "框选区域后在控制条上选格式;录制中再按一次就停止。菜单栏图标里也能开始。",
-      "en": "Select an area, then pick a format on the control bar. Press again while recording to stop. You can also start from the menu bar icon.",
-      "ja": "範囲を選んだらコントロールバーで形式を選択。収録中にもう一度押すと停止します。メニューバーのアイコンからも開始できます。",
-      "ctx": "F25 settings caption"
+      "zh-Hans": "框选区域后开始录制，再按一次停止。",
+      "en": "Select an area to record; press again to stop.",
+      "ja": "範囲を選んで収録を開始し、もう一度押すと停止します。",
+      "ctx": "recording hotkey caption"
     },
     "settings.record.hotkey_label": {
-      "zh-Hans": "录制热键",
+      "zh-Hans": "录屏热键",
       "en": "Recording Shortcut",
       "ja": "収録ショートカット",
-      "ctx": "F25 settings"
+      "ctx": "recording hotkey row label"
     },
     "settings.record.hotkey_reset": {
       "zh-Hans": "还原为 ⌘⇧6",
@@ -1864,16 +1864,16 @@
       "ctx": "F25 Live Photo target"
     },
     "settings.record.live_both_caption": {
-      "zh-Hans": "存进「照片」的同时,在截图文件夹里再放一个单文件 Motion Photo。",
-      "en": "Saves to Photos and also puts a single-file Motion Photo in your screenshots folder.",
-      "ja": "「写真」に保存し、スクリーンショットのフォルダにも単一ファイルの Motion Photo を置きます。",
-      "ctx": "F25 settings caption"
+      "zh-Hans": "同时存入「照片」，并在截图文件夹中保留一份 Motion Photo。",
+      "en": "Saves to Photos and also keeps a Motion Photo in your Screenshots folder.",
+      "ja": "「写真」に保存しつつ、スクリーンショットフォルダにも Motion Photo を残します。",
+      "ctx": "live photo both caption"
     },
     "settings.record.live_label": {
-      "zh-Hans": "存到",
+      "zh-Hans": "保存到",
       "en": "Save To",
       "ja": "保存先",
-      "ctx": "F25 settings"
+      "ctx": "live photo save target"
     },
     "settings.record.live_motion": {
       "zh-Hans": "单文件 Motion Photo",
@@ -1882,10 +1882,10 @@
       "ctx": "F25 Live Photo target"
     },
     "settings.record.live_motion_caption": {
-      "zh-Hans": "一个 .jpg 文件里内嵌一段视频,方便发给别人;Google 相册、安卓能播放,苹果「照片」只显示静态图。",
-      "en": "One .jpg with the video embedded — easy to share. Google Photos and Android play it; Apple Photos shows it as a still image.",
-      "ja": "動画を埋め込んだ 1 つの .jpg。共有しやすい形式です。Google フォトや Android では再生でき、Apple の「写真」では静止画として表示されます。",
-      "ctx": "F25 settings caption"
+      "zh-Hans": "生成内嵌视频的 .jpg 文件，可在 Google 相册与安卓设备上动态播放。",
+      "en": "Saves a single .jpg with embedded video for Google Photos and Android.",
+      "ja": "動画を埋め込んだ .jpg を保存します（Google フォトや Android で再生可能）。",
+      "ctx": "live photo Motion Photo caption"
     },
     "settings.record.live_photos": {
       "zh-Hans": "存进「照片」App",
@@ -1894,16 +1894,16 @@
       "ctx": "F25 Live Photo target"
     },
     "settings.record.live_photos_caption": {
-      "zh-Hans": "在苹果设备上按住就能播放,会随 iCloud 同步到 iPhone。第一次会问你要「照片」的添加权限。",
-      "en": "Plays when you press and hold on Apple devices and syncs to your iPhone via iCloud. The first time, you'll be asked to allow adding to Photos.",
-      "ja": "Apple デバイスで長押しすると再生され、iCloud で iPhone に同期されます。初回は「写真」への追加の許可を求められます。",
-      "ctx": "F25 settings caption"
+      "zh-Hans": "保存到「照片」并随 iCloud 同步，首次使用需要「照片」权限。",
+      "en": "Saves to Photos and syncs with iCloud. Requires Photos access the first time.",
+      "ja": "「写真」に保存され iCloud で同期されます（初回のみ写真へのアクセス許可が必要）。",
+      "ctx": "live photo Photos caption"
     },
     "settings.record.output_caption": {
-      "zh-Hans": "录好的文件和截图存在同一个文件夹,文件名模板、自动保存、复制到剪贴板也跟「截图」一致。",
-      "en": "Recordings are saved to the same folder as screenshots and follow the same file name template, auto-save and clipboard settings.",
-      "ja": "収録はスクリーンショットと同じフォルダに保存され、ファイル名テンプレート、自動保存、クリップボードの設定も共通です。",
-      "ctx": "F25 settings caption"
+      "zh-Hans": "录屏热键可在「通用」中修改；文件默认保存到截图文件夹。",
+      "en": "Change the shortcut in General. Recordings save to your Screenshots folder.",
+      "ja": "ショートカットは「一般」で変更できます。収録ファイルはスクリーンショットフォルダに保存されます。",
+      "ctx": "Recording output caption"
     },
     "settings.record.section.live": {
       "zh-Hans": "实况照片",
@@ -1912,16 +1912,16 @@
       "ctx": "F25 settings section"
     },
     "settings.record.section.trigger": {
-      "zh-Hans": "录制",
+      "zh-Hans": "录屏",
       "en": "Recording",
-      "ja": "収録",
-      "ctx": "F25 settings section"
+      "ja": "画面収録",
+      "ctx": "Recording settings section"
     },
     "settings.tab.recording": {
-      "zh-Hans": "录制",
+      "zh-Hans": "录屏",
       "en": "Recording",
-      "ja": "収録",
-      "ctx": "settings tab"
+      "ja": "画面収録",
+      "ctx": "settings sidebar item 5"
     },
     "tray.open_photos": {
       "zh-Hans": "在「照片」中查看",
@@ -1936,10 +1936,10 @@
       "ctx": "F25 tray action / context menu for recordings"
     },
     "menu.lookup_selection": {
-      "zh-Hans": "划词翻译 / 问 AI",
-      "en": "Translate / Ask Selection",
-      "ja": "選択テキストを翻訳 / AIに質問",
-      "ctx": "Menu bar selection lookup"
+      "zh-Hans": "划词翻译",
+      "en": "Translate Selection",
+      "ja": "選択テキストを翻訳",
+      "ctx": "menu bar action for translating selected text"
     },
     "menu.open_screenshots_folder": {
       "zh-Hans": "打开截图文件夹…",
@@ -1948,16 +1948,16 @@
       "ctx": "Menu bar open folder"
     },
     "settings.tab.general_hotkeys": {
-      "zh-Hans": "通用与热键",
-      "en": "General & Hotkeys",
-      "ja": "一般・ショートカット",
-      "ctx": "Settings tab 1"
+      "zh-Hans": "通用",
+      "en": "General",
+      "ja": "一般",
+      "ctx": "settings sidebar item 1"
     },
     "settings.tab.tools": {
-      "zh-Hans": "工具与 Prompt",
-      "en": "Tools & Prompts",
-      "ja": "ツール・プロンプト",
-      "ctx": "Settings tab 2"
+      "zh-Hans": "工具",
+      "en": "Tools",
+      "ja": "ツール",
+      "ctx": "settings sidebar item 3"
     },
     "settings.tab.selection_translate": {
       "zh-Hans": "划词与翻译",
@@ -1966,10 +1966,10 @@
       "ctx": "Settings tab 3"
     },
     "settings.tab.screenshot_tray": {
-      "zh-Hans": "截图与托盘",
-      "en": "Screenshots & Tray",
+      "zh-Hans": "截图",
+      "en": "Screenshots",
       "ja": "スクリーンショット",
-      "ctx": "Settings tab 4"
+      "ctx": "settings sidebar item 4"
     },
     "settings.tab.appearance_permissions": {
       "zh-Hans": "外观与权限",
@@ -1978,10 +1978,10 @@
       "ctx": "Settings tab 6"
     },
     "settings.general.section.hotkeys": {
-      "zh-Hans": "全局热键",
-      "en": "Global Hotkeys",
-      "ja": "グローバルショートカット",
-      "ctx": "Settings general hotkeys section"
+      "zh-Hans": "快捷键",
+      "en": "Shortcuts",
+      "ja": "ショートカット",
+      "ctx": "General settings section"
     },
     "settings.shot.section.editor": {
       "zh-Hans": "标注编辑器",
@@ -1990,52 +1990,52 @@
       "ctx": "Settings editor section"
     },
     "settings.shot.editor_panel_toggle": {
-      "zh-Hans": "打开编辑器时默认展开右侧搜索/AI 面板",
-      "en": "Show Search & AI panel by default in Editor",
-      "ja": "エディタ起動時に検索・AIパネルを表示",
-      "ctx": "Settings editor panel default toggle"
+      "zh-Hans": "打开编辑器时默认展开右侧面板",
+      "en": "Show Side Panel When Opening Editor",
+      "ja": "エディタ起動時にサイドパネルを開く",
+      "ctx": "editor side panel toggle"
     },
     "settings.shot.editor_panel_caption": {
-      "zh-Hans": "开启后，点左下角预览进入标注编辑器时，右侧会直接展示与圈选同款的搜索与 AI 工具面板；随时可在工具栏折叠。",
-      "en": "When enabled, opening the editor from the tray shows the Ringgo Search & AI panel on the right. You can collapse it anytime.",
-      "ja": "オンにすると、エディタを開いたときに右側に検索・AIパネルが表示されます。ツールバーからいつでも折りたためます。",
-      "ctx": "Settings editor panel caption"
+      "zh-Hans": "在标注编辑器右侧同步显示搜索与工具面板，可随时折叠。",
+      "en": "Shows search and tools next to the annotation canvas. You can collapse it anytime.",
+      "ja": "注釈エディタの右側に検索とツールを表示します。いつでも折りたためます。",
+      "ctx": "editor side panel caption"
     },
     "settings.perm.ax_detail_unified": {
-      "zh-Hans": "用于「划词翻译 / 问 AI」读取其他应用选区及「双击 Shift 唤起」；圈选主热键不需要。",
-      "en": "Used for reading selected text in other apps and Double-Shift trigger. Not needed for the main Circle hotkey.",
-      "ja": "他アプリの選択テキスト取得とShift 2回押しに使用します。メインの囲み検索には不要です。",
-      "ctx": "Settings accessibility detail"
+      "zh-Hans": "用于划词翻译和双击 Shift 唤起；使用圈选热键不需要此权限。",
+      "en": "Used for Translate Selection and Double-Shift trigger. Not needed for the circle shortcut.",
+      "ja": "選択テキストの翻訳と Shift ダブル押し起動に使います。囲み検索には不要です。",
+      "ctx": "accessibility permission description"
     },
     "settings.tools.kind_label": {
-      "zh-Hans": "适用内容",
+      "zh-Hans": "类型",
       "en": "Applies To",
       "ja": "対象",
-      "ctx": "Tools settings segmented picker"
+      "ctx": "tools settings target picker"
     },
     "settings.tools.kind_text": {
-      "zh-Hans": "文字工具",
-      "en": "Text Tools",
-      "ja": "テキストツール",
-      "ctx": "Tools settings text segment"
+      "zh-Hans": "文字",
+      "en": "Text",
+      "ja": "テキスト",
+      "ctx": "tools target text"
     },
     "settings.tools.kind_image": {
-      "zh-Hans": "图片工具",
-      "en": "Image Tools",
-      "ja": "画像ツール",
-      "ctx": "Tools settings image segment"
+      "zh-Hans": "图片",
+      "en": "Image",
+      "ja": "画像",
+      "ctx": "tools target image"
     },
     "settings.tools.caption_text": {
-      "zh-Hans": "选中文字时显示的动作，支持 {selection} 与 {target_language} 变量。",
-      "en": "Actions shown for selected text. Supports {selection} and {target_language} variables.",
-      "ja": "テキスト選択時に表示されるアクション。{selection} と {target_language} 変数に対応。",
-      "ctx": "Tools settings text caption"
+      "zh-Hans": "选中文字后可用。支持 {selection}（选中文字）和 {target_language}（目标语言）。",
+      "en": "Available for text selections. Supports {selection} and {target_language}.",
+      "ja": "テキスト選択時に使えます。{selection}（選択文字）と {target_language}（翻訳先言語）に対応。",
+      "ctx": "tools text caption"
     },
     "settings.tools.caption_image": {
-      "zh-Hans": "选中图片或在标注编辑器右侧面板里显示的动作，会将当前图片连同指令发送给 AI Mode。",
-      "en": "Actions shown for selected images and in the Editor panel. Sends the image with your prompt to AI Mode.",
-      "ja": "画像選択時やエディタ右パネルに表示され、画像と指示をAI Modeへ送信します。",
-      "ctx": "Tools settings image caption"
+      "zh-Hans": "选中图片或在标注编辑器中可用。",
+      "en": "Available for image selections and in the annotation editor.",
+      "ja": "画像の選択時や注釈エディタで使えます。",
+      "ctx": "tools image caption"
     },
     "settings.tools.section_builtin": {
       "zh-Hans": "内置工具",
@@ -2044,16 +2044,16 @@
       "ctx": "Tools built-in section"
     },
     "settings.tools.section_custom": {
-      "zh-Hans": "自定义 Prompt",
-      "en": "Custom Prompts",
-      "ja": "カスタムプロンプト",
-      "ctx": "Tools custom section"
+      "zh-Hans": "自定义工具",
+      "en": "Custom Tools",
+      "ja": "カスタムツール",
+      "ctx": "custom tools section header"
     },
     "settings.tools.empty_custom": {
-      "zh-Hans": "还没有自定义工具。你可以新增常用 Prompt（如解释代码、润色、总结要点），或复制内置工具再修改。",
-      "en": "No custom tools yet. Add your own prompts (e.g. Explain Code, Polish, Summarize) or duplicate a built-in tool.",
-      "ja": "カスタムツールはまだありません。よく使うプロンプトを追加するか、組み込みツールを複製して編集できます。",
-      "ctx": "Tools empty state"
+      "zh-Hans": "暂无自定义工具。可新建常用指令（如解释、总结、润色），或复制内置工具修改。",
+      "en": "No custom tools yet. Create your own prompts or duplicate a built-in tool.",
+      "ja": "カスタムツールはまだありません。新規作成するか、組み込みツールを複製して編集できます。",
+      "ctx": "empty custom tools caption"
     },
     "settings.tools.add_custom": {
       "zh-Hans": "新建自定义工具…",
@@ -2068,16 +2068,16 @@
       "ctx": "Tools built-in badge"
     },
     "settings.tools.model_help": {
-      "zh-Hans": "AI Mode 默认模型档位（若页面改版或账号未订阅将自动降级为默认模型）",
-      "en": "Preferred AI Mode model (falls back to Default if unavailable).",
-      "ja": "使用するAI Modeモデル（利用不可の場合はデフォルトにフォールバック）。",
-      "ctx": "Tools model tooltip"
+      "zh-Hans": "模型选择",
+      "en": "Model",
+      "ja": "モデル",
+      "ctx": "model picker tooltip"
     },
     "settings.tools.pin_help": {
-      "zh-Hans": "置顶到选区工具条（关闭时收进 ⋯ 菜单）",
-      "en": "Pin to selection toolbar (otherwise placed in ⋯ menu).",
-      "ja": "ツールバーに固定（オフ時は ⋯ メニューに収納）。",
-      "ctx": "Tools pin tooltip"
+      "zh-Hans": "常驻工具条（关闭后收进 ⋯ 菜单）",
+      "en": "Pin to toolbar (otherwise shown in the ⋯ menu)",
+      "ja": "ツールバーに固定（オフ時は ⋯ メニューへ格納）",
+      "ctx": "pin tool tooltip"
     },
     "settings.tools.duplicate": {
       "zh-Hans": "复制为自定义工具",
@@ -2122,28 +2122,28 @@
       "ctx": "Tool editor model"
     },
     "settings.tools.pin_toggle": {
-      "zh-Hans": "置顶到选区工具条",
-      "en": "Pin to selection toolbar",
-      "ja": "選択ツールバーに固定",
-      "ctx": "Tool editor pin toggle"
+      "zh-Hans": "常驻工具条",
+      "en": "Pin to Toolbar",
+      "ja": "ツールバーに固定",
+      "ctx": "pin tool toggle"
     },
     "settings.tools.prompt_label": {
-      "zh-Hans": "Prompt 模板",
-      "en": "Prompt Template",
-      "ja": "プロンプトテンプレート",
-      "ctx": "Tool editor prompt label"
+      "zh-Hans": "指令内容",
+      "en": "Instruction",
+      "ja": "指示内容",
+      "ctx": "prompt editor label"
     },
     "settings.tools.prompt_hint_text": {
-      "zh-Hans": "可用占位符：{selection}（选中文字）、{target_language}（目标翻译语言）。",
-      "en": "Placeholders: {selection} (selected text), {target_language} (target language).",
-      "ja": "変数：{selection}（選択テキスト）、{target_language}（翻訳先言語）。",
-      "ctx": "Tool editor prompt hint text"
+      "zh-Hans": "可用变量：{selection}（选中文字）、{target_language}（目标语言）。",
+      "en": "Variables: {selection} (selected text), {target_language} (target language).",
+      "ja": "利用可能な変数：{selection}（選択文字）、{target_language}（翻訳先言語）。",
+      "ctx": "prompt hint for text tools"
     },
     "settings.tools.prompt_hint_image": {
-      "zh-Hans": "可用占位符：{target_language}（目标翻译语言）；图片会自动随指令一起发送。",
-      "en": "Placeholder: {target_language}. The selected image is attached automatically.",
-      "ja": "変数：{target_language}。選択した画像は自動で添付されます。",
-      "ctx": "Tool editor prompt hint image"
+      "zh-Hans": "可用变量：{target_language}（目标语言）；图片会随指令一起发送。",
+      "en": "Variables: {target_language} (target language). The selected image is attached automatically.",
+      "ja": "利用可能な変数：{target_language}（翻訳先言語）。選択した画像は自動で添付されます。",
+      "ctx": "prompt hint for image tools"
     },
     "tools.copy_suffix": {
       "zh-Hans": "（副本）",
@@ -2176,10 +2176,10 @@
       "ctx": "AI Mode model carbon"
     },
     "tools.template.translate_text": {
-      "zh-Hans": "将下面的文字翻译成{target_language}:\n\n{selection}",
-      "en": "Translate the following text to {target_language}:\n\n{selection}",
-      "ja": "次のテキストを{target_language}に翻訳してください:\n\n{selection}",
-      "ctx": "Built-in text translate template"
+      "zh-Hans": "将下面的文字翻译成{target_language}，只输出译文：\n\n{selection}",
+      "en": "Translate the following text into {target_language}. Output only the translation:\n\n{selection}",
+      "ja": "次の文章を{target_language}に翻訳し、訳文のみ出力してください：\n\n{selection}",
+      "ctx": "built-in translate text prompt"
     },
     "tools.template.visualize_text": {
       "zh-Hans": "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n{selection}",
@@ -2362,16 +2362,16 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.copy_help": {
-      "zh-Hans": "复制译文(⌘C)",
-      "en": "Copy translation (⌘C)",
-      "ja": "訳文をコピー(⌘C)",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "复制结果（⌘C）",
+      "en": "Copy Result (⌘C)",
+      "ja": "結果をコピー（⌘C）",
+      "ctx": "copy button tooltip"
     },
     "lookup.replace_help": {
-      "zh-Hans": "用译文替换选中文字",
-      "en": "Replace the selected text with the translation",
-      "ja": "選択したテキストを訳文で置き換える",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "替换为结果",
+      "en": "Replace Selection",
+      "ja": "選択テキストを置換",
+      "ctx": "replace button tooltip"
     },
     "lookup.translating": {
       "zh-Hans": "正在用 %@ 翻译…",
@@ -2386,16 +2386,16 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.downloading_model": {
-      "zh-Hans": "正在下载翻译模型…",
-      "en": "Downloading the translation model…",
-      "ja": "翻訳モデルをダウンロード中…",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "正在下载语言包…",
+      "en": "Downloading language pack…",
+      "ja": "言語パックをダウンロード中…",
+      "ctx": "Apple Translate download status"
     },
     "lookup.download_model": {
-      "zh-Hans": "下载模型",
-      "en": "Download Model",
-      "ja": "モデルをダウンロード",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "下载语言包",
+      "en": "Download Pack",
+      "ja": "言語パックを入手",
+      "ctx": "Apple Translate download button"
     },
     "lookup.copied": {
       "zh-Hans": "已复制",
@@ -2434,16 +2434,16 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.pin_help": {
-      "zh-Hans": "钉住(⌘P):点别处也不关闭",
-      "en": "Pin (⌘P): stay open when you click elsewhere",
-      "ja": "ピン留め(⌘P):ほかをクリックしても閉じない",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "固定窗口（⌘P）",
+      "en": "Pin Window (⌘P)",
+      "ja": "ウインドウを固定（⌘P）",
+      "ctx": "pin window button tooltip"
     },
     "lookup.close_help": {
-      "zh-Hans": "关闭(Esc)",
+      "zh-Hans": "关闭（Esc）",
       "en": "Close (Esc)",
-      "ja": "閉じる(Esc)",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "ja": "閉じる（Esc）",
+      "ctx": "close button tooltip"
     },
     "lookup.a11y.panel": {
       "zh-Hans": "划词结果",
@@ -2464,10 +2464,10 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.engine.llm": {
-      "zh-Hans": "大模型(OpenAI 兼容)",
-      "en": "LLM (OpenAI-compatible)",
-      "ja": "LLM(OpenAI 互換)",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "大模型（OpenAI 兼容）",
+      "en": "LLM (OpenAI-Compatible)",
+      "ja": "LLM（OpenAI 互換）",
+      "ctx": "LLM engine display name"
     },
     "lookup.engine.ai_mode": {
       "zh-Hans": "Google AI 模式",
@@ -2536,22 +2536,22 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.search_kind.search": {
-      "zh-Hans": "Google 搜索",
-      "en": "Google Search",
-      "ja": "Google 検索",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "附带 Google 搜索",
+      "en": "Include Google Search",
+      "ja": "Google 検索を併記",
+      "ctx": "searchCard option: regular Google search"
     },
     "lookup.order.translation_first": {
-      "zh-Hans": "翻译在上,搜索在下",
-      "en": "Translation on top, search below",
-      "ja": "翻訳を上、検索を下",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "结果在上，搜索在下",
+      "en": "Result on Top",
+      "ja": "結果を上、検索を下",
+      "ctx": "card order option"
     },
     "lookup.order.search_first": {
-      "zh-Hans": "搜索在上,翻译在下",
-      "en": "Search on top, translation below",
-      "ja": "検索を上、翻訳を下",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "搜索在上，结果在下",
+      "en": "Search on Top",
+      "ja": "検索を上、結果を下",
+      "ctx": "card order option"
     },
     "lookup.settings.section.trigger": {
       "zh-Hans": "划词",
@@ -2572,10 +2572,10 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.hotkey_caption": {
-      "zh-Hans": "读取当前 App 里选中的文字,不冻结屏幕;没有选中文字时改为圈选。",
-      "en": "Reads the text selected in the current app without freezing the screen. With nothing selected, starts Circle to Search instead.",
-      "ja": "画面を止めずに、現在のアプリで選択されているテキストを読み取ります。何も選択されていないときは「かこって検索」を開きます。",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "选中文字后按下，直接弹出结果框；未选中文字时进入圈选。",
+      "en": "Press with text selected to open the result box; otherwise starts circling.",
+      "ja": "文字を選んで押すと結果ボックスを開きます。未選択のときは囲み検索になります。",
+      "ctx": "lookup hotkey caption"
     },
     "lookup.settings.hotkey_reset": {
       "zh-Hans": "还原为 ⌥S",
@@ -2596,16 +2596,16 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.copy_fallback": {
-      "zh-Hans": "读不到时模拟 ⌘C",
-      "en": "Simulate ⌘C when the text can't be read",
-      "ja": "読み取れないときは ⌘C を送信する",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "无法直接取词时自动复制读取",
+      "en": "Use Temporary Copy When Needed",
+      "ja": "取得できないときに一時コピーで読み取る",
+      "ctx": "copy fallback toggle"
     },
     "lookup.settings.copy_fallback_caption": {
-      "zh-Hans": "部分 App(如 Chrome、Electron 应用)不通过辅助功能提供选中文字。开启后会模拟一次 ⌘C 读取,读完立即把剪贴板原样还原。",
-      "en": "Some apps (such as Chrome and Electron apps) don't expose the selection through Accessibility. When on, Ringgo simulates ⌘C once to read it, then restores your clipboard exactly as it was.",
-      "ja": "一部のアプリ(Chrome や Electron アプリなど)はアクセシビリティ経由で選択テキストを提供しません。オンにすると ⌘C を一度送信して読み取り、直後にクリップボードを元どおりに戻します。",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "在 Chrome 等应用中通过临时复制获取选中文字，读取后立即还原剪贴板。",
+      "en": "For apps like Chrome that don't expose selection directly. Your clipboard is restored immediately.",
+      "ja": "Chrome など直接取得できないアプリで一時的にコピーし、直後にクリップボードを元に戻します。",
+      "ctx": "copy fallback caption"
     },
     "lookup.settings.ax_label": {
       "zh-Hans": "辅助功能权限",
@@ -2680,40 +2680,40 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.apple_caption": {
-      "zh-Hans": "在本机离线翻译。某个语言对第一次使用时需要下载模型(卡片里会出现「下载模型」按钮)。",
-      "en": "Translates offline on this Mac. The first time you use a language pair, its model needs to be downloaded (the card shows a Download Model button).",
-      "ja": "この Mac 上でオフライン翻訳します。言語の組み合わせを初めて使うときはモデルのダウンロードが必要です(カードに「モデルをダウンロード」ボタンが表示されます)。",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "本机离线翻译。首次使用某种语言时，按卡片提示下载系统语言包即可。",
+      "en": "Offline on-device translation. Download language packs from the card the first time you use them.",
+      "ja": "オフラインで翻訳します。初めて使う言語はカードの案内に従って言語パックをダウンロードしてください。",
+      "ctx": "Apple engine caption"
     },
     "lookup.settings.apple_unavailable": {
-      "zh-Hans": "Apple 本机翻译需要 macOS 15 或更高版本;当前系统会改用 Google 翻译。",
-      "en": "On-device Apple translation requires macOS 15 or later; Google Translate is used on this system instead.",
-      "ja": "Apple のデバイス上翻訳には macOS 15 以降が必要です。このシステムでは Google 翻訳を使います。",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "Apple 本机翻译需要 macOS 15 或更高版本，当前将自动改用 Google 翻译。",
+      "en": "Apple Translate requires macOS 15 or later. Google Translate will be used instead.",
+      "ja": "Apple 翻訳には macOS 15 以降が必要です。現在は Google 翻訳を使用します。",
+      "ctx": "Apple engine unavailable caption"
     },
     "lookup.settings.google_key": {
-      "zh-Hans": "API Key(可选)",
-      "en": "API Key (optional)",
-      "ja": "API キー(任意)",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "API Key（可选）",
+      "en": "API Key (Optional)",
+      "ja": "API キー（任意）",
+      "ctx": "Google API key label"
     },
     "lookup.settings.google_caption": {
-      "zh-Hans": "留空 = 使用免费的网页翻译端点;填写 = 使用 Google Cloud Translation 官方 API。",
-      "en": "Leave empty to use the free web endpoint; enter a key to use the official Google Cloud Translation API.",
-      "ja": "空欄なら無料の Web エンドポイント、キーを入力すると Google Cloud Translation の公式 API を使います。",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "留空使用免费翻译；填写后使用 Google Cloud 官方接口。",
+      "en": "Leave blank for free translation, or enter a key for Google Cloud Translation.",
+      "ja": "空欄のままなら無料翻訳、入力すると Google Cloud 公式 API を使います。",
+      "ctx": "Google engine caption"
     },
     "lookup.settings.deepl_caption": {
-      "zh-Hans": "以 :fx 结尾的 Key 自动使用 DeepL API Free,其余使用 Pro 端点。",
-      "en": "Keys ending in :fx use DeepL API Free automatically; other keys use the Pro endpoint.",
-      "ja": ":fx で終わるキーは自動的に DeepL API Free を、それ以外は Pro のエンドポイントを使います。",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "以 :fx 结尾自动使用免费版，其余使用专业版。",
+      "en": "Keys ending in :fx use DeepL Free; all others use Pro.",
+      "ja": "末尾が :fx のキーは Free 版、それ以外は Pro 版を自動で使用します。",
+      "ctx": "DeepL caption"
     },
     "lookup.settings.llm_key": {
-      "zh-Hans": "API Key(本地模型可留空)",
-      "en": "API Key (optional for local models)",
-      "ja": "API キー(ローカルモデルは空欄可)",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "API Key（本地模型可留空）",
+      "en": "API Key (Optional for Local Models)",
+      "ja": "API キー（ローカルモデルは空欄可）",
+      "ctx": "LLM key label"
     },
     "lookup.settings.llm_model": {
       "zh-Hans": "模型",
@@ -2722,10 +2722,10 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.llm_prompt": {
-      "zh-Hans": "提示词",
-      "en": "Prompt",
-      "ja": "プロンプト",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "翻译指令",
+      "en": "Translation Prompt",
+      "ja": "翻訳プロンプト",
+      "ctx": "LLM translation prompt header"
     },
     "lookup.settings.reset_prompt": {
       "zh-Hans": "恢复默认",
@@ -2734,10 +2734,10 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.llm_caption": {
-      "zh-Hans": "支持任何 OpenAI 兼容接口(OpenAI、DeepSeek、OpenRouter、Ollama、LM Studio…)。{text} = 选中的文字,{target_language} = 目标语言。",
-      "en": "Works with any OpenAI-compatible API (OpenAI, DeepSeek, OpenRouter, Ollama, LM Studio…). {text} = the selected text, {target_language} = the target language.",
-      "ja": "OpenAI 互換の API(OpenAI、DeepSeek、OpenRouter、Ollama、LM Studio など)に対応します。{text} = 選択テキスト、{target_language} = 翻訳先の言語。",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "兼容 OpenAI 接口（如 OpenAI、DeepSeek、Ollama）。可用 {text} 和 {target_language}；填好后「解释 / 总结 / 润色」等一次性工具也会直接用它出字。",
+      "en": "Works with OpenAI-compatible APIs (OpenAI, DeepSeek, Ollama). Supports {text} and {target_language}; also powers one-shot tools like Explain and Summarize.",
+      "ja": "OpenAI 互換 API（OpenAI・DeepSeek・Ollama など）に対応。{text} と {target_language} が使え、解説・要約・推敲などの結果ボックスにも使われます。",
+      "ctx": "LLM engine caption"
     },
     "lookup.settings.ai_mode_caption": {
       "zh-Hans": "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。",
@@ -2746,28 +2746,28 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.section.cards": {
-      "zh-Hans": "结果卡片",
-      "en": "Result Cards",
-      "ja": "結果カード",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "结果框",
+      "en": "Result Box",
+      "ja": "結果ボックス",
+      "ctx": "lookup result box section"
     },
     "lookup.settings.search_card": {
-      "zh-Hans": "搜索卡",
-      "en": "Search card",
-      "ja": "検索カード",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "底部搜索",
+      "en": "Bottom Search",
+      "ja": "下部の検索",
+      "ctx": "picker for optional bottom Google search card"
     },
     "lookup.settings.card_order": {
-      "zh-Hans": "卡片顺序",
-      "en": "Card order",
-      "ja": "カードの順序",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "排列顺序",
+      "en": "Card Order",
+      "ja": "並び順",
+      "ctx": "card order picker"
     },
     "lookup.settings.cards_caption": {
-      "zh-Hans": "单击卡片标题折叠,双击让它填满窗口;⌘P 钉住,Esc 关闭,⌘C 复制译文。",
-      "en": "Click a card's title to collapse it; double-click to make it fill the window. ⌘P pins, Esc closes, ⌘C copies the translation.",
-      "ja": "カードのタイトルをクリックで折りたたみ、ダブルクリックでウインドウいっぱいに表示。⌘P でピン留め、Esc で閉じる、⌘C で訳文をコピー。",
-      "ctx": "selection lookup (⌥S) / translation engines"
+      "zh-Hans": "⌘C 复制结果，⌘P 固定窗口，Esc 关闭。",
+      "en": "⌘C to copy, ⌘P to pin, Esc to close.",
+      "ja": "⌘C でコピー、⌘P で固定、Esc で閉じます。",
+      "ctx": "lookup result box shortcuts caption"
     },
     "lookup.err.hotkey_register": {
       "zh-Hans": "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",
@@ -2788,10 +2788,10 @@
       "ctx": "toggle"
     },
     "settings.right_click_exit.caption": {
-      "zh-Hans": "在圈选、截图、录制的画面上点右键直接退出，和按 Esc 一样。结果面板和输入框里的右键照常弹出菜单。",
-      "en": "Right-click anywhere on the selection screen (search, screenshot or recording) to exit, just like pressing Esc. Right-clicking in the results panel or a text field still shows the usual menu.",
-      "ja": "囲んで検索・スクリーンショット・収録の選択画面で右クリックすると、Esc と同じく終了します。結果パネルや入力欄では、これまでどおりメニューが開きます。",
-      "ctx": "toggle caption"
+      "zh-Hans": "圈选、截图或录屏时，点右键直接退出（与 Esc 相同）。",
+      "en": "Right-click anywhere on the overlay to exit, just like Esc.",
+      "ja": "囲み検索・撮影・収録の画面を右クリックすると Esc と同じく終了します。",
+      "ctx": "right-click exit caption"
     },
     "settings.pointer_shake.toggle": {
       "zh-Hans": "晃动指针唤起",
@@ -2800,10 +2800,130 @@
       "ctx": "toggle"
     },
     "settings.pointer_shake.caption": {
-      "zh-Hans": "指着想搜的东西，快速晃几下鼠标，就地圈选。不需要任何权限，可以和系统的「晃动鼠标指针以定位」同时开着。",
-      "en": "Point at something and give the pointer a quick wiggle to search it right there. No permissions needed, and it works alongside the system's “Shake mouse pointer to locate”.",
-      "ja": "検索したいものを指して、ポインタをすばやく何度か振ると、その場で囲んで検索します。権限は不要で、システムの「マウスポインタをシェイクして見つける」と併用できます。",
-      "ctx": "toggle caption"
+      "zh-Hans": "指着目标快速晃动鼠标即可就地圈选，不影响系统自带的「晃动指针定位」。",
+      "en": "Wiggle the pointer over anything to start circling in place.",
+      "ja": "対象の上でポインタを素早く振るとその場で囲み検索を開きます。",
+      "ctx": "pointer shake caption"
+    },
+    "lookup.settings.default_target": {
+      "zh-Hans": "默认的目标语言",
+      "en": "Default Target Language",
+      "ja": "デフォルトの翻訳先言語",
+      "ctx": "picker for default target language"
+    },
+    "lookup.settings.translate_languages": {
+      "zh-Hans": "需要翻译的语言",
+      "en": "Languages to Translate",
+      "ja": "翻訳する言語",
+      "ctx": "header for whitelist of languages to auto-translate"
+    },
+    "lookup.settings.translate_languages_empty": {
+      "zh-Hans": "未添加语言；划词时不会自动翻译，可随时在结果框里手动点「翻译」。",
+      "en": "No languages added. You can still click Translate manually in the result box.",
+      "ja": "言語が未設定です。結果ボックスの「翻訳」からいつでも手動で翻訳できます。",
+      "ctx": "empty state for translate languages"
+    },
+    "lookup.settings.translate_languages_caption": {
+      "zh-Hans": "选中这些语言的文字时，自动显示翻译结果。",
+      "en": "Automatically shows a translation when you select text in these languages.",
+      "ja": "これらの言語の文字を選択したときに自動で翻訳結果を表示します。",
+      "ctx": "caption under languages to translate"
+    },
+    "lookup.search_kind.none": {
+      "zh-Hans": "不附带搜索",
+      "en": "Result Box Only",
+      "ja": "結果ボックスのみ",
+      "ctx": "searchCard option: no search card"
+    },
+    "lookup.toggle_search_help": {
+      "zh-Hans": "显示或隐藏 Google 搜索",
+      "en": "Show or Hide Google Search",
+      "ja": "Google 検索を表示／非表示",
+      "ctx": "tool strip search toggle tooltip"
+    },
+    "lookup.running_tool": {
+      "zh-Hans": "正在%@…",
+      "en": "Running %@…",
+      "ja": "%@を実行中…",
+      "ctx": "loading indicator for one-shot prompt tool"
+    },
+    "settings.tools.output_style_label": {
+      "zh-Hans": "结果样式",
+      "en": "Result Style",
+      "ja": "表示形式",
+      "ctx": "tool output style picker"
+    },
+    "tools.output.one_shot": {
+      "zh-Hans": "一次性结果框",
+      "en": "One-Shot Result Box",
+      "ja": "結果ボックス（一括出力）",
+      "ctx": "ToolOutputStyle.oneShot label"
+    },
+    "tools.output.ai_mode": {
+      "zh-Hans": "AI Mode 讨论",
+      "en": "AI Mode Discussion",
+      "ja": "AI モードで対話",
+      "ctx": "ToolOutputStyle.aiMode label"
+    },
+    "tools.builtin.explain": {
+      "zh-Hans": "解释",
+      "en": "Explain",
+      "ja": "解説",
+      "ctx": "built-in text explain tool"
+    },
+    "tools.builtin.summarize": {
+      "zh-Hans": "总结",
+      "en": "Summarize",
+      "ja": "要約",
+      "ctx": "built-in text summarize tool"
+    },
+    "tools.builtin.polish": {
+      "zh-Hans": "润色",
+      "en": "Polish",
+      "ja": "推敲",
+      "ctx": "built-in text polish tool"
+    },
+    "tools.template.explain_text": {
+      "zh-Hans": "用{target_language}简明解释下面的内容，直奔要点，不要寒暄：\n\n{selection}",
+      "en": "Explain the following concisely in {target_language}. Get straight to the point:\n\n{selection}",
+      "ja": "次の内容を{target_language}で簡潔に解説してください。前置きは不要です：\n\n{selection}",
+      "ctx": "built-in explain text prompt"
+    },
+    "tools.template.summarize_text": {
+      "zh-Hans": "用{target_language}提炼下面内容的核心要点（3–5 条以内）：\n\n{selection}",
+      "en": "Summarize the key points of the following in {target_language} (3–5 bullet points max):\n\n{selection}",
+      "ja": "次の内容の要点を{target_language}で 3〜5 個にまとめてください：\n\n{selection}",
+      "ctx": "built-in summarize text prompt"
+    },
+    "tools.template.polish_text": {
+      "zh-Hans": "润色下面的文字，让表达更自然清晰，保持原意并只输出修改后的正文：\n\n{selection}",
+      "en": "Polish the following text so it reads naturally and clearly while keeping its meaning. Output only the revised text:\n\n{selection}",
+      "ja": "次の文章を元の意味を保ったまま自然で読みやすく推敲し、修正後の本文のみ出力してください：\n\n{selection}",
+      "ctx": "built-in polish text prompt"
+    },
+    "selection_ask.placeholder_image": {
+      "zh-Hans": "对这张图提问…",
+      "en": "Ask about this image…",
+      "ja": "この画像について質問…",
+      "ctx": "contextual AI Mode ask bar placeholder for image selection"
+    },
+    "selection_ask.placeholder_text": {
+      "zh-Hans": "对这段文字提问…",
+      "en": "Ask about this text…",
+      "ja": "この文章について質問…",
+      "ctx": "contextual AI Mode ask bar placeholder for text selection"
+    },
+    "selection_ask.submit_help": {
+      "zh-Hans": "向 AI Mode 提问（⏎）",
+      "en": "Ask in AI Mode (⏎)",
+      "ja": "AI モードで質問（⏎）",
+      "ctx": "contextual AI Mode ask bar submit tooltip"
+    },
+    "selection_ask.submit_a11y": {
+      "zh-Hans": "发送提问",
+      "en": "Send Question",
+      "ja": "質問を送信",
+      "ctx": "contextual AI Mode ask bar submit accessibility label"
     }
   },
   "infoplist": {

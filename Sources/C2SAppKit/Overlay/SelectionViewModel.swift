@@ -153,6 +153,15 @@ final class SelectionViewModel: ObservableObject {
         didSet { syncShimmerPhase() }
     }
 
+    /// 用户触发当前文字选区的最原始输入几何：
+    /// 当用户从左上拖到右下框选图片，却被图里少量文字误吸成文字选区时，
+    /// 点「改选图片」必须严格还原用户最原始画下的轨迹范围，而不是用误中文字的小包围框。
+    private enum RawSelectionOrigin {
+        case brushPath([CGPoint])
+        case rect(CGRect)
+    }
+    private var rawSelectionOrigin: RawSelectionOrigin?
+
     /// OCR 未完成时，手势已经落成可调矩形，但搜索语义仍待词框裁决。
     /// 覆盖层用这个锚点让四点微光继续聚成光球；`updateWords` 解析 pending
     /// 后它变 nil，微光再自然散回 ambient，明确表达“正在识别 → 已完成”。
@@ -196,6 +205,7 @@ final class SelectionViewModel: ObservableObject {
         session = nil
         dragMode = nil
         pendingGesture = nil
+        rawSelectionOrigin = nil
         focusedExtras = []
         barcodeResult = nil
         pickableWindows = [] // didSet 顺带清空 windowHandles
@@ -270,6 +280,7 @@ final class SelectionViewModel: ObservableObject {
                 pendingGesture = nil
                 quickPendingTask?.cancel()
                 quickPendingTask = nil
+                rawSelectionOrigin = .brushPath(path)
                 state = .textSelected(words: selection, anchorID: first.id, endID: last.id)
                 highlightedWords = selection
                 onTextSearch(SelectionEngine.text(for: selection))
@@ -653,6 +664,7 @@ final class SelectionViewModel: ObservableObject {
         let selection = engine?.brushSelection(path: path) ?? []
         brushPoints = []
         if let first = selection.first, let last = selection.last {
+            rawSelectionOrigin = .brushPath(path)
             state = .textSelected(words: selection, anchorID: first.id, endID: last.id)
             highlightedWords = selection
             Haptics.confirm() // 选区定格
@@ -686,20 +698,35 @@ final class SelectionViewModel: ObservableObject {
         if case .textSelected(_, _, let previousEnd) = state, previousEnd != target.id {
             hapticTick() // 手柄跨到新词(手指仍按住,触觉可感)
         }
+        // 用户主动拖文字泪滴手柄调整了文字范围，不再沿用之前的笔刷原始轨迹
+        rawSelectionOrigin = nil
         state = .textSelected(words: selection, anchorID: anchorID, endID: target.id)
         highlightedWords = selection
     }
 
     // MARK: - 选区类型切换(迷你工具条「改选」chip,2026-07-04)
 
-    /// 文字选区 → 图片框:选区外接框外扩 8pt 转可调矩形,立即图搜。
-    /// 场景:图片上的文字被 OCR 吸走(用户其实想搜整张图),一键改回框选。
+    /// 文字选区 → 图片框：优先按用户最原始画下的轨迹外接矩形（或改选文字前的原矩形）还原，
+    /// 解决「对角线框图片却误中少量文字，点改选图片后区域跑偏」的问题；纯轻点选词或手动拖手柄后回退至词外接框外扩 8pt。
     func switchSelectionToImage() {
         guard case .textSelected = state, let bounds = selectionBounds else { return }
+        let origin = rawSelectionOrigin
         pendingGesture = nil // 显式改图意图,不得再被 OCR 兜底翻回文字
         clearSelection()
-        var rect = atLeast(bounds.insetBy(dx: -8, dy: -8), minW: minRectSide, minH: minRectSide)
-        rect = clampRect(rect)
+        let baseRect: CGRect
+        switch origin {
+        case .brushPath(let path):
+            if let pathBox = Geometry.boundingBox(of: path) {
+                baseRect = atLeast(pathBox.insetBy(dx: -4, dy: -4), minW: minRectSide, minH: minRectSide)
+            } else {
+                baseRect = atLeast(bounds.insetBy(dx: -8, dy: -8), minW: minRectSide, minH: minRectSide)
+            }
+        case .rect(let originalRect):
+            baseRect = originalRect
+        case .none:
+            baseRect = atLeast(bounds.insetBy(dx: -8, dy: -8), minW: minRectSide, minH: minRectSide)
+        }
+        let rect = clampRect(baseRect)
         state = .rectSelection(rect: rect)
         Haptics.confirm() // 新框落定
         route(rect: rect)
@@ -717,7 +744,7 @@ final class SelectionViewModel: ObservableObject {
     @discardableResult
     func switchSelectionToText() async -> TextSwitchOutcome {
         guard case .rectSelection(let rect) = state else { return .superseded }
-        if let engine, applyTextSelection(engine.words(inRect: rect)) { return .switched }
+        if let engine, applyTextSelection(engine.words(inRect: rect), originRect: rect) { return .switched }
 
         guard let onFocusedOCR else { return .noText }
         let extra = await onFocusedOCR(rect)
@@ -727,7 +754,7 @@ final class SelectionViewModel: ObservableObject {
         guard case .rectSelection(let current) = state, current == rect else { return .superseded }
         // 整屏词表可能已在 await 期间到达:先用真词表重查,命中就不需要补刀词
         // (避免同一段文字整屏/补刀两套框并存,分词不一致时去重不掉,F17 审查 #1)
-        if let engine, applyTextSelection(engine.words(inRect: rect)) { return .switched }
+        if let engine, applyTextSelection(engine.words(inRect: rect), originRect: rect) { return .switched }
         guard !extra.isEmpty else { return .noText }
         // 改选文字就此落地:此刻才作废兜底手势,防下面 updateWords 触发
         // resolvePendingGesture 按旧轻点意图抢先改写选区/重复发搜索
@@ -736,13 +763,14 @@ final class SelectionViewModel: ObservableObject {
         focusedExtras.append(contentsOf: extra)
         updateWords(latestBaseWords, isFinal: fullOCRCompleted)
         guard let engine else { return .noText }
-        return applyTextSelection(engine.words(inRect: rect)) ? .switched : .noText
+        return applyTextSelection(engine.words(inRect: rect), originRect: rect) ? .switched : .noText
     }
 
     /// 词表 → 文字选中态(空表返回 false 不动状态)。
-    private func applyTextSelection(_ selection: [OCRWord]) -> Bool {
+    private func applyTextSelection(_ selection: [OCRWord], originRect: CGRect? = nil) -> Bool {
         guard let first = selection.first, let last = selection.last else { return false }
         pendingGesture = nil
+        rawSelectionOrigin = originRect.map { .rect($0) }
         state = .textSelected(words: selection, anchorID: first.id, endID: last.id)
         highlightedWords = selection
         Haptics.confirm() // 选区定格
@@ -815,6 +843,7 @@ final class SelectionViewModel: ObservableObject {
         quickPendingTask?.cancel()
         quickPendingTask = nil
         pendingGesture = nil
+        rawSelectionOrigin = nil
         state = .none
         highlightedWords = []
         brushPoints = []

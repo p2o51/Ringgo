@@ -3,99 +3,115 @@ import XCTest
 
 final class LanguageGateTests: XCTestCase {
 
-    // MARK: 读得懂 → 只搜索
+    // MARK: 命中「需要翻译的语言」→ 翻译到「默认的目标语言」
 
-    func testReadLanguageGivesSearchOnly() {
-        let decision = LanguageGate.decide(text: "The quick brown fox jumps over the lazy dog.",
-                                           readLanguages: ["zh-Hans", "en"], targetOverride: nil)
-        XCTAssertEqual(decision, .searchOnly(detected: "en", reason: .readsLanguage))
-        XCTAssertFalse(decision.shouldTranslate)
-    }
-
-    func testChineseReaderSkipsChinese() {
-        let decision = LanguageGate.decide(text: "今天天气很好,我们去公园散步吧。",
-                                           readLanguages: ["zh-Hans"], targetOverride: nil)
-        XCTAssertEqual(decision, .searchOnly(detected: "zh-Hans", reason: .readsLanguage))
-    }
-
-    /// 简体读者读繁体:按语言码比较,不翻译(决策写在 LanguageGate 注释里)。
-    func testSimplifiedReaderReadsTraditional() {
-        let detection = LanguageGate.Detection(language: "zh-Hant", confidence: 0.95, hypotheses: ["zh-Hant": 0.95])
-        let decision = LanguageGate.decide(text: "今天天氣很好,我們去公園散步吧。", readLanguages: ["zh-Hans"],
-                                           targetOverride: nil, detection: detection)
-        XCTAssertEqual(decision, .searchOnly(detected: "zh-Hant", reason: .readsLanguage))
-    }
-
-    // MARK: 读不懂 → 翻译,目标 = 首选语言 / 覆盖值
-
-    func testForeignTextTranslatesToFirstReadLanguage() {
-        let decision = LanguageGate.decide(text: "La réunion a été déplacée à jeudi après-midi.",
-                                           readLanguages: ["zh-Hans", "en"], targetOverride: nil)
-        XCTAssertEqual(decision, .translate(source: "fr", target: "zh-Hans"))
-    }
-
-    func testTargetOverrideWins() {
+    func testJapaneseInTranslateListTranslatesToChinese() {
         let decision = LanguageGate.decide(text: "会議は木曜日の午後に変更されました。",
-                                           readLanguages: ["zh-Hans"], targetOverride: "en")
-        XCTAssertEqual(decision, .translate(source: "ja", target: "en"))
+                                           languagesToTranslate: ["en", "ja"],
+                                           targetLanguage: "zh-Hans")
+        XCTAssertEqual(decision, .translate(source: "ja", target: "zh-Hans"))
+        XCTAssertTrue(decision.shouldTranslate)
     }
 
-    func testEnglishTextForChineseOnlyReader() {
+    func testEnglishInTranslateListTranslatesToChinese() {
         let decision = LanguageGate.decide(text: "The meeting has been moved to Thursday afternoon.",
-                                           readLanguages: ["zh-Hans"], targetOverride: "")
+                                           languagesToTranslate: ["en", "ja"],
+                                           targetLanguage: "zh-Hans")
         XCTAssertEqual(decision, .translate(source: "en", target: "zh-Hans"))
     }
 
-    /// 覆盖目标与源语言相同(读者列表里没有它):不翻。
-    func testSameAsTargetIsSearchOnly() {
-        let decision = LanguageGate.decide(text: "The meeting has been moved to Thursday afternoon.",
-                                           readLanguages: ["ja"], targetOverride: "en-US")
-        XCTAssertEqual(decision, .searchOnly(detected: "en", reason: .sameAsTarget))
+    func testTargetLanguageIsChosenExplicitly() {
+        let decision = LanguageGate.decide(text: "La réunion a été déplacée à jeudi après-midi.",
+                                           languagesToTranslate: ["fr"],
+                                           targetLanguage: "en-US")
+        XCTAssertEqual(decision, .translate(source: "fr", target: "en"))
+    }
+
+    // MARK: 不翻译（已是目标语言 / 不在需要翻译列表中）
+
+    func testUnlistedLanguageIsSearchOnly() {
+        let decision = LanguageGate.decide(text: "The quick brown fox jumps over the lazy dog.",
+                                           languagesToTranslate: ["ja"],
+                                           targetLanguage: "zh-Hans")
+        XCTAssertEqual(decision, .searchOnly(detected: "en", reason: .notInTranslateList))
+        XCTAssertFalse(decision.shouldTranslate)
+    }
+
+    func testEmptyTranslateListNeverAutoTranslates() {
+        let decision = LanguageGate.decide(text: "The quick brown fox jumps over the lazy dog.",
+                                           languagesToTranslate: [],
+                                           targetLanguage: "zh-Hans")
+        XCTAssertEqual(decision, .searchOnly(detected: "en", reason: .notInTranslateList))
+    }
+
+    func testChineseTextWithChineseTargetIsSameAsTarget() {
+        let decision = LanguageGate.decide(text: "今天天气很好，我们去公园散步吧。",
+                                           languagesToTranslate: ["en", "ja", "zh-Hans"],
+                                           targetLanguage: "zh-Hans")
+        XCTAssertEqual(decision, .searchOnly(detected: "zh-Hans", reason: .sameAsTarget))
+    }
+
+    /// 简体目标遇到繁体：同基础语言码，不重复翻译。
+    func testTraditionalChineseMatchesSimplifiedTargetBase() {
+        let detection = LanguageGate.Detection(language: "zh-Hant", confidence: 0.95, hypotheses: ["zh-Hant": 0.95])
+        let decision = LanguageGate.decide(text: "今天天氣很好，我們去公園散步吧。",
+                                           languagesToTranslate: ["en", "ja"],
+                                           targetLanguage: "zh-Hans",
+                                           detection: detection)
+        XCTAssertEqual(decision, .searchOnly(detected: "zh-Hant", reason: .sameAsTarget))
     }
 
     // MARK: 边界
 
     func testNumbersAndURLsAreNotTranslated() {
-        XCTAssertEqual(LanguageGate.decide(text: "  12,345.67 %  ", readLanguages: ["zh-Hans"], targetOverride: nil),
+        XCTAssertEqual(LanguageGate.decide(text: "  12,345.67 %  ",
+                                           languagesToTranslate: ["en"], targetLanguage: "zh-Hans"),
                        .searchOnly(detected: nil, reason: .notLinguistic))
-        XCTAssertEqual(LanguageGate.decide(text: "https://example.com/path?q=1", readLanguages: ["zh-Hans"],
-                                           targetOverride: nil),
+        XCTAssertEqual(LanguageGate.decide(text: "https://example.com/path?q=1",
+                                           languagesToTranslate: ["en"], targetLanguage: "zh-Hans"),
                        .searchOnly(detected: nil, reason: .notLinguistic))
-        XCTAssertEqual(LanguageGate.decide(text: "someone@example.org", readLanguages: ["zh-Hans"], targetOverride: nil),
+        XCTAssertEqual(LanguageGate.decide(text: "someone@example.org",
+                                           languagesToTranslate: ["en"], targetLanguage: "zh-Hans"),
                        .searchOnly(detected: nil, reason: .notLinguistic))
     }
 
     func testUndeterminedIsSearchOnly() {
         let detection = LanguageGate.Detection(language: nil, confidence: 0, hypotheses: [:])
-        XCTAssertEqual(LanguageGate.decide(text: "xq", readLanguages: ["en"], targetOverride: nil, detection: detection),
+        XCTAssertEqual(LanguageGate.decide(text: "xq",
+                                           languagesToTranslate: ["de"], targetLanguage: "en",
+                                           detection: detection),
                        .searchOnly(detected: nil, reason: .undetermined))
     }
 
-    /// 短词低置信度:候选里有读者语言且不弱 → 按「能读」处理。
-    func testLowConfidenceWithReadableHypothesisIsSearchOnly() {
+    /// 短词低置信度且候选包含目标语言 → 按目标语言处理，不乱翻。
+    func testLowConfidenceWithTargetHypothesisIsSameAsTarget() {
         let detection = LanguageGate.Detection(language: "de", confidence: 0.4,
                                                hypotheses: ["de": 0.4, "en": 0.35, "nl": 0.1])
-        XCTAssertEqual(LanguageGate.decide(text: "Hand", readLanguages: ["zh-Hans", "en"], targetOverride: nil,
+        XCTAssertEqual(LanguageGate.decide(text: "Hand",
+                                           languagesToTranslate: ["de"], targetLanguage: "en",
                                            detection: detection),
-                       .searchOnly(detected: "de", reason: .readsLanguage))
+                       .searchOnly(detected: "de", reason: .sameAsTarget))
     }
 
-    func testConfidentForeignWordStillTranslates() {
+    func testConfidentForeignWordInListTranslates() {
         let detection = LanguageGate.Detection(language: "de", confidence: 0.9, hypotheses: ["de": 0.9, "en": 0.05])
-        XCTAssertEqual(LanguageGate.decide(text: "Schmetterling", readLanguages: ["en"], targetOverride: nil,
+        XCTAssertEqual(LanguageGate.decide(text: "Schmetterling",
+                                           languagesToTranslate: ["de"], targetLanguage: "en",
                                            detection: detection),
                        .translate(source: "de", target: "en"))
     }
 
-    func testDefaultReadLanguagesNormalizeAndDedupe() {
-        XCTAssertEqual(LanguageGate.defaultReadLanguages(preferred: ["zh-Hans-CN", "en-CN", "en-US", "zh-Hant-TW"]),
-                       ["zh-Hans", "en", "zh-Hant"])
-        XCTAssertEqual(LanguageGate.defaultReadLanguages(preferred: []), ["en"])
+    func testDefaultsExcludeTargetLanguage() {
+        XCTAssertEqual(LanguageGate.defaultTargetLanguage(preferred: ["zh-Hans-CN", "ja-JP", "en-US"]), "zh-Hans")
+        XCTAssertEqual(LanguageGate.defaultTargetLanguage(preferred: []), "en")
+        let defaultsForChinese = LanguageGate.defaultLanguagesToTranslate(target: "zh-Hans")
+        XCTAssertTrue(defaultsForChinese.contains("en"))
+        XCTAssertTrue(defaultsForChinese.contains("ja"))
+        XCTAssertFalse(defaultsForChinese.contains("zh-Hans"))
     }
 
     func testResolvedTarget() {
-        XCTAssertEqual(LanguageGate.resolvedTarget(readLanguages: ["ja", "en"], targetOverride: nil), "ja")
-        XCTAssertEqual(LanguageGate.resolvedTarget(readLanguages: ["ja"], targetOverride: "zh-Hant-TW"), "zh-Hant")
-        XCTAssertEqual(LanguageGate.resolvedTarget(readLanguages: [], targetOverride: "  "), "en")
+        XCTAssertEqual(LanguageGate.resolvedTarget("zh-Hant-TW"), "zh-Hant")
+        XCTAssertEqual(LanguageGate.resolvedTarget("  ", preferred: ["ja-JP"]), "ja")
     }
 }

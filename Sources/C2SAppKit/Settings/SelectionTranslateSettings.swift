@@ -8,26 +8,26 @@ public final class SelectionTranslateSettings: ObservableObject {
 
     public static let shared = SelectionTranslateSettings()
 
-    /// 搜索卡用哪种 Google 页面。
+    /// 划词浮窗是否附带常规 Google 搜索卡（不含 AI Mode）。
     public enum SearchCardKind: String, CaseIterable, Identifiable {
-        case aiMode, googleSearch
+        case none, googleSearch
         public var id: String { rawValue }
         public var label: String {
             switch self {
-            case .aiMode: return L10n.t("lookup.search_kind.ai_mode", "Google AI 模式")
-            case .googleSearch: return L10n.t("lookup.search_kind.search", "Google 搜索")
+            case .none: return L10n.t("lookup.search_kind.none", "不附带搜索")
+            case .googleSearch: return L10n.t("lookup.search_kind.search", "附带 Google 搜索")
             }
         }
     }
 
-    /// 卡片默认顺序。
+    /// 卡片默认顺序（仅在开启「附带 Google 搜索」时生效）。
     public enum CardOrder: String, CaseIterable, Identifiable {
         case translationFirst, searchFirst
         public var id: String { rawValue }
         public var label: String {
             switch self {
-            case .translationFirst: return L10n.t("lookup.order.translation_first", "翻译在上,搜索在下")
-            case .searchFirst: return L10n.t("lookup.order.search_first", "搜索在上,翻译在下")
+            case .translationFirst: return L10n.t("lookup.order.translation_first", "结果在上，搜索在下")
+            case .searchFirst: return L10n.t("lookup.order.search_first", "搜索在上，结果在下")
             }
         }
     }
@@ -37,8 +37,9 @@ public final class SelectionTranslateSettings: ObservableObject {
         static let hotkeyKeyCode = "c2s.lookup.hotkeyKeyCode"
         static let hotkeyModifiers = "c2s.lookup.hotkeyModifiers"
         static let copyFallback = "c2s.lookup.copyFallback"
-        static let readLanguages = "c2s.lookup.readLanguages"
-        static let targetLanguage = "c2s.lookup.targetLanguage"
+        static let languagesToTranslate = "c2s.lookup.translateLanguages"
+        static let defaultTargetLanguage = "c2s.lookup.defaultTargetLanguage"
+        static let legacyTargetLanguage = "c2s.lookup.targetLanguage"
         static let engine = "c2s.lookup.engine"
         static let searchCard = "c2s.lookup.searchCard"
         static let cardOrder = "c2s.lookup.cardOrder"
@@ -59,16 +60,18 @@ public final class SelectionTranslateSettings: ObservableObject {
     @Published public var hotkeyModifiers: UInt32 = defaultModifiers { didSet { persist(hotkeyModifiers, Keys.hotkeyModifiers) } }
     /// AX 读不到时模拟 ⌘C 兜底(读完原样还原剪贴板)。
     @Published public var copyFallbackEnabled = true { didSet { persist(copyFallbackEnabled, Keys.copyFallback) } }
-    /// 「我能读的语言」(BCP-47,顺序 = 优先级;第一项是默认目标语言)。
-    @Published public var readLanguages: [String] = LanguageGate.defaultReadLanguages() {
-        didSet { persist(readLanguages, Keys.readLanguages) }
+    /// 「需要翻译的语言」（白名单，BCP-47；命中这些语言且与目标语言不同时自动翻译）。
+    @Published public var languagesToTranslate: [String] = LanguageGate.defaultLanguagesToTranslate() {
+        didSet { persist(languagesToTranslate, Keys.languagesToTranslate) }
     }
-    /// 目标语言覆盖(空 = 「我能读的语言」第一项)。
-    @Published public var targetLanguageOverride = "" { didSet { persist(targetLanguageOverride, Keys.targetLanguage) } }
+    /// 「默认的目标语言」（BCP-47，默认系统第一首选语言）。
+    @Published public var defaultTargetLanguage: String = LanguageGate.defaultTargetLanguage() {
+        didSet { persist(defaultTargetLanguage, Keys.defaultTargetLanguage) }
+    }
     @Published public var engine: TranslationEngineKind = SelectionTranslateSettings.defaultEngine {
         didSet { persist(engine.rawValue, Keys.engine) }
     }
-    @Published public var searchCard: SearchCardKind = .aiMode { didSet { persist(searchCard.rawValue, Keys.searchCard) } }
+    @Published public var searchCard: SearchCardKind = .none { didSet { persist(searchCard.rawValue, Keys.searchCard) } }
     @Published public var cardOrder: CardOrder = .translationFirst { didSet { persist(cardOrder.rawValue, Keys.cardOrder) } }
     @Published public var llmBaseURL = LLMTranslationEngine.defaultBaseURL { didSet { persist(llmBaseURL, Keys.llmBaseURL) } }
     @Published public var llmModel = LLMTranslationEngine.defaultModel { didSet { persist(llmModel, Keys.llmModel) } }
@@ -126,10 +129,22 @@ public final class SelectionTranslateSettings: ObservableObject {
         if let v = defaults.object(forKey: Keys.hotkeyKeyCode) as? Int { hotkeyKeyCode = UInt32(v) }
         if let v = defaults.object(forKey: Keys.hotkeyModifiers) as? Int, v != 0 { hotkeyModifiers = UInt32(v) }
         if defaults.object(forKey: Keys.copyFallback) != nil { copyFallbackEnabled = defaults.bool(forKey: Keys.copyFallback) }
-        if let v = defaults.stringArray(forKey: Keys.readLanguages), !v.isEmpty { readLanguages = v }
-        if let v = defaults.string(forKey: Keys.targetLanguage) { targetLanguageOverride = v }
-        if let v = defaults.string(forKey: Keys.engine), let kind = TranslationEngineKind(rawValue: v) { engine = kind }
-        if let v = defaults.string(forKey: Keys.searchCard), let kind = SearchCardKind(rawValue: v) { searchCard = kind }
+        if let v = defaults.string(forKey: Keys.defaultTargetLanguage), !v.isEmpty {
+            defaultTargetLanguage = LanguageCodes.normalized(v)
+        } else if let legacy = defaults.string(forKey: Keys.legacyTargetLanguage), !legacy.isEmpty {
+            defaultTargetLanguage = LanguageCodes.normalized(legacy)
+        }
+        if let v = defaults.stringArray(forKey: Keys.languagesToTranslate) {
+            languagesToTranslate = v
+        } else {
+            languagesToTranslate = LanguageGate.defaultLanguagesToTranslate(target: defaultTargetLanguage)
+        }
+        if let v = defaults.string(forKey: Keys.engine), let kind = TranslationEngineKind(rawValue: v) {
+            engine = kind
+        }
+        if let v = defaults.string(forKey: Keys.searchCard), let kind = SearchCardKind(rawValue: v) {
+            searchCard = kind
+        }
         if let v = defaults.string(forKey: Keys.cardOrder), let order = CardOrder(rawValue: v) { cardOrder = order }
         if let v = defaults.string(forKey: Keys.llmBaseURL) { llmBaseURL = v }
         if let v = defaults.string(forKey: Keys.llmModel) { llmModel = v }
@@ -144,7 +159,23 @@ public final class SelectionTranslateSettings: ObservableObject {
     // MARK: - 派生
 
     var targetLanguage: String {
-        LanguageGate.resolvedTarget(readLanguages: readLanguages, targetOverride: targetLanguageOverride)
+        LanguageGate.resolvedTarget(defaultTargetLanguage)
+    }
+
+    /// 是否已配置可直接执行一次性 Prompt 的 OpenAI 兼容大模型（填了 API Key，或指向本地 Ollama / LM Studio）。
+    var hasConfiguredLLM: Bool {
+        let model = llmModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !model.isEmpty, let url = LLMTranslationEngine.chatCompletionsURL(base: llmBaseURL) else { return false }
+        let key = apiKey(for: .llm).trimmingCharacters(in: .whitespacesAndNewlines)
+        if !key.isEmpty { return true }
+        let host = (url.host ?? "").lowercased()
+        return host == "localhost" || host == "127.0.0.1" || host == "::1" || host.hasSuffix(".local")
+    }
+
+    func makeLLMEngine() -> LLMTranslationEngine? {
+        guard hasConfiguredLLM else { return nil }
+        return LLMTranslationEngine(baseURL: llmBaseURL, apiKey: apiKey(for: .llm),
+                                    model: llmModel, promptTemplate: llmPrompt)
     }
 
     /// 钥匙串里的 key(空 = 未设置)。
@@ -159,7 +190,7 @@ public final class SelectionTranslateSettings: ObservableObject {
         return secrets.setSecret(value, for: account)
     }
 
-    /// 按当前设置组装文本引擎(AI 模式不出文本 → nil)。
+    /// 按当前设置组装文本引擎。
     @available(macOS 15.0, *)
     func makeTextEngine(appleBridge: AppleTranslationBridge) -> TranslationEngine? {
         makeTextEngine(kind: engine, appleBridge: appleBridge)
@@ -183,7 +214,7 @@ public final class SelectionTranslateSettings: ObservableObject {
         case .llm:
             return LLMTranslationEngine(baseURL: llmBaseURL, apiKey: apiKey(for: .llm),
                                         model: llmModel, promptTemplate: llmPrompt)
-        case .apple, .googleAIMode:
+        case .apple:
             return nil
         }
     }

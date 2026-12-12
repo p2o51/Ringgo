@@ -521,6 +521,8 @@ struct EditorInspectorPanelView: View {
                     }
                 }
                 .animation(.easeOut(duration: 0.12), value: webLoading)
+            case .oneShot(let card):
+                OneShotResultView(content: card, loadToken: sheetModel.loadToken)
             case .error(let message, let retry, let login):
                 VStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle")

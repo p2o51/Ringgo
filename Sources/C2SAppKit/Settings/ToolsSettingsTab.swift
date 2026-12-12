@@ -12,15 +12,15 @@ struct ToolsSettingsTab: View {
     var body: some View {
         Form {
             Section {
-                Picker(L10n.t("settings.tools.kind_label", "适用内容"), selection: $selectedTarget) {
-                    Text(L10n.t("settings.tools.kind_text", "文字工具")).tag(ToolTargetKind.text)
-                    Text(L10n.t("settings.tools.kind_image", "图片工具")).tag(ToolTargetKind.image)
+                Picker(L10n.t("settings.tools.kind_label", "类型"), selection: $selectedTarget) {
+                    Text(L10n.t("settings.tools.kind_text", "文字")).tag(ToolTargetKind.text)
+                    Text(L10n.t("settings.tools.kind_image", "图片")).tag(ToolTargetKind.image)
                 }
                 .pickerStyle(.segmented)
 
                 Text(selectedTarget == .text
-                     ? L10n.t("settings.tools.caption_text", "选中文字时显示的动作，支持 {selection} 与 {target_language} 变量。")
-                     : L10n.t("settings.tools.caption_image", "选中图片或在标注编辑器右侧面板里显示的动作，会将当前图片连同指令发送给 AI Mode。"))
+                     ? L10n.t("settings.tools.caption_text", "选中文字后可用。支持 {selection}（选中文字）和 {target_language}（目标语言）。")
+                     : L10n.t("settings.tools.caption_image", "选中图片或在标注编辑器中可用。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -46,7 +46,7 @@ struct ToolsSettingsTab: View {
             Section {
                 let customList = tools.customTools.filter { $0.target == selectedTarget }
                 if customList.isEmpty {
-                    Text(L10n.t("settings.tools.empty_custom", "还没有自定义工具。你可以新增常用 Prompt（如解释代码、润色、总结要点），或复制内置工具再修改。"))
+                    Text(L10n.t("settings.tools.empty_custom", "暂无自定义工具。可新建常用指令（如解释、总结、润色），或复制内置工具修改。"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -73,7 +73,7 @@ struct ToolsSettingsTab: View {
                     Label(L10n.t("settings.tools.add_custom", "新建自定义工具…"), systemImage: "plus")
                 }
             } header: {
-                Text(L10n.t("settings.tools.section_custom", "自定义 Prompt"))
+                Text(L10n.t("settings.tools.section_custom", "自定义工具"))
             }
         }
         .formStyle(.grouped)
@@ -150,14 +150,16 @@ private struct ToolRowView: View {
             }
             .labelsHidden()
             .frame(width: 98)
-            .help(L10n.t("settings.tools.model_help", "AI Mode 默认模型档位（若页面改版或账号未订阅将自动降级为默认模型）"))
+            .help(L10n.t("settings.tools.model_help", "模型选择"))
 
-            if !tool.isBuiltIn {
+            if !tool.isBuiltIn || (tool.target == .text
+                                   && tool.id != ToolDefinition.builtInTextTranslateID
+                                   && tool.id != ToolDefinition.builtInTextVisualizeID) {
                 Toggle("", isOn: Binding(get: { tool.isPinned }, set: { onTogglePinned($0) }))
                     .labelsHidden()
                     .toggleStyle(.switch)
                     .controlSize(.mini)
-                    .help(L10n.t("settings.tools.pin_help", "置顶到选区工具条（关闭时收进 ⋯ 菜单）"))
+                    .help(L10n.t("settings.tools.pin_help", "常驻工具条（关闭后收进 ⋯ 菜单）"))
             }
 
             Menu {
@@ -192,6 +194,7 @@ private struct ToolEditorSheet: View {
     @State private var icon: String
     @State private var promptTemplate: String
     @State private var model: AIModeModel
+    @State private var outputStyle: ToolOutputStyle
     @State private var isPinned: Bool
 
     private static let iconChoices = [
@@ -207,6 +210,7 @@ private struct ToolEditorSheet: View {
         _icon = State(initialValue: initial.icon)
         _promptTemplate = State(initialValue: initial.promptTemplate)
         _model = State(initialValue: initial.model)
+        _outputStyle = State(initialValue: initial.outputStyle)
         _isPinned = State(initialValue: initial.isPinned)
     }
 
@@ -242,16 +246,26 @@ private struct ToolEditorSheet: View {
                     }
                 }
 
-                Picker(L10n.t("settings.tools.model_label", "AI Mode 模型"), selection: $model) {
-                    ForEach(AIModeModel.allCases) { m in
-                        Text(m.displayName).tag(m)
+                if initial.target == .text {
+                    Picker(L10n.t("settings.tools.output_style_label", "结果样式"), selection: $outputStyle) {
+                        ForEach(ToolOutputStyle.allCases) { style in
+                            Text(style.displayName).tag(style)
+                        }
                     }
                 }
 
-                Toggle(L10n.t("settings.tools.pin_toggle", "置顶到选区工具条"), isOn: $isPinned)
+                if outputStyle == .aiMode {
+                    Picker(L10n.t("settings.tools.model_label", "AI Mode 模型"), selection: $model) {
+                        ForEach(AIModeModel.allCases) { m in
+                            Text(m.displayName).tag(m)
+                        }
+                    }
+                }
+
+                Toggle(L10n.t("settings.tools.pin_toggle", "常驻工具条"), isOn: $isPinned)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.t("settings.tools.prompt_label", "Prompt 模板"))
+                    Text(L10n.t("settings.tools.prompt_label", "指令内容"))
                         .font(.system(size: 12, weight: .medium))
                     TextEditor(text: $promptTemplate)
                         .font(.system(size: 12.5))
@@ -261,8 +275,8 @@ private struct ToolEditorSheet: View {
                                 .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5)
                         )
                     Text(initial.target == .text
-                         ? L10n.t("settings.tools.prompt_hint_text", "可用占位符：{selection}（选中文字）、{target_language}（目标翻译语言）。")
-                         : L10n.t("settings.tools.prompt_hint_image", "可用占位符：{target_language}（目标翻译语言）；图片会自动随指令一起发送。"))
+                         ? L10n.t("settings.tools.prompt_hint_text", "可用变量：{selection}（选中文字）、{target_language}（目标语言）。")
+                         : L10n.t("settings.tools.prompt_hint_image", "可用变量：{target_language}（目标语言）；图片会随指令一起发送。"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -281,6 +295,7 @@ private struct ToolEditorSheet: View {
                         target: initial.target,
                         promptTemplate: promptTemplate.trimmingCharacters(in: .whitespacesAndNewlines),
                         model: model,
+                        outputStyle: outputStyle,
                         isBuiltIn: false,
                         isPinned: isPinned
                     )
@@ -293,6 +308,6 @@ private struct ToolEditorSheet: View {
             }
         }
         .padding(18)
-        .frame(width: 460, height: 420)
+        .frame(width: 460, height: 450)
     }
 }

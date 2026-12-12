@@ -6,7 +6,7 @@ import Foundation
 // Google 走 translate_a/single?client=gtx 免 key 端点、LLM 走 OpenAI 兼容 chat/completions
 // 并剥掉 <think> 推理段。只借鉴思路,代码按各家官方 API 文档独立实现,未复制其源码。
 
-/// 用户可选的翻译引擎。
+/// 用户可选的翻译引擎（均输出纯文本一次性结果，不嵌套 AI Mode 网页）。
 public enum TranslationEngineKind: String, CaseIterable, Identifiable, Sendable {
     /// Apple 本机 Translation 框架(离线;macOS 15+)。
     case apple
@@ -14,15 +14,13 @@ public enum TranslationEngineKind: String, CaseIterable, Identifiable, Sendable 
     case google
     /// DeepL(需 key;`:fx` 结尾 = Free 端点)。
     case deepl
-    /// OpenAI 兼容的大模型接口(base URL + key + model + 可编辑 prompt)。
+    /// OpenAI 兼容的大模型接口(base URL + key + model + 可编辑指令)。
     case llm
-    /// Google AI 模式:不出纯文本,而是顶部一张只显示回答的 AI 模式网页卡。
-    case googleAIMode
 
     public var id: String { rawValue }
 
-    /// 是否产出纯文本(AI 模式出网页卡)。
-    public var producesText: Bool { self != .googleAIMode }
+    /// 是否产出纯文本。
+    public var producesText: Bool { true }
 
     /// 需要/可选 API key 的引擎在钥匙串里的账户名。
     var keychainAccount: String? {
@@ -30,7 +28,7 @@ public enum TranslationEngineKind: String, CaseIterable, Identifiable, Sendable 
         case .google: return "google"
         case .deepl: return "deepl"
         case .llm: return "llm"
-        case .apple, .googleAIMode: return nil
+        case .apple: return nil
         }
     }
 
@@ -39,8 +37,7 @@ public enum TranslationEngineKind: String, CaseIterable, Identifiable, Sendable 
         case .apple: return L10n.t("lookup.engine.apple", "Apple 本机翻译")
         case .google: return L10n.t("lookup.engine.google", "Google 翻译")
         case .deepl: return "DeepL"
-        case .llm: return L10n.t("lookup.engine.llm", "大模型(OpenAI 兼容)")
-        case .googleAIMode: return L10n.t("lookup.engine.ai_mode", "Google AI 模式")
+        case .llm: return L10n.t("lookup.engine.llm", "大模型（OpenAI 兼容）")
         }
     }
 }
