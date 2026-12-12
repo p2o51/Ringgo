@@ -1,5 +1,7 @@
 import AppKit
+import SwiftUI
 import Translation
+import WebKit
 import XCTest
 @testable import C2SAppKit
 
@@ -202,13 +204,54 @@ final class LookupLiveHarnessTests: XCTestCase {
         try capture("6-e2e-from-textedit.png")
     }
 
+    /// 设置页内容截图(Form 宿主 + 环境对象,与 TEMP 设置钩子 / 正式 Tab 的托管方式一致)。
+    func test6_SettingsPane() throws {
+        try runInApp { try await self.test6_SettingsPaneBody() }
+    }
+
+    private func test6_SettingsPaneBody() async throws {
+        let appSettings = SettingsStore()
+        let coordinator = AppCoordinator(settings: appSettings)
+        let view = Form { SelectionTranslateSettingsContent() }
+            .formStyle(.grouped)
+            .environmentObject(appSettings)
+            .environmentObject(coordinator)
+            .frame(width: 560, height: 980)
+        let window = NSWindow(contentRect: NSRect(x: 200, y: 100, width: 560, height: 980),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = NSHostingView(rootView: view)
+        window.orderFrontRegardless()
+        try await settle(1.0)
+        let url = outputDir.appendingPathComponent("7-settings-pane.png")
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        process.arguments = ["-x", "-o", "-l", String(window.windowNumber), url.path]
+        try process.run()
+        process.waitUntilExit()
+        window.orderOut(nil)
+    }
+
     // MARK: - 工具
+
+    /// 只清测试进程(xctest)自己的 WebKit 存储里 google 相关记录(与 Ringgo.app 的存储互不相干):
+    /// 匿名会话被打上「异常流量」标记后,后续请求会一直落到人机验证页。
+    private static var clearedGoogleData = false
+    private func clearTestProcessGoogleData() async {
+        guard !Self.clearedGoogleData else { return }
+        Self.clearedGoogleData = true
+        let store = WKWebsiteDataStore.default()
+        let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        let records = await store.dataRecords(ofTypes: types)
+        let google = records.filter { $0.displayName.contains("google") }
+        await store.removeData(ofTypes: types, for: google)
+    }
 
     /// WKWebView 的渲染更新(requestAnimationFrame / 首帧)靠真正的 NSApp 事件循环驱动;
     /// XCTest 默认不跑 NSApp.run(),网页会一直空白 → 场景放进 NSApp.run() 里执行。
     private func runInApp(_ scenario: @escaping @MainActor () async throws -> Void) throws {
         var failure: Error?
         Task { @MainActor in
+            await self.clearTestProcessGoogleData()
             do { try await scenario() } catch { failure = error }
             NSApp.stop(nil)
             NSApp.postEvent(NSEvent.otherEvent(with: .applicationDefined, location: .zero, modifierFlags: [],

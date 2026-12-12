@@ -52,7 +52,7 @@ public final class SelectionLookupController {
     // MARK: - 入口
 
     /// 读选区并展示;读不到就调用 `fallback`(回退圈选)。
-    /// 浮窗已开着时再按:有新选区 = 原地换内容,没有 = 关闭(开关语义)。
+    /// 浮窗已开着时再按:选区变了 = 原地换内容;没有选区或选区没变 = 关闭(开关语义)。
     func lookUp(pressedAt: ContinuousClock.Instant = .now, fallback: @escaping () -> Void) {
         guard !isReading else { return }
         guard SelectionReader.isAccessibilityTrusted else {
@@ -71,6 +71,12 @@ public final class SelectionLookupController {
                 return
             }
             let readTime = ContinuousClock.now - pressedAt
+            // 浮窗开着、选区没变 → 再按一次 = 关闭(开关语义);选区变了 = 原地换内容
+            if panelWasVisible, self.panelController.isVisible,
+               selection.text == self.selection?.text {
+                self.panelController.close()
+                return
+            }
             self.present(selection, pressedAt: pressedAt)
             self.metrics.selectionRead = readTime
             lookupLog.info("lookup: selection via \(selection.origin == .accessibility ? "AX" : "⌘C", privacy: .public) in \(Self.ms(readTime), privacy: .public)")

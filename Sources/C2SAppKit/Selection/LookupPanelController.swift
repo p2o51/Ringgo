@@ -294,8 +294,9 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
     // MARK: - NSWindowDelegate
 
     func windowDidEndLiveResize(_ notification: Notification) {
-        // 只有「窗口处于基准高度」时用户拖出的高度才是新的基准(收缩态拖高度不算)
-        if abs(panel.frame.height - layout.windowHeight) > 0.5 {
+        // 只有「窗口处于基准高度」(有展开的长卡 / 填满模式)时拖出的高度才是新基准;
+        // 收缩态拖高度不算,applyLayout 会把窗口收回内容高度
+        if abs(layout.windowHeight - layout.baseHeight) < 0.5 {
             layout.baseHeight = max(Self.minSize.height, panel.frame.height)
         }
         settings.panelSize = CGSize(width: panel.frame.width, height: layout.baseHeight)
