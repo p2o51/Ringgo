@@ -15,6 +15,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObjec
     public func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         coordinator.start()
+        // 文字识别预热(首次识别现编译模型要几十秒,见 OCRService.warmUp)
+        Task.detached(priority: .utility) { await OCRService.warmUp() }
         // 等菜单栏场景完成挂载后再抢前台，避免首次启动窗口一闪即失焦。
         DispatchQueue.main.async { [weak self] in
             self?.welcome.showForFirstLaunchIfNeeded()

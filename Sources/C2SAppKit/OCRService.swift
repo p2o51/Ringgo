@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreText
 import Foundation
 import Vision
 import os
@@ -84,6 +85,63 @@ public actor OCRService {
         }
     }
 
+    /// 启动预热:在后台用一张画着字的小图跑一次识别。
+    /// macOS 27.2.1 实测:每个进程第一次文字识别要现场编译模型,卡 45–80 秒
+    /// (日志 e5rt Code 13),之后每次 2–3 秒。不预热,用户第一次圈字就会一直转圈。
+    public nonisolated static func warmUp() async {
+        guard let image = warmUpImage() else { return }
+        let t0 = Date()
+        let context = DisplayContext(displayID: 0, screenFrame: .zero,
+                                     pointSize: CGSize(width: image.width, height: image.height),
+                                     pixelSize: CGSize(width: image.width, height: image.height), scale: 1)
+        let lines = recognizeLines(image: image, context: context)
+        log.notice("OCR 预热完成: \(lines.count, privacy: .public) 行, \(Date().timeIntervalSince(t0), format: .fixed(precision: 1), privacy: .public) 秒")
+    }
+
+    /// 预热用图:白底黑字两行(中英各一),足以让识别模型完整加载一遍。
+    private static func warmUpImage() -> CGImage? {
+        let size = CGSize(width: 480, height: 160)
+        guard let ctx = CGContext(data: nil, width: Int(size.width), height: Int(size.height),
+                                  bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.setFillColor(CGColor(gray: 1, alpha: 1))
+        ctx.fill(CGRect(origin: .zero, size: size))
+        let font = CTFontCreateWithName("PingFang SC" as CFString, 36, nil)
+        for (i, text) in ["Ringgo warm up", "圈一下就搜到了"].enumerated() {
+            let attr = NSAttributedString(string: text, attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(gray: 0, alpha: 1),
+            ])
+            let line = CTLineCreateWithAttributedString(attr)
+            ctx.textPosition = CGPoint(x: 24, y: 100 - CGFloat(i) * 64)
+            CTLineDraw(line, ctx)
+        }
+        return ctx.makeImage()
+    }
+
+    /// 本进程的文字识别改走 CPU(神经引擎失效后置位,见 recognizeLines)。
+    private static let cpuOnly = CPUOnlyFlag()
+
+    final class CPUOnlyFlag: @unchecked Sendable {
+        private let lock = NSLock()
+        private var flag = false
+        var value: Bool {
+            get { lock.lock(); defer { lock.unlock() }; return flag }
+            set { lock.lock(); flag = newValue; lock.unlock() }
+        }
+    }
+
+    /// 把请求的每个计算阶段都指到 CPU(拿不到设备列表就保持原样)。
+    private static func useCPU(_ request: VNRequest) {
+        guard let stages = try? request.supportedComputeStageDevices else { return }
+        for (stage, devices) in stages {
+            if let cpu = devices.first(where: { if case .cpu = $0 { return true } else { return false } }) {
+                request.setComputeDevice(cpu, for: stage)
+            }
+        }
+    }
+
     /// 高质量整数倍放大(补刀 OCR 用;失败返回 nil,调用方退回原图)。
     private static func scaled(_ image: CGImage, by factor: CGFloat) -> CGImage? {
         let width = Int(CGFloat(image.width) * factor)
@@ -119,13 +177,26 @@ public actor OCRService {
         // 自动检测开启时仅作提示,不限定语言集
         request.recognitionLanguages = ["zh-Hans", "zh-Hant", "en-US", "ja-JP", "ko-KR"]
 
-        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        // 神经引擎坏掉过(长时间运行后 E5RT 失败)就一直走 CPU,不再每次先撞一次错
+        if cpuOnly.value { useCPU(request) }
         do {
-            try handler.perform([request])
+            try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
         } catch {
-            // 签名不抛错:识别失败降级为"无词"(覆盖层自然走图搜路由),但留痕、不静默
+            // 进程跑久了(实测连续 8 天后),系统文字识别的神经网络引擎可能在本进程里失效:
+            // 之后每次都报 CRImageReaderError 1(底层 E5RT Code 13),新进程却一切正常。
+            // 改用 CPU 重试一次;成功就记住,本进程后续都走 CPU。
             log.error("OCR 识别失败: \(error.localizedDescription, privacy: .public)")
-            return []
+            guard !cpuOnly.value else { return [] }
+            useCPU(request)
+            do {
+                try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+                cpuOnly.value = true
+                log.notice("OCR 改用 CPU 后恢复")
+            } catch {
+                // 签名不抛错:识别失败降级为"无词"(覆盖层自然走图搜路由),但留痕、不静默
+                log.error("OCR CPU 重试也失败: \(error.localizedDescription, privacy: .public)")
+                return []
+            }
         }
 
         // 每个 observation:词级框(byWords;中文自然按 ~2 字块切,不假设"词")
