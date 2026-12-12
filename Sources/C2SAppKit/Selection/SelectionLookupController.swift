@@ -344,7 +344,6 @@ public final class SelectionLookupController {
     /// 没有辅助功能权限时每次都说明原因并给「打开辅助功能设置」,不再静默退回圈选
     /// (51 12-12:静默退回让 ⌥S 看起来和 ⌘⇧S 一样)。第一次额外弹系统授权提示,把 Ringgo 加进列表。
     private func handleMissingAccessibility(fallback: @escaping () -> Void) {
-        let firstTime = !settings.accessibilityExplained
         settings.accessibilityExplained = true
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
@@ -356,8 +355,9 @@ public final class SelectionLookupController {
         alert.addButton(withTitle: L10n.t("lookup.ax.cancel", "取消"))
         switch alert.runModal() {
         case .alertFirstButtonReturn:
-            // 第一次:系统授权提示会把 Ringgo 加进列表并自带「打开系统设置」;之后直接打开那一页。
-            if firstTime { SelectionReader.requestAccessibilityTrust() } else { Self.openAccessibilitySettings() }
+            // 让系统把当前这份 Ringgo 登记进列表(旧条目失效、被删掉后也能重新出现),再直接打开那一页。
+            SelectionReader.requestAccessibilityTrust()
+            Self.openAccessibilitySettings()
         case .alertSecondButtonReturn:
             fallback()
         default:
