@@ -1,5 +1,5 @@
 #!/bin/bash
-# 构建 Ringgo.app(SPM 可执行 + 手工组装 bundle + ad-hoc 签名;SPM 产物名仍为 C2S)
+# 构建 Ringgo.app(SPM 可执行 + 手工组装 bundle + 签名:有团队证书时 Developer ID,否则 ad-hoc;SPM 产物名仍为 C2S)
 # 用法: Scripts/build-app.sh [debug|release]
 #
 # release 产出通用二进制(arm64 + x86_64):早期版本只编译宿主架构(本机
@@ -11,14 +11,30 @@ cd "$(dirname "$0")/.."
 
 CONFIG="${1:-debug}"
 APP="build/Ringgo.app"
-SIGNING_MODE="${C2S_SIGNING_MODE:-local}"
+# 2026-12-12 51 同意:本机构建默认改用 Developer ID 签名(团队 M75T74PTC4)。
+# ad-hoc 签名下「辅助功能」等 TCC 授权按 cdhash 记,每次重打包都会失效(列表里显示已打开,
+# 实际 AXIsProcessTrusted() == false);Developer ID 的 designated requirement 绑定团队,换版不掉授权。
+# 没有这张证书的机器(其他贡献者)自动退回 ad-hoc 的 local 模式。
+TEAM_ID="M75T74PTC4"
+DEFAULT_IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null \
+  | sed -n "s/.*\"\(Developer ID Application: .*($TEAM_ID)\)\"/\1/p" | head -n 1)
+if [ -n "${C2S_SIGNING_MODE:-}" ]; then
+  SIGNING_MODE="$C2S_SIGNING_MODE"
+elif [ -n "$DEFAULT_IDENTITY" ]; then
+  SIGNING_MODE="developer-id"
+else
+  SIGNING_MODE="local"
+fi
 SIGN_IDENTITY="${C2S_SIGN_IDENTITY:-}"
+if [ "$SIGNING_MODE" = "developer-id" ] && [ -z "$SIGN_IDENTITY" ]; then
+  SIGN_IDENTITY="$DEFAULT_IDENTITY"
+fi
 
 # 在编译和覆盖现有 build/Ringgo.app 前先锁定签名模式，失败时不留下未签名候选包。
 if [ "$SIGNING_MODE" = "local" ]; then
   if [ -n "$SIGN_IDENTITY" ]; then
     echo "❌ 本机构建拒绝使用 C2S_SIGN_IDENTITY；请清除此变量。" >&2
-    echo "   Developer ID 仅允许通过 Scripts/release-developer-id.sh 使用。" >&2
+    echo "   要用 Developer ID 就不要设 C2S_SIGNING_MODE=local。" >&2
     exit 2
   fi
 elif [ "$SIGNING_MODE" = "developer-id" ]; then
@@ -45,6 +61,23 @@ if [ "$SIGNING_MODE" = "local" ] && [ -d "/Applications/Ringgo.app" ]; then
     echo "   请先告知用户；签名切换后不能承诺保留屏幕录制授权。" >&2
     exit 3
   fi
+fi
+
+# Developer ID 模式:已装的 Ringgo 必须已是同一团队签名,否则说明这是从 ad-hoc 切过来的第一次,
+# 需要用户重新授权一次所有权限 —— 必须显式 C2S_ALLOW_IDENTITY_SWITCH=1 才继续。
+if [ "$SIGNING_MODE" = "developer-id" ] && [ -d "/Applications/Ringgo.app" ] \
+   && [ "${C2S_ALLOW_IDENTITY_SWITCH:-0}" != "1" ]; then
+  INSTALLED_REQUIREMENT=$(codesign -dr - /Applications/Ringgo.app 2>&1 \
+    | sed -n 's/^designated => /designated => /p' || true)
+  case "$INSTALLED_REQUIREMENT" in
+    *"subject.OU] = $TEAM_ID"*|*"subject.OU] = \"$TEAM_ID\""*) ;;
+    *)
+      echo "❌ 现有 /Applications/Ringgo.app 不是团队 $TEAM_ID 的 Developer ID 签名,构建已停止。" >&2
+      echo "   requirement：${INSTALLED_REQUIREMENT:-无法读取}" >&2
+      echo "   切换签名后用户要重新授权屏幕录制/辅助功能/麦克风;确认过再用 C2S_ALLOW_IDENTITY_SWITCH=1。" >&2
+      exit 3
+      ;;
+  esac
 fi
 
 case "$(uname -m)" in
@@ -102,8 +135,7 @@ done
 # 否则 codesign 会把每次构建的 cdhash 当作身份，Screen Recording 的 TCC
 # 授权会在每次二进制变化后看似“已开启”却实际失效。
 #
-# Developer ID 只能由正式发布流水线显式选择，避免终端里残留的
-# C2S_SIGN_IDENTITY 让日常本机构建悄悄切换身份。
+# 有团队证书时默认走 Developer ID(见文件开头);上面的基线检查保证不会悄悄从 ad-hoc 切过来。
 # Hardened Runtime 的资源访问声明(麦克风、「照片」)两条签名线都要带,
 # 否则录屏开麦克风 / 实况照片写图库会被系统静默拒绝。
 ENTITLEMENTS="Resources/Ringgo.entitlements"
