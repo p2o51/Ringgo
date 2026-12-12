@@ -111,6 +111,7 @@ public enum QueryPromptMode: Equatable, Sendable {
     case translate
     case visualize
     case editImage
+    case custom(String)
 }
 
 /// 结果面板药丸里的模式 chip(nil = 普通搜索,无 chip)。

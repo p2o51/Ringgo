@@ -1,15 +1,16 @@
 import SwiftUI
+import C2SCore
 
 /// 选区迷你工具条(features/ui-style:选中文字/图片后出现在选区尾部附近)。
 /// 无输入框——搜索编辑在结果面板里;这里只有动作按钮:
-/// .text → [翻译][可视化],.image → [翻译][可视化][编辑](复制统一走 ⌘C)。
+/// .text → [翻译][可视化][置顶自定义…][⋯][截图], .image → [翻译][可视化][编辑][置顶自定义…][⋯][截图](复制统一走 ⌘C)。
 /// 视觉:横排胶囊 + Liquid Glass 背板 + hairline 描边 + 轻投影;中性色,不用光谱色。
 /// 摆位:调用方用 `estimatedSize(for:)` + `placement(selection:canvas:size:)` 计算
 /// top-left origin(覆盖层点坐标,左上原点)后直接放置;出现动画在组件内部。
 /// 触觉(Haptics.confirm)由调用方在回调里做,组件只回调。
 struct SelectionMiniToolbar: View {
     let kind: MiniToolbarKind
-    /// 当前 prompt 模式(= 面板 chip 的模式):对应按钮高亮(再点退出/重发)。
+    /// 当前 prompt 模式(= 面板 chip 的模式):对应按钮高亮(再点退出/恢复原搜索)。
     /// v3 起两键并存,整胶囊 accent 高亮会指代不明 → 改为按钮级 accent 前景高亮。
     var activeMode: QueryPromptMode?
     let reduceEffects: Bool
@@ -22,8 +23,12 @@ struct SelectionMiniToolbar: View {
     /// 编辑指令提交(nano banana);nil = 不显示编辑按钮。
     var onEditSubmit: ((String) -> Void)?
 
-    /// F24 📸(spec S8):当前选区落成完整截图产物(剪贴板+托盘+按设置落盘),
-    /// 覆盖层不退;与 ⌘C(只进剪贴板)分工。两种选区都有。nil = 不显示。
+    /// 用户自定义工具：前 2 个置顶展示在工具条上，其余收进「⋯」菜单。
+    var pinnedCustomTools: [ToolDefinition] = []
+    var overflowCustomTools: [ToolDefinition] = []
+    var onCustomTool: ((ToolDefinition) -> Void)?
+
+    /// F24 📸:退出覆盖层并把选区送进截图标注编辑器（带右侧搜索/AI 面板）。nil = 不显示。
     var onShoot: (() -> Void)?
 
     /// 「改选」chip(独立小胶囊,与动作胶囊隔开——语义是切换选区类型,不是操作):
@@ -130,9 +135,16 @@ struct SelectionMiniToolbar: View {
         .accessibilityLabel(L10n.t("minitoolbar.a11y", "选区工具条"))
     }
 
+    private var visiblePinnedTools: [ToolDefinition] {
+        Array(pinnedCustomTools.prefix(2))
+    }
+
+    private var menuOverflowTools: [ToolDefinition] {
+        Array(pinnedCustomTools.dropFirst(2)) + overflowCustomTools
+    }
+
     private var actionCapsule: some View {
-        // v3(2026-07-03):.text = [翻译][可视化],.image = [翻译][可视化][编辑];
-        // 复制按钮仍不回归(⌘C 直接复制文字/图片)
+        // v4:严格分文字工具与图片工具；支持用户自定义 Prompt 芯片与「⋯」溢出菜单；复制统一走 ⌘C
         HStack(spacing: 0) {
             switch kind {
             case .text:
@@ -145,7 +157,19 @@ struct SelectionMiniToolbar: View {
                     toolbarButton(icon: "chart.bar.xaxis", title: L10n.t("common.visualize", "可视化"),
                                   action: onVisualize, highlighted: activeMode == .visualize)
                 }
-                if onVisualize != nil, onShoot != nil { divider }
+                if let onCustomTool {
+                    ForEach(visiblePinnedTools) { tool in
+                        divider
+                        toolbarButton(icon: tool.icon, title: tool.name,
+                                      action: { onCustomTool(tool) },
+                                      highlighted: activeMode == .custom(tool.id))
+                    }
+                    if !menuOverflowTools.isEmpty {
+                        divider
+                        overflowToolsMenu(tools: menuOverflowTools, onPick: onCustomTool)
+                    }
+                }
+                if onShoot != nil { divider }
                 if let onShoot {
                     toolbarButton(icon: "camera", title: L10n.t("minitoolbar.shoot", "截图"),
                                   action: onShoot)
@@ -178,8 +202,20 @@ struct SelectionMiniToolbar: View {
                                       action: supersedingSwitch { editExpanded.wrappedValue = true },
                                       highlighted: activeMode == .editImage)
                     }
-                    // 📸 不 supersede「改选文字」:截图是旁路动作,不改变选区意图
-                    if onEditSubmit != nil, onShoot != nil { divider }
+                    if let onCustomTool {
+                        ForEach(visiblePinnedTools) { tool in
+                            divider
+                            toolbarButton(icon: tool.icon, title: tool.name,
+                                          action: supersedingSwitch { onCustomTool(tool) },
+                                          highlighted: activeMode == .custom(tool.id))
+                        }
+                        if !menuOverflowTools.isEmpty {
+                            divider
+                            overflowToolsMenu(tools: menuOverflowTools,
+                                              onPick: { tool in supersedingSwitch { onCustomTool(tool) }() })
+                        }
+                    }
+                    if onShoot != nil { divider }
                     if let onShoot {
                         toolbarButton(icon: "camera", title: L10n.t("minitoolbar.shoot", "截图"),
                                       action: onShoot)
@@ -363,6 +399,31 @@ struct SelectionMiniToolbar: View {
         onEditSubmit?(text)
     }
 
+    private func overflowToolsMenu(tools: [ToolDefinition],
+                                   onPick: @escaping (ToolDefinition) -> Void) -> some View {
+        Menu {
+            ForEach(tools) { tool in
+                Button {
+                    onPick(tool)
+                } label: {
+                    Label(tool.name, systemImage: tool.icon)
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: Metrics.fontSize, weight: .medium))
+                .foregroundStyle(.primary)
+                .padding(.horizontal, Metrics.buttonPaddingH)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(L10n.t("minitoolbar.more_tools", "更多工具"))
+        .accessibilityLabel(L10n.t("minitoolbar.more_tools", "更多工具"))
+    }
+
     /// 按钮之间的 hairline 竖分隔线(留出上下空隙,不顶到胶囊边)。
     private var divider: some View {
         Rectangle()
@@ -373,23 +434,29 @@ struct SelectionMiniToolbar: View {
 
     // MARK: - 摆位(纯静态函数,调用方定位用)
 
-    /// 估算尺寸:按 kind 的完整按钮集合估算(含「改选」chip;编辑展开时 chip 让位)。
-    /// 若某回调为 nil,实际渲染会窄于估算——工具条右缘略缩进,
-    /// 只是视觉右对齐略松,不影响「不相交/不出屏」保证。
-    static func estimatedSize(for kind: MiniToolbarKind, editExpanded: Bool = false) -> CGSize {
+    /// 估算尺寸:按 kind 的完整按钮集合估算(含「改选」chip 与自定义工具;编辑展开时 chip 让位)。
+    static func estimatedSize(for kind: MiniToolbarKind,
+                              editExpanded: Bool = false,
+                              pinnedCustomTools: [ToolDefinition] = [],
+                              hasOverflowMenu: Bool = false) -> CGSize {
+        let extraPinned = Array(pinnedCustomTools.prefix(2))
+        let extraWidth: CGFloat = extraPinned.reduce(0) { sum, tool in
+            sum + Metrics.hairline + buttonWidth(tool.name)
+        } + (hasOverflowMenu || pinnedCustomTools.count > 2 ? (Metrics.hairline + 34) : 0)
+
         let width: CGFloat
         switch kind {
-        case .text:  // [改选图片] [翻译][可视化][截图]
+        case .text:  // [改选图片] [翻译][可视化][自定义…][截图]
             width = switchToImageChipWidth + Metrics.paddingH * 2
                 + translateButtonWidth + visualizeButtonWidth + shootButtonWidth
-                + Metrics.hairline * 2
+                + Metrics.hairline * 2 + extraWidth
         case .image where editExpanded: // [编辑][指令输入][↑](chip 隐藏,📸 隐藏)
             width = Metrics.paddingH * 2 + editButtonWidth + Metrics.hairline
                 + Metrics.editFieldLeadingGap + Metrics.editFieldWidth + Metrics.editSubmitWidth
-        case .image: // [改选文字] [翻译][可视化][编辑][截图]
+        case .image: // [改选文字] [翻译][可视化][编辑][自定义…][截图]
             width = switchToTextChipWidth + Metrics.paddingH * 2
                 + translateButtonWidth + visualizeButtonWidth + editButtonWidth + shootButtonWidth
-                + Metrics.hairline * 3
+                + Metrics.hairline * 3 + extraWidth
         }
         return CGSize(width: width, height: Metrics.height)
     }

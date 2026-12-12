@@ -1,5 +1,4 @@
 import AppKit
-import Combine
 import SwiftUI
 import C2SCore
 
@@ -9,73 +8,102 @@ enum EditorAIPrompt {
     case visualize
 }
 
-/// S5 共享搜索面板(编辑器侧,单实例)。
+/// 编辑器右侧常驻搜索/AI 面板会话控制器（每个编辑器窗口独立一份，关窗即取消）。
 ///
-/// v2(2026-07-17 用户实测拍板):**原装面板,不做山寨**——宿主是一块透明
-/// 无边框浮窗,里面装圈选同款 `ResultSheetView`(同一套药丸/模式 chip/
-/// 双联详情屏/403 风控「登录 Google」恢复流;WKWebView dataStore = .default
-/// 持久,与圈选面板同一份 Google 登录态)。透明区域不吃点击(SwiftUI 命中
-/// 测试天然放行),视觉上就是「编辑器旁边浮着那块熟悉的手机屏」。
-///
-/// 会话边界(spec S5):每次发送 = 新 Lens 会话 + 重传当前压平画布;
-/// 面板内追问 = 同会话 multisearch;串图竞态用 staleVSRID + 上传 commit 双门拦截。
+/// 复用圈选同款 `ResultWebView`（同一 `.default()` 持久 Cookie 与登录态、403 风控恢复流、
+/// 首帧撤骨架），并在每次执行动作时把**含最新标注的压平画布**发往 Lens / AI Mode。
 @MainActor
-final class EditorSearchPanelController {
-
-    private let sheetModel = ResultSheetModel()
-    private let reduceEffects: () -> Bool
-
-    private final class EditorPanelWindow: NSWindow {
-        override var canBecomeKey: Bool { true } // borderless 要接住药丸输入
-    }
-    private var window: EditorPanelWindow?
-    private var detailSink: AnyCancellable?
-
-    /// 容器宽:面板 390 + 两侧 24 边距(ResultSheetView 的 panelSize 假设);
-    /// 详情屏展开时向左扩一块(双联手机屏)。
-    private static let baseWidth: CGFloat = 438
-    private static let detailExtraWidth: CGFloat = 404
-    private static let baseHeight: CGFloat = 893 // 390 × 19.5/9 + 边距,受屏高再钳
+final class EditorSearchSession: ObservableObject {
+    @Published var isVisible: Bool
+    @Published var activeToolID: String?
+    let sheetModel = ResultSheetModel()
 
     struct PendingPrompt {
         let query: String
         let pillText: String?
         let chip: QueryModeChip?
         let aiMode: Bool
+        let toolID: String?
     }
+
     private var pendingPrompt: PendingPrompt?
     private var lensAttempt = 0
     private var preparationGeneration = 0
     private var preparationTask: Task<Void, Never>?
-    /// 药丸缩略图 = 发出去的画布(与文字 query 对等的查询上下文)。
     private var lastThumbnail: CGImage?
-    /// 重试用(降采样 ≤1600:上传管线同尺寸,重发字节一致;不钉 5K 原图)。
-    private var lastRequest: (image: CGImage, prompt: PendingPrompt)?
-    /// 会话代际门(防串图):send() 记旧 vsrid;新上传的无 vsrid 页先到才开闸。
+    private var baseLensURL: URL?
+    private var lastRequest: (image: CGImage, prompt: PendingPrompt?)?
     private var staleVSRID: String?
     private var sawUploadCommit = false
 
-    init(reduceEffects: @escaping () -> Bool) {
-        self.reduceEffects = reduceEffects
+    init(initiallyVisible: Bool) {
+        self.isVisible = initiallyVisible
         sheetModel.onQuerySubmit = { [weak self] text in self?.submitFollowUp(text) }
         sheetModel.onPageURLChanged = { [weak self] url in self?.handlePageURL(url) }
         sheetModel.onLensBlocked = { [weak self] reason in self?.handleBlocked(reason) }
         sheetModel.onLensFailure = { [weak self] reason in self?.handleFailure(reason) }
-        sheetModel.onDismiss = { [weak self] in self?.closePanel() } // × = 收面板(非覆盖层语义)
-        // 双联详情屏:向左扩窗,右缘不动(面板停靠位不变)
-        detailSink = sheetModel.$detailURL
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] url in self?.adjustWidth(detailOpen: url != nil) }
+        sheetModel.onDismiss = { [weak self] in self?.isVisible = false }
+        sheetModel.onClearModeChip = { [weak self] in self?.returnToBaseLens() }
     }
 
-    // MARK: 发送(编辑器 AI 行三 chip / 提问框)
+    /// 纯 Lens 识图（无 prompt，查看以图搜图结果）。
+    func sendImageSearch(image: CGImage) {
+        activeToolID = nil
+        startUpload(image: image, prompt: nil)
+    }
 
-    func send(image: CGImage, query: String, pillText: String?,
-              chip: QueryModeChip?, aiMode: Bool, nextTo window: NSWindow?) {
-        let prompt = PendingPrompt(query: query, pillText: pillText, chip: chip, aiMode: aiMode)
+    /// 带 Prompt 的 AI Mode 动作（翻译 / 可视化 / 编辑 / 自定义图片工具 / 提问）。
+    func sendPrompt(image: CGImage,
+                    query: String,
+                    pillText: String?,
+                    chip: QueryModeChip?,
+                    aiMode: Bool,
+                    toolID: String?) {
+        // 真开关：若点击的是当前已激活的工具且已有 baseLensURL，则退回纯 Lens 结果
+        if let toolID, activeToolID == toolID, baseLensURL != nil {
+            returnToBaseLens()
+            return
+        }
+        activeToolID = toolID
+        let prompt = PendingPrompt(query: query, pillText: pillText, chip: chip,
+                                   aiMode: aiMode, toolID: toolID)
+        startUpload(image: image, prompt: prompt)
+    }
+
+    func returnToBaseLens() {
+        activeToolID = nil
+        pendingPrompt = nil
+        if let base = baseLensURL {
+            show(.web(base), query: nil, queryImage: lastThumbnail, chip: nil)
+        } else {
+            clear()
+        }
+    }
+
+    func clear() {
+        cancel()
+        activeToolID = nil
+        baseLensURL = nil
+        lastThumbnail = nil
+        lastRequest = nil
+        sheetModel.detailURL = nil
+        sheetModel.currentPageURL = nil
+        show(.hidden, query: nil, queryImage: nil, chip: nil)
+    }
+
+    func cancel() {
+        preparationGeneration += 1
+        preparationTask?.cancel()
+        preparationTask = nil
+        pendingPrompt = nil
+    }
+
+    private func startUpload(image: CGImage, prompt: PendingPrompt?) {
         staleVSRID = Self.vsrid(of: sheetModel.currentPageURL)
         sawUploadCommit = false
-        sheetModel.currentPageURL = nil // 新会话:旧 vsrid 作废(spec S5 会话安全)
+        baseLensURL = nil
+        sheetModel.currentPageURL = nil
+        sheetModel.detailURL = nil
         pendingPrompt = prompt
         lensAttempt += 1
         let attempt = lensAttempt
@@ -83,8 +111,8 @@ final class EditorSearchPanelController {
         let generation = preparationGeneration
         preparationTask?.cancel()
         lastThumbnail = nil
-        show(.loading(query: pillText), query: pillText, queryImage: nil)
-        present(nextTo: window)
+        show(.loading(query: prompt?.pillText), query: prompt?.pillText,
+             queryImage: nil, chip: prompt?.chip)
 
         preparationTask = Task.detached(priority: .userInitiated) { [weak self] in
             let processed = LensService.downscaled(
@@ -108,18 +136,19 @@ final class EditorSearchPanelController {
     private func finishPreparation(payload: LensUploadPayload,
                                    processed: CGImage,
                                    thumbnail: CGImage?,
-                                   prompt: PendingPrompt,
+                                   prompt: PendingPrompt?,
                                    generation: Int) {
         guard generation == preparationGeneration else { return }
         preparationTask = nil
         lastRequest = (processed, prompt)
         lastThumbnail = thumbnail
-        show(.lensUpload(payload), query: prompt.pillText, queryImage: thumbnail)
+        show(.lensUpload(payload), query: prompt?.pillText,
+             queryImage: thumbnail, chip: prompt?.chip)
     }
 
     private func failPreparation(_ error: Error,
                                  processed: CGImage,
-                                 prompt: PendingPrompt,
+                                 prompt: PendingPrompt?,
                                  generation: Int) {
         guard generation == preparationGeneration else { return }
         preparationTask = nil
@@ -128,10 +157,9 @@ final class EditorSearchPanelController {
         let message = (error as? LocalizedError)?.errorDescription
             ?? L10n.t("error.image_search_failed", "图像搜索失败,请重试。")
         show(.error(message: message, retry: { [weak self] in self?.retry() }, login: nil),
-             query: prompt.pillText, queryImage: lastThumbnail)
+             query: prompt?.pillText, queryImage: lastThumbnail, chip: prompt?.chip)
     }
 
-    /// OverlayWindowController.showResult 的编辑器版(loadToken 语义一致)。
     private func show(_ content: ResultContent, query: String?, queryImage: CGImage?,
                       chip: QueryModeChip? = nil) {
         sheetModel.loadToken &+= 1
@@ -141,18 +169,19 @@ final class EditorSearchPanelController {
         sheetModel.modeChip = chip
     }
 
-    // MARK: 会话状态机(F11 handleLensPageURL 的编辑器版 + 代际门)
-
     private func handlePageURL(_ url: URL?) {
         guard let url else { return }
         let vsrid = Self.vsrid(of: url)
         if vsrid == nil {
-            sawUploadCommit = true // 本次上传的 baseURL/重定向链先到 → 开闸
+            sawUploadCommit = true
             return
         }
-        if vsrid == staleVSRID { return } // 旧会话迟到页,丢弃
+        if vsrid == staleVSRID { return }
         guard sawUploadCommit || pendingPrompt == nil else { return }
         staleVSRID = nil
+        if baseLensURL == nil {
+            baseLensURL = url
+        }
         guard let pending = pendingPrompt,
               let multisearch = SearchURLBuilder.lensMultisearch(currentResultURL: url,
                                                                  text: pending.query,
@@ -163,26 +192,28 @@ final class EditorSearchPanelController {
              queryImage: lastThumbnail, chip: pending.chip)
     }
 
-    /// 药丸追问(spec S5):同会话 multisearch;无 vsrid 降级纯文字搜索。
-    /// 路由 = AppCoordinator.handleQuerySubmit 去掉 promptMode 的版本。
     private func submitFollowUp(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         pendingPrompt = nil
+        let targetURL = baseLensURL ?? sheetModel.currentPageURL
         if lastThumbnail != nil,
-           let base = sheetModel.currentPageURL,
-           let multisearch = SearchURLBuilder.lensMultisearch(currentResultURL: base, text: trimmed) {
-            show(.web(multisearch), query: trimmed, queryImage: lastThumbnail)
+           let base = targetURL,
+           let multisearch = SearchURLBuilder.lensMultisearch(currentResultURL: base,
+                                                              text: trimmed,
+                                                              aiMode: true) {
+            activeToolID = nil
+            show(.web(multisearch), query: trimmed, queryImage: lastThumbnail, chip: nil)
             return
         }
         guard let url = SearchURLBuilder.googleSearch(query: trimmed,
-                                                      viewport: CGSize(width: 390, height: 845))
+                                                      viewport: CGSize(width: 390, height: 760),
+                                                      aiMode: true)
         else { return }
-        show(.web(url), query: trimmed, queryImage: nil)
+        activeToolID = nil
+        show(.web(url), query: trimmed, queryImage: nil, chip: nil)
     }
 
-    /// 403 风控:原装恢复流——错误卡带「重试 / 登录 Google」,登录一次 cookie
-    /// 留存(与圈选面板同一 dataStore),根治(复刻 AppCoordinator.handleLensBlocked)。
     private func handleBlocked(_ reason: String) {
         show(.error(message: reason,
                     retry: { [weak self] in self?.retry() },
@@ -204,8 +235,7 @@ final class EditorSearchPanelController {
 
     private func retry() {
         guard let (image, prompt) = lastRequest else { return }
-        send(image: image, query: prompt.query, pillText: prompt.pillText,
-             chip: prompt.chip, aiMode: prompt.aiMode, nextTo: nil)
+        startUpload(image: image, prompt: prompt)
     }
 
     private static func vsrid(of url: URL?) -> String? {
@@ -213,63 +243,330 @@ final class EditorSearchPanelController {
         return URLComponents(url: url, resolvingAgainstBaseURL: false)?
             .queryItems?.first(where: { $0.name == "vsrid" })?.value
     }
+}
 
-    // MARK: 浮窗宿主(透明无边框;面板自带全部 chrome,空白区点击穿透)
+// MARK: - 编辑器右侧停靠搜索/AI 面板视图
 
-    private func present(nextTo editorWindow: NSWindow?) {
-        let panel = ensureWindow()
-        if let editorWindow {
-            let screen = editorWindow.screen?.visibleFrame
-                ?? NSScreen.main?.visibleFrame ?? .zero
-            let height = min(Self.baseHeight, screen.height)
-            // 右缘 = 编辑器右缘 + 面板宽(放不下贴屏右缘)
-            var x = editorWindow.frame.maxX + 8
-            if x + Self.baseWidth > screen.maxX { x = screen.maxX - Self.baseWidth }
-            x = max(screen.minX, x)
-            let y = min(editorWindow.frame.maxY, screen.maxY) - height
-            panel.setFrame(CGRect(x: x, y: max(screen.minY, y),
-                                  width: Self.baseWidth, height: height),
-                           display: true)
+/// 编辑器右侧停靠的 Ringgo 搜索/AI 面板（与圈选面板共用同一套搜索/AI 体验与 Cookie）。
+struct EditorInspectorPanelView: View {
+    @ObservedObject var session: EditorSearchSession
+    @ObservedObject var sheetModel: ResultSheetModel
+    @ObservedObject var tools: ToolsStore
+    let reduceEffects: Bool
+    var onSearchImage: () -> Void
+    var onRunTool: (ToolDefinition) -> Void
+    var onEditImage: (String) -> Void
+    var onAsk: (String) -> Void
+    var onCollapse: () -> Void
+
+    @State private var inputText = ""
+    @State private var editModeActive = false
+    @State private var webLoading = true
+
+    private var isHidden: Bool {
+        if case .hidden = sheetModel.content { return true }
+        return false
+    }
+
+    private var webSource: WebSource? {
+        switch sheetModel.content {
+        case .web(let url):
+            return .url(url, token: sheetModel.loadToken)
+        case .lensUpload(let payload):
+            return .lensUpload(html: payload.html, baseURL: payload.baseURL, token: payload.attempt)
+        default:
+            return nil
         }
-        panel.makeKeyAndOrderFront(nil)
     }
 
-    private func ensureWindow() -> EditorPanelWindow {
-        if let window { return window }
-        let w = EditorPanelWindow(contentRect: CGRect(x: 0, y: 0,
-                                                      width: Self.baseWidth,
-                                                      height: Self.baseHeight),
-                                  styleMask: .borderless,
-                                  backing: .buffered, defer: false)
-        w.isOpaque = false
-        w.backgroundColor = .clear
-        w.hasShadow = false // 面板自带投影
-        w.level = .floating
-        w.hidesOnDeactivate = false
-        w.isReleasedWhenClosed = false
-        w.isMovableByWindowBackground = false // 面板有自己的抓手条
-        w.contentView = NSHostingView(rootView: ResultSheetView(model: sheetModel,
-                                                                reduceEffects: reduceEffects()))
-        window = w
-        return w
+    private var isLensContent: Bool {
+        if case .lensUpload = sheetModel.content { return true }
+        return false
     }
 
-    /// 双联详情屏:窗体向左扩(右缘锚定,面板停靠位不动)。
-    private func adjustWidth(detailOpen: Bool) {
-        guard let window, window.isVisible else { return }
-        let targetWidth = Self.baseWidth + (detailOpen ? Self.detailExtraWidth : 0)
-        var frame = window.frame
-        guard frame.width != targetWidth else { return }
-        frame.origin.x = frame.maxX - targetWidth
-        frame.size.width = targetWidth
-        window.setFrame(frame, display: true, animate: !reduceEffects())
+    private var imageTools: [ToolDefinition] {
+        tools.tools(for: .image)
     }
 
-    private func closePanel() {
-        preparationGeneration += 1
-        preparationTask?.cancel()
-        preparationTask = nil
-        pendingPrompt = nil
-        window?.orderOut(nil)
+    var body: some View {
+        VStack(spacing: 0) {
+            headerBar
+            searchPill
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
+            toolChipsRow
+                .padding(.bottom, 8)
+            Divider()
+            contentBody
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(.regularMaterial)
+        .onChange(of: webSource) { _, source in
+            if source != nil { webLoading = true }
+        }
+    }
+
+    private var headerBar: some View {
+        HStack(spacing: 8) {
+            if sheetModel.detailURL != nil {
+                Button {
+                    sheetModel.detailURL = nil
+                } label: {
+                    Label(L10n.t("common.back", "返回"), systemImage: "chevron.left")
+                        .font(.system(size: 12, weight: .medium))
+                }
+                .buttonStyle(.plain)
+            } else {
+                Label(L10n.t("editor.panel.title", "搜索与 AI"), systemImage: "sparkles")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+
+            if !isHidden {
+                ConfirmOpenButton(
+                    urlProvider: { sheetModel.detailURL ?? sheetModel.currentPageURL },
+                    disabledReason: isLensContent
+                        ? L10n.t("result.lens_bound_reason", "Lens 结果与本面板会话绑定,外部浏览器打开会失效")
+                        : ((sheetModel.detailURL ?? sheetModel.currentPageURL) == nil
+                           ? L10n.t("result.page_not_loaded", "页面尚未加载") : nil),
+                    onOpened: {})
+            }
+
+            Button(action: onCollapse) {
+                Image(systemName: "sidebar.right")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 24, height: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(L10n.t("editor.panel.collapse", "收起搜索面板"))
+            .accessibilityLabel(L10n.t("editor.panel.collapse", "收起搜索面板"))
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 36)
+    }
+
+    private var searchPill: some View {
+        HStack(spacing: 7) {
+            Image(systemName: editModeActive ? "wand.and.stars" : "magnifyingglass")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(editModeActive ? Color.accentColor : .secondary)
+
+            if let chip = sheetModel.modeChip {
+                HStack(spacing: 3) {
+                    Image(systemName: chip.icon)
+                        .font(.system(size: 9.5, weight: .semibold))
+                    Text(chip.label)
+                        .font(.system(size: 10.5, weight: .medium))
+                    Button {
+                        editModeActive = false
+                        session.returnToBaseLens()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 8.5, weight: .bold))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L10n.t("result.clear_mode_chip", "退出当前工具模式"))
+                }
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .foregroundStyle(Color.white)
+                .background(Capsule().fill(Color.accentColor))
+                .fixedSize()
+            }
+
+            TextField(editModeActive
+                      ? L10n.t("common.edit_placeholder", "描述要怎么改这张图…")
+                      : L10n.t("editor.ai.placeholder", "问点什么，图和问题一起发出去…"),
+                      text: $inputText)
+                .textFieldStyle(.plain)
+                .font(.system(size: 13))
+                .onSubmit(submitInput)
+
+            Button {
+                NSApp.sendAction(Selector(("startDictation:")), to: nil, from: nil)
+            } label: {
+                Image(systemName: "mic.fill")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .help(L10n.t("bottombar.dictation_help", "听写(需在系统设置开启)"))
+            .accessibilityLabel(L10n.t("bottombar.dictation_a11y", "开始听写"))
+
+            let canSend = !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            Button(action: submitInput) {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 10.5, weight: .bold))
+                    .foregroundStyle(canSend ? Color.white : Color.secondary)
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(canSend ? Color.accentColor : Color.primary.opacity(0.08)))
+            }
+            .buttonStyle(.plain)
+            .disabled(!canSend)
+            .help(L10n.t("editor.ai.send", "发送"))
+            .accessibilityLabel(L10n.t("editor.ai.send", "发送"))
+        }
+        .padding(.horizontal, 11)
+        .frame(height: 36)
+        .background(Capsule().fill(.quaternary))
+    }
+
+    private var toolChipsRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                toolChip(
+                    icon: "viewfinder",
+                    title: L10n.t("editor.panel.visual_search", "识图"),
+                    active: !isHidden && session.activeToolID == nil && sheetModel.modeChip == nil && !editModeActive
+                ) {
+                    editModeActive = false
+                    onSearchImage()
+                }
+
+                ForEach(imageTools) { tool in
+                    let isEdit = tool.id == ToolDefinition.builtInImageEditID
+                    let isActive = isEdit ? (editModeActive || session.activeToolID == tool.id)
+                                          : (session.activeToolID == tool.id)
+                    toolChip(icon: tool.icon, title: tool.name, active: isActive) {
+                        if isEdit {
+                            editModeActive.toggle()
+                        } else {
+                            editModeActive = false
+                            onRunTool(tool)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+        }
+    }
+
+    private func toolChip(icon: String, title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 11, weight: active ? .semibold : .medium))
+                Text(title)
+                    .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .foregroundStyle(active ? AnyShapeStyle(Color.white) : AnyShapeStyle(.primary))
+            .background(Capsule().fill(active ? Color.accentColor : Color.primary.opacity(0.07)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func submitInput() {
+        let trimmed = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        inputText = ""
+        if editModeActive {
+            editModeActive = false
+            onEditImage(trimmed)
+        } else {
+            onAsk(trimmed)
+        }
+    }
+
+    @ViewBuilder
+    private var contentBody: some View {
+        if let detailURL = sheetModel.detailURL {
+            DetailPanel(
+                url: detailURL,
+                token: sheetModel.detailToken,
+                size: CGSize(width: 390, height: 600),
+                reduceEffects: reduceEffects,
+                onClose: { sheetModel.detailURL = nil },
+                onDismissOverlay: {}
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            switch sheetModel.content {
+            case .hidden:
+                idlePlaceholder
+            case .loading:
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .web, .lensUpload:
+                ZStack {
+                    if let source = webSource {
+                        ResultWebView(
+                            source: source,
+                            isLoading: $webLoading,
+                            onBlocked: isLensContent ? { sheetModel.onLensBlocked?($0) } : nil,
+                            onFailure: isLensContent ? { sheetModel.onLensFailure?($0) } : nil,
+                            onURLChange: { url in
+                                sheetModel.currentPageURL = url
+                                sheetModel.onPageURLChanged?(url)
+                            },
+                            onOpenDetail: { url in
+                                sheetModel.detailToken += 1
+                                sheetModel.detailURL = url
+                            },
+                            onOpenedInBrowser: {}
+                        )
+                    }
+                    if webLoading {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(.ultraThinMaterial)
+                            .transition(.opacity)
+                    }
+                }
+                .animation(.easeOut(duration: 0.12), value: webLoading)
+            case .error(let message, let retry, let login):
+                VStack(spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.system(size: 26))
+                        .foregroundStyle(Color(nsColor: .systemRed))
+                    Text(message)
+                        .font(.system(size: 13))
+                        .multilineTextAlignment(.center)
+                    HStack(spacing: 8) {
+                        if let retry {
+                            Button(L10n.t("common.retry", "重试"), action: retry)
+                                .buttonStyle(.borderedProminent)
+                        }
+                        if let login {
+                            Button(L10n.t("result.login_google", "登录 Google"), action: login)
+                                .buttonStyle(.bordered)
+                        }
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+
+    private var idlePlaceholder: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "sparkles.rectangle.stack")
+                .font(.system(size: 28, weight: .light))
+                .foregroundStyle(.secondary)
+            Text(L10n.t("editor.panel.idle_title", "对当前画布搜图、翻译或提问"))
+                .font(.system(size: 13, weight: .medium))
+            Text(L10n.t("editor.panel.idle_caption",
+                        "点上方「识图」「翻译」「可视化」或直接输入问题时，会自动带上你刚画的红框与标注。点击前不会上传图片。"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(L10n.t("editor.panel.start_visual_search", "用 Google Lens 识图")) {
+                onSearchImage()
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+            .padding(.top, 4)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

@@ -22,8 +22,14 @@ public final class ResultSheetModel: ObservableObject {
     /// 每次 showResult 递增:同 URL 的「新一次搜索」也要强制重新加载
     /// (只挡 SwiftUI 重绘风暴,不挡用户重复搜索)。
     @Published public var loadToken = 0
-    /// 面板右上 × 的动作:与 Esc 同义,退出整个覆盖层(不是只收面板)。
+    /// 面板右上 × 的动作:与 Esc 同义,退出整个覆盖层(独立窗时为关闭面板)。
     public var onDismiss: (() -> Void)?
+    /// 仅收起结果面板（保留冻屏覆盖层与当前选区，方便继续调框/换词）。
+    public var onCollapse: (() -> Void)?
+    /// 点击药丸内工具模式 chip 的 ×，退出当前工具模式回到普通搜索/基础识图。
+    public var onClearModeChip: (() -> Void)?
+    /// × 按钮的无障碍标签（区分「退出圈选」与「关闭面板」）。
+    public var dismissAccessibilityLabel: String?
     /// 自动换边:选区在右半屏 → 面板停靠左侧(false);手动拖过面板后不再自动换。
     @Published public var dockTrailing: Bool = true
     /// 本次覆盖层会话内用户是否手动拖动过面板(拖过 → 尊重手动位置)。
@@ -216,17 +222,30 @@ struct ResultSheetView: View {
                     onOpened: { model.onDismiss?() }) // 打开即退出覆盖层,浏览器就在眼前
                     .padding(.leading, 10)
                 Spacer()
-                Button {
-                    // 与 Esc 同义:退出整个覆盖层,不是只收面板(2026-07-03 用户拍板)
-                    model.onDismiss?()
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    if let onCollapse = model.onCollapse {
+                        Button(action: onCollapse) {
+                            Image(systemName: model.dockTrailing
+                                  ? "chevron.right.circle.fill" : "chevron.left.circle.fill")
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .help(L10n.t("result.collapse_help", "收起面板（保留圈选）"))
+                        .accessibilityLabel(L10n.t("result.collapse_a11y", "收起面板"))
+                    }
+                    Button {
+                        model.onDismiss?()
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help(model.dismissAccessibilityLabel ?? L10n.t("common.exit_selection", "退出圈选"))
+                    .accessibilityLabel(model.dismissAccessibilityLabel ?? L10n.t("common.exit_selection", "退出圈选"))
                 }
-                .buttonStyle(.plain)
                 .padding(.trailing, 10)
-                .accessibilityLabel(L10n.t("common.exit_selection", "退出圈选"))
             }
         }
         .frame(height: 30)
@@ -265,12 +284,21 @@ struct ResultSheetView: View {
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(.secondary)
             if let chip = model.modeChip {
-                // prompt 模式 chip(翻译/可视化/编辑):真实查询是 prompt+AI Mode,这里标示模式
+                // prompt 模式 chip(翻译/可视化/编辑/自定义工具):真实查询是 prompt+AI Mode,点 × 退回普通搜索
                 HStack(spacing: 4) {
                     Image(systemName: chip.icon)
                         .font(.system(size: 10, weight: .semibold))
                     Text(chip.label)
                         .font(.system(size: 11, weight: .medium))
+                    if let clear = model.onClearModeChip {
+                        Button(action: clear) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 8.5, weight: .bold))
+                        }
+                        .buttonStyle(.plain)
+                        .help(L10n.t("result.clear_mode_chip", "退出当前工具模式"))
+                        .accessibilityLabel(L10n.t("result.clear_mode_chip", "退出当前工具模式"))
+                    }
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)

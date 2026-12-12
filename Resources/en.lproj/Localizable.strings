@@ -26,8 +26,8 @@
 "common.edit_placeholder" = "Describe how to edit this image…";
 /* disabled translate button help */
 "common.needs_macos15" = "Requires macOS 15 or later";
-/* menu bar item that starts a selection */
-"menu.capture_now" = "Circle to Search";
+/* Menu bar primary action */
+"menu.capture_now" = "Circle Screen";
 /* menu bar warning item */
 "menu.needs_screen_permission" = "Screen Recording Required…";
 /* menu bar item */
@@ -36,8 +36,8 @@
 "menu.welcome_guide" = "Welcome Guide…";
 /* menu bar item */
 "menu.quit" = "Quit Ringgo";
-/* F20 menu bar item: enter screenshot overlay */
-"menu.shot_now" = "Screenshot";
+/* Menu bar shot action */
+"menu.shot_now" = "Quick Screenshot";
 /* F20 menu bar item: capture current screen directly */
 "menu.shot_fullscreen" = "Capture Full Screen";
 /* F20 alert body when Carbon registration fails for the shot hotkey */
@@ -154,12 +154,12 @@
 "editor.ai.ask" = "Ask";
 /* S5 editor AI row ask-field placeholder */
 "editor.ai.placeholder" = "Ask anything — sent together with the image…";
-/* S5 editor search panel window title (hidden but a11y) */
-"editor.panel.title" = "Search";
+/* Editor inspector header */
+"editor.panel.title" = "Search & AI";
 /* F23 pin window × / context menu */
 "pin.close" = "Close Pin";
-/* F23 pin context menu: open editor */
-"pin.annotate" = "Annotate…";
+/* F23 pin context menu */
+"pin.annotate" = "Annotate";
 /* F23 pin context menu */
 "pin.copy" = "Copy";
 /* F23 pin context menu */
@@ -642,3 +642,135 @@
 "tray.open_photos" = "View in Photos";
 /* F25 tray action / context menu for recordings */
 "tray.preview" = "Preview";
+/* Menu bar selection lookup */
+"menu.lookup_selection" = "Translate / Ask Selection";
+/* Menu bar open folder */
+"menu.open_screenshots_folder" = "Open Screenshots Folder…";
+/* Settings tab 1 */
+"settings.tab.general_hotkeys" = "General & Hotkeys";
+/* Settings tab 2 */
+"settings.tab.tools" = "Tools & Prompts";
+/* Settings tab 3 */
+"settings.tab.selection_translate" = "Selection & Translate";
+/* Settings tab 4 */
+"settings.tab.screenshot_tray" = "Screenshots & Tray";
+/* Settings tab 6 */
+"settings.tab.appearance_permissions" = "Appearance & Access";
+/* Settings general hotkeys section */
+"settings.general.section.hotkeys" = "Global Hotkeys";
+/* Settings editor section */
+"settings.shot.section.editor" = "Annotation Editor";
+/* Settings editor panel default toggle */
+"settings.shot.editor_panel_toggle" = "Show Search & AI panel by default in Editor";
+/* Settings editor panel caption */
+"settings.shot.editor_panel_caption" = "When enabled, opening the editor from the tray shows the Ringgo Search & AI panel on the right. You can collapse it anytime.";
+/* Settings accessibility detail */
+"settings.perm.ax_detail_unified" = "Used for reading selected text in other apps and Double-Shift trigger. Not needed for the main Circle hotkey.";
+/* Tools settings segmented picker */
+"settings.tools.kind_label" = "Applies To";
+/* Tools settings text segment */
+"settings.tools.kind_text" = "Text Tools";
+/* Tools settings image segment */
+"settings.tools.kind_image" = "Image Tools";
+/* Tools settings text caption */
+"settings.tools.caption_text" = "Actions shown for selected text. Supports {selection} and {target_language} variables.";
+/* Tools settings image caption */
+"settings.tools.caption_image" = "Actions shown for selected images and in the Editor panel. Sends the image with your prompt to AI Mode.";
+/* Tools built-in section */
+"settings.tools.section_builtin" = "Built-in Tools";
+/* Tools custom section */
+"settings.tools.section_custom" = "Custom Prompts";
+/* Tools empty state */
+"settings.tools.empty_custom" = "No custom tools yet. Add your own prompts (e.g. Explain Code, Polish, Summarize) or duplicate a built-in tool.";
+/* Tools add button */
+"settings.tools.add_custom" = "New Custom Tool…";
+/* Tools built-in badge */
+"settings.tools.builtin_badge" = "Built-in";
+/* Tools model tooltip */
+"settings.tools.model_help" = "Preferred AI Mode model (falls back to Default if unavailable).";
+/* Tools pin tooltip */
+"settings.tools.pin_help" = "Pin to selection toolbar (otherwise placed in ⋯ menu).";
+/* Tools duplicate menu item */
+"settings.tools.duplicate" = "Duplicate as Custom Tool";
+/* Tools delete menu item */
+"settings.tools.delete" = "Delete";
+/* Tool editor new title */
+"settings.tools.new_title" = "New Custom Tool";
+/* Tool editor edit title */
+"settings.tools.edit_title" = "Edit Custom Tool";
+/* Tool editor name */
+"settings.tools.name_label" = "Name";
+/* Tool editor icon */
+"settings.tools.icon_label" = "Icon";
+/* Tool editor model */
+"settings.tools.model_label" = "AI Mode Model";
+/* Tool editor pin toggle */
+"settings.tools.pin_toggle" = "Pin to selection toolbar";
+/* Tool editor prompt label */
+"settings.tools.prompt_label" = "Prompt Template";
+/* Tool editor prompt hint text */
+"settings.tools.prompt_hint_text" = "Placeholders: {selection} (selected text), {target_language} (target language).";
+/* Tool editor prompt hint image */
+"settings.tools.prompt_hint_image" = "Placeholder: {target_language}. The selected image is attached automatically.";
+/* Duplicated tool name suffix */
+"tools.copy_suffix" = " Copy";
+/* AI Mode model default */
+"tools.model.default" = "Default (4 Hydrogen)";
+/* AI Mode model hydrogen */
+"tools.model.hydrogen" = "4 Hydrogen (Everyday)";
+/* AI Mode model neon */
+"tools.model.neon" = "4 Neon (Deep Analysis)";
+/* AI Mode model carbon */
+"tools.model.carbon" = "4 Carbon (Complex)";
+/* Built-in text translate template */
+"tools.template.translate_text" = "Translate the following text to {target_language}:\n\n{selection}";
+/* Built-in text visualize template */
+"tools.template.visualize_text" = "Visualize the following content: generate a chart/diagram if suited for data or structure, or an image with nano banana if visual:\n\n{selection}";
+/* Built-in image translate template */
+"tools.template.translate_image" = "Translate all text in this image to {target_language}, preserving the original structure and order.";
+/* Built-in image visualize template */
+"tools.template.visualize_image" = "Visualize the content of this image as a clear chart/diagram or a newly generated visual with nano banana.";
+/* Built-in image edit template */
+"tools.template.edit_image" = "Edit this image using nano banana and generate the edited image directly. Instructions: {selection}";
+/* Editor toolbar toggle */
+"editor.panel.toggle" = "Search & AI Panel";
+/* Editor panel collapse tooltip */
+"editor.panel.collapse" = "Hide Search Panel";
+/* Editor panel expand tooltip */
+"editor.panel.expand" = "Show Search & AI Panel";
+/* Editor panel Lens chip */
+"editor.panel.visual_search" = "Lens";
+/* Editor panel idle title */
+"editor.panel.idle_title" = "Search, translate, or ask about this image";
+/* Editor panel idle caption */
+"editor.panel.idle_caption" = "Using Lens, Translate, Visualize, or asking a question sends the flattened image with your annotations. Nothing is uploaded until you click.";
+/* Editor panel idle primary button */
+"editor.panel.start_visual_search" = "Search with Google Lens";
+/* Editor Save As tooltip */
+"editor.save_as_help" = "Save As… (⌘⇧E)";
+/* Back button */
+"common.back" = "Back";
+/* Result sheet collapse tooltip */
+"result.collapse_help" = "Hide Panel (Keep Selection)";
+/* Result sheet collapse a11y */
+"result.collapse_a11y" = "Hide Panel";
+/* Clear mode chip button */
+"result.clear_mode_chip" = "Exit tool mode";
+/* Bottom toolbar promote session lang to global default */
+"bottombar.set_default_lang" = "Set \"%@\" as Default";
+/* Mini toolbar overflow menu */
+"minitoolbar.more_tools" = "More Tools";
+/* Recording stop dynamic tooltip */
+"record.stop_help_dynamic" = "Stop recording (or press %@ / click menu bar)";
+/* QR mailto action */
+"barcode.send_email" = "Mail";
+/* QR tel action */
+"barcode.call" = "Call";
+/* QR wifi subtitle */
+"barcode.wifi_password_ready" = "Wi-Fi Password";
+/* QR open wifi subtitle */
+"barcode.wifi_open" = "Open Network";
+/* QR wifi copy button */
+"barcode.copy_password" = "Copy Password";
+/* QR contact fallback title */
+"barcode.contact_card" = "Contact Card";

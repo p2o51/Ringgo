@@ -26,8 +26,8 @@
 "common.edit_placeholder" = "描述要怎么改这张图…";
 /* disabled translate button help */
 "common.needs_macos15" = "需要 macOS 15 或更高版本";
-/* menu bar item that starts a selection */
-"menu.capture_now" = "立即圈选";
+/* Menu bar primary action */
+"menu.capture_now" = "圈选屏幕";
 /* menu bar warning item */
 "menu.needs_screen_permission" = "需要屏幕录制权限…";
 /* menu bar item */
@@ -36,8 +36,8 @@
 "menu.welcome_guide" = "欢迎引导…";
 /* menu bar item */
 "menu.quit" = "退出 Ringgo";
-/* F20 menu bar item: enter screenshot overlay */
-"menu.shot_now" = "截图";
+/* Menu bar shot action */
+"menu.shot_now" = "快速截图";
 /* F20 menu bar item: capture current screen directly */
 "menu.shot_fullscreen" = "截取全屏";
 /* F20 alert body when Carbon registration fails for the shot hotkey */
@@ -123,7 +123,7 @@
 /* F22 bottom bar button when cropRect set */
 "editor.crop_reset" = "取消裁剪";
 /* F22 bottom bar tooltip */
-"editor.copy" = "拷贝";
+"editor.copy" = "复制";
 /* F22 bottom bar tooltip */
 "editor.share" = "分享…";
 /* F22 floating drag-out handle (grip icon drawn separately) */
@@ -154,14 +154,14 @@
 "editor.ai.ask" = "提问";
 /* S5 editor AI row ask-field placeholder */
 "editor.ai.placeholder" = "问点什么,图和问题一起发出去…";
-/* S5 editor search panel window title (hidden but a11y) */
-"editor.panel.title" = "搜索";
+/* Editor inspector header */
+"editor.panel.title" = "搜索与 AI";
 /* F23 pin window × / context menu */
 "pin.close" = "关闭钉图";
-/* F23 pin context menu: open editor */
-"pin.annotate" = "标注…";
 /* F23 pin context menu */
-"pin.copy" = "拷贝";
+"pin.annotate" = "标注";
+/* F23 pin context menu */
+"pin.copy" = "复制";
 /* F23 pin context menu */
 "pin.save" = "保存文件";
 /* F23 tray card 📌 tooltip */
@@ -642,3 +642,135 @@
 "tray.open_photos" = "在「照片」中查看";
 /* F25 tray action / context menu for recordings */
 "tray.preview" = "预览";
+/* Menu bar selection lookup */
+"menu.lookup_selection" = "划词翻译 / 问 AI";
+/* Menu bar open folder */
+"menu.open_screenshots_folder" = "打开截图文件夹…";
+/* Settings tab 1 */
+"settings.tab.general_hotkeys" = "通用与热键";
+/* Settings tab 2 */
+"settings.tab.tools" = "工具与 Prompt";
+/* Settings tab 3 */
+"settings.tab.selection_translate" = "划词与翻译";
+/* Settings tab 4 */
+"settings.tab.screenshot_tray" = "截图与托盘";
+/* Settings tab 6 */
+"settings.tab.appearance_permissions" = "外观与权限";
+/* Settings general hotkeys section */
+"settings.general.section.hotkeys" = "全局热键";
+/* Settings editor section */
+"settings.shot.section.editor" = "标注编辑器";
+/* Settings editor panel default toggle */
+"settings.shot.editor_panel_toggle" = "打开编辑器时默认展开右侧搜索/AI 面板";
+/* Settings editor panel caption */
+"settings.shot.editor_panel_caption" = "开启后，点左下角预览进入标注编辑器时，右侧会直接展示与圈选同款的搜索与 AI 工具面板；随时可在工具栏折叠。";
+/* Settings accessibility detail */
+"settings.perm.ax_detail_unified" = "用于「划词翻译 / 问 AI」读取其他应用选区及「双击 Shift 唤起」；圈选主热键不需要。";
+/* Tools settings segmented picker */
+"settings.tools.kind_label" = "适用内容";
+/* Tools settings text segment */
+"settings.tools.kind_text" = "文字工具";
+/* Tools settings image segment */
+"settings.tools.kind_image" = "图片工具";
+/* Tools settings text caption */
+"settings.tools.caption_text" = "选中文字时显示的动作，支持 {selection} 与 {target_language} 变量。";
+/* Tools settings image caption */
+"settings.tools.caption_image" = "选中图片或在标注编辑器右侧面板里显示的动作，会将当前图片连同指令发送给 AI Mode。";
+/* Tools built-in section */
+"settings.tools.section_builtin" = "内置工具";
+/* Tools custom section */
+"settings.tools.section_custom" = "自定义 Prompt";
+/* Tools empty state */
+"settings.tools.empty_custom" = "还没有自定义工具。你可以新增常用 Prompt（如解释代码、润色、总结要点），或复制内置工具再修改。";
+/* Tools add button */
+"settings.tools.add_custom" = "新建自定义工具…";
+/* Tools built-in badge */
+"settings.tools.builtin_badge" = "内置";
+/* Tools model tooltip */
+"settings.tools.model_help" = "AI Mode 默认模型档位（若页面改版或账号未订阅将自动降级为默认模型）";
+/* Tools pin tooltip */
+"settings.tools.pin_help" = "置顶到选区工具条（关闭时收进 ⋯ 菜单）";
+/* Tools duplicate menu item */
+"settings.tools.duplicate" = "复制为自定义工具";
+/* Tools delete menu item */
+"settings.tools.delete" = "删除";
+/* Tool editor new title */
+"settings.tools.new_title" = "新建自定义工具";
+/* Tool editor edit title */
+"settings.tools.edit_title" = "编辑自定义工具";
+/* Tool editor name */
+"settings.tools.name_label" = "名称";
+/* Tool editor icon */
+"settings.tools.icon_label" = "图标";
+/* Tool editor model */
+"settings.tools.model_label" = "AI Mode 模型";
+/* Tool editor pin toggle */
+"settings.tools.pin_toggle" = "置顶到选区工具条";
+/* Tool editor prompt label */
+"settings.tools.prompt_label" = "Prompt 模板";
+/* Tool editor prompt hint text */
+"settings.tools.prompt_hint_text" = "可用占位符：{selection}（选中文字）、{target_language}（目标翻译语言）。";
+/* Tool editor prompt hint image */
+"settings.tools.prompt_hint_image" = "可用占位符：{target_language}（目标翻译语言）；图片会自动随指令一起发送。";
+/* Duplicated tool name suffix */
+"tools.copy_suffix" = "（副本）";
+/* AI Mode model default */
+"tools.model.default" = "默认（4 Hydrogen）";
+/* AI Mode model hydrogen */
+"tools.model.hydrogen" = "4 Hydrogen（日常）";
+/* AI Mode model neon */
+"tools.model.neon" = "4 Neon（深入分析）";
+/* AI Mode model carbon */
+"tools.model.carbon" = "4 Carbon（复杂任务）";
+/* Built-in text translate template */
+"tools.template.translate_text" = "将下面的文字翻译成{target_language}:\n\n{selection}";
+/* Built-in text visualize template */
+"tools.template.visualize_text" = "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n{selection}";
+/* Built-in image translate template */
+"tools.template.translate_image" = "请把这张图片里的所有文字翻译成{target_language},按原文的结构和顺序输出译文。";
+/* Built-in image visualize template */
+"tools.template.visualize_image" = "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。";
+/* Built-in image edit template */
+"tools.template.edit_image" = "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:{selection}";
+/* Editor toolbar toggle */
+"editor.panel.toggle" = "搜索与 AI 面板";
+/* Editor panel collapse tooltip */
+"editor.panel.collapse" = "收起搜索面板";
+/* Editor panel expand tooltip */
+"editor.panel.expand" = "展开搜索与 AI 面板";
+/* Editor panel Lens chip */
+"editor.panel.visual_search" = "识图";
+/* Editor panel idle title */
+"editor.panel.idle_title" = "对当前画布搜图、翻译或提问";
+/* Editor panel idle caption */
+"editor.panel.idle_caption" = "点上方「识图」「翻译」「可视化」或直接输入问题时，会自动带上你刚画的红框与标注。点击前不会上传图片。";
+/* Editor panel idle primary button */
+"editor.panel.start_visual_search" = "用 Google Lens 识图";
+/* Editor Save As tooltip */
+"editor.save_as_help" = "另存为…（⌘⇧E）";
+/* Back button */
+"common.back" = "返回";
+/* Result sheet collapse tooltip */
+"result.collapse_help" = "收起面板（保留圈选）";
+/* Result sheet collapse a11y */
+"result.collapse_a11y" = "收起面板";
+/* Clear mode chip button */
+"result.clear_mode_chip" = "退出当前工具模式";
+/* Bottom toolbar promote session lang to global default */
+"bottombar.set_default_lang" = "将「%@」设为默认";
+/* Mini toolbar overflow menu */
+"minitoolbar.more_tools" = "更多工具";
+/* Recording stop dynamic tooltip */
+"record.stop_help_dynamic" = "停止录制（也可按 %@ 或点状态栏）";
+/* QR mailto action */
+"barcode.send_email" = "发邮件";
+/* QR tel action */
+"barcode.call" = "呼叫";
+/* QR wifi subtitle */
+"barcode.wifi_password_ready" = "Wi-Fi 密码";
+/* QR open wifi subtitle */
+"barcode.wifi_open" = "开放网络";
+/* QR wifi copy button */
+"barcode.copy_password" = "复制密码";
+/* QR contact fallback title */
+"barcode.contact_card" = "联系人名片";

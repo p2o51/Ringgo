@@ -26,8 +26,8 @@
 "common.edit_placeholder" = "この画像の編集内容を入力…";
 /* disabled translate button help */
 "common.needs_macos15" = "macOS 15 以降が必要です";
-/* menu bar item that starts a selection */
-"menu.capture_now" = "かこって検索";
+/* Menu bar primary action */
+"menu.capture_now" = "画面を囲んで検索";
 /* menu bar warning item */
 "menu.needs_screen_permission" = "画面収録の許可が必要です…";
 /* menu bar item */
@@ -36,8 +36,8 @@
 "menu.welcome_guide" = "ようこそガイド…";
 /* menu bar item */
 "menu.quit" = "Ringgo を終了";
-/* F20 menu bar item: enter screenshot overlay */
-"menu.shot_now" = "スクリーンショット";
+/* Menu bar shot action */
+"menu.shot_now" = "クイックスクリーンショット";
 /* F20 menu bar item: capture current screen directly */
 "menu.shot_fullscreen" = "全画面を撮影";
 /* F20 alert body when Carbon registration fails for the shot hotkey */
@@ -154,12 +154,12 @@
 "editor.ai.ask" = "質問";
 /* S5 editor AI row ask-field placeholder */
 "editor.ai.placeholder" = "質問を入力 — 画像と一緒に送信されます…";
-/* S5 editor search panel window title (hidden but a11y) */
-"editor.panel.title" = "検索";
+/* Editor inspector header */
+"editor.panel.title" = "検索・AI";
 /* F23 pin window × / context menu */
 "pin.close" = "ピンを閉じる";
-/* F23 pin context menu: open editor */
-"pin.annotate" = "注釈…";
+/* F23 pin context menu */
+"pin.annotate" = "注釈";
 /* F23 pin context menu */
 "pin.copy" = "コピー";
 /* F23 pin context menu */
@@ -642,3 +642,135 @@
 "tray.open_photos" = "「写真」で表示";
 /* F25 tray action / context menu for recordings */
 "tray.preview" = "プレビュー";
+/* Menu bar selection lookup */
+"menu.lookup_selection" = "選択テキストを翻訳 / AIに質問";
+/* Menu bar open folder */
+"menu.open_screenshots_folder" = "スクリーンショットフォルダを開く…";
+/* Settings tab 1 */
+"settings.tab.general_hotkeys" = "一般・ショートカット";
+/* Settings tab 2 */
+"settings.tab.tools" = "ツール・プロンプト";
+/* Settings tab 3 */
+"settings.tab.selection_translate" = "選択・翻訳";
+/* Settings tab 4 */
+"settings.tab.screenshot_tray" = "スクリーンショット";
+/* Settings tab 6 */
+"settings.tab.appearance_permissions" = "外観・権限";
+/* Settings general hotkeys section */
+"settings.general.section.hotkeys" = "グローバルショートカット";
+/* Settings editor section */
+"settings.shot.section.editor" = "注釈エディタ";
+/* Settings editor panel default toggle */
+"settings.shot.editor_panel_toggle" = "エディタ起動時に検索・AIパネルを表示";
+/* Settings editor panel caption */
+"settings.shot.editor_panel_caption" = "オンにすると、エディタを開いたときに右側に検索・AIパネルが表示されます。ツールバーからいつでも折りたためます。";
+/* Settings accessibility detail */
+"settings.perm.ax_detail_unified" = "他アプリの選択テキスト取得とShift 2回押しに使用します。メインの囲み検索には不要です。";
+/* Tools settings segmented picker */
+"settings.tools.kind_label" = "対象";
+/* Tools settings text segment */
+"settings.tools.kind_text" = "テキストツール";
+/* Tools settings image segment */
+"settings.tools.kind_image" = "画像ツール";
+/* Tools settings text caption */
+"settings.tools.caption_text" = "テキスト選択時に表示されるアクション。{selection} と {target_language} 変数に対応。";
+/* Tools settings image caption */
+"settings.tools.caption_image" = "画像選択時やエディタ右パネルに表示され、画像と指示をAI Modeへ送信します。";
+/* Tools built-in section */
+"settings.tools.section_builtin" = "組み込みツール";
+/* Tools custom section */
+"settings.tools.section_custom" = "カスタムプロンプト";
+/* Tools empty state */
+"settings.tools.empty_custom" = "カスタムツールはまだありません。よく使うプロンプトを追加するか、組み込みツールを複製して編集できます。";
+/* Tools add button */
+"settings.tools.add_custom" = "カスタムツールを作成…";
+/* Tools built-in badge */
+"settings.tools.builtin_badge" = "組み込み";
+/* Tools model tooltip */
+"settings.tools.model_help" = "使用するAI Modeモデル（利用不可の場合はデフォルトにフォールバック）。";
+/* Tools pin tooltip */
+"settings.tools.pin_help" = "ツールバーに固定（オフ時は ⋯ メニューに収納）。";
+/* Tools duplicate menu item */
+"settings.tools.duplicate" = "カスタムツールとして複製";
+/* Tools delete menu item */
+"settings.tools.delete" = "削除";
+/* Tool editor new title */
+"settings.tools.new_title" = "カスタムツールを作成";
+/* Tool editor edit title */
+"settings.tools.edit_title" = "カスタムツールを編集";
+/* Tool editor name */
+"settings.tools.name_label" = "名前";
+/* Tool editor icon */
+"settings.tools.icon_label" = "アイコン";
+/* Tool editor model */
+"settings.tools.model_label" = "AI Mode モデル";
+/* Tool editor pin toggle */
+"settings.tools.pin_toggle" = "選択ツールバーに固定";
+/* Tool editor prompt label */
+"settings.tools.prompt_label" = "プロンプトテンプレート";
+/* Tool editor prompt hint text */
+"settings.tools.prompt_hint_text" = "変数：{selection}（選択テキスト）、{target_language}（翻訳先言語）。";
+/* Tool editor prompt hint image */
+"settings.tools.prompt_hint_image" = "変数：{target_language}。選択した画像は自動で添付されます。";
+/* Duplicated tool name suffix */
+"tools.copy_suffix" = "（コピー）";
+/* AI Mode model default */
+"tools.model.default" = "デフォルト（4 Hydrogen）";
+/* AI Mode model hydrogen */
+"tools.model.hydrogen" = "4 Hydrogen（標準）";
+/* AI Mode model neon */
+"tools.model.neon" = "4 Neon（詳細分析）";
+/* AI Mode model carbon */
+"tools.model.carbon" = "4 Carbon（高度な処理）";
+/* Built-in text translate template */
+"tools.template.translate_text" = "次のテキストを{target_language}に翻訳してください:\n\n{selection}";
+/* Built-in text visualize template */
+"tools.template.visualize_text" = "次の内容を視覚化してください。データや構造なら図表を、情景ならnano bananaで画像を生成してください:\n\n{selection}";
+/* Built-in image translate template */
+"tools.template.translate_image" = "この画像内のすべてのテキストを元の構成・順序を保って{target_language}に翻訳してください。";
+/* Built-in image visualize template */
+"tools.template.visualize_image" = "この画像の内容を図表やnano bananaによる新しいビジュアルで分かりやすく視覚化してください。";
+/* Built-in image edit template */
+"tools.template.edit_image" = "nano bananaを使ってこの画像を編集し、結果を直接生成してください。指示: {selection}";
+/* Editor toolbar toggle */
+"editor.panel.toggle" = "検索・AIパネル";
+/* Editor panel collapse tooltip */
+"editor.panel.collapse" = "検索パネルを隠す";
+/* Editor panel expand tooltip */
+"editor.panel.expand" = "検索・AIパネルを表示";
+/* Editor panel Lens chip */
+"editor.panel.visual_search" = "画像検索";
+/* Editor panel idle title */
+"editor.panel.idle_title" = "この画像を検索・翻訳・AIに質問";
+/* Editor panel idle caption */
+"editor.panel.idle_caption" = "上のツールや質問を使うと、注釈を含めた現在の画像を送信します。操作するまでアップロードされません。";
+/* Editor panel idle primary button */
+"editor.panel.start_visual_search" = "Google Lensで検索";
+/* Editor Save As tooltip */
+"editor.save_as_help" = "別名で保存… (⌘⇧E)";
+/* Back button */
+"common.back" = "戻る";
+/* Result sheet collapse tooltip */
+"result.collapse_help" = "パネルを閉じる（選択を保持）";
+/* Result sheet collapse a11y */
+"result.collapse_a11y" = "パネルを閉じる";
+/* Clear mode chip button */
+"result.clear_mode_chip" = "ツールモードを終了";
+/* Bottom toolbar promote session lang to global default */
+"bottombar.set_default_lang" = "「%@」をデフォルトにする";
+/* Mini toolbar overflow menu */
+"minitoolbar.more_tools" = "その他のツール";
+/* Recording stop dynamic tooltip */
+"record.stop_help_dynamic" = "録画を停止（%@ またはメニューバーでも停止可能）";
+/* QR mailto action */
+"barcode.send_email" = "メール";
+/* QR tel action */
+"barcode.call" = "通話";
+/* QR wifi subtitle */
+"barcode.wifi_password_ready" = "Wi-Fi パスワード";
+/* QR open wifi subtitle */
+"barcode.wifi_open" = "オープンネットワーク";
+/* QR wifi copy button */
+"barcode.copy_password" = "パスワードをコピー";
+/* QR contact fallback title */
+"barcode.contact_card" = "連絡先カード";

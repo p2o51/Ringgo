@@ -4,14 +4,12 @@ import SwiftUI
 import C2SCore
 
 /// F9 二维码结果卡片(ui-style §4.5):挂在选区迷你工具条按钮行**下方**。
-/// - URL:书签样式(预览图 + 标题 + host),**整卡单击 → 默认浏览器打开并退出圈选**。
-///   单击(非两段确认):点卡片同时退出覆盖层、露出浏览器,不存在「浏览器在覆盖层背后」的迷失。
-/// - 文本(Wi-Fi/名片/纯文本…):截断解码原文 + 「复制」(复制全文)。
-/// 固定尺寸(≤ 工具条宽)以稳定摆位;`.toolbarGlass` 玻璃底,呼应工具条族。
+/// 支持网址（书签预览 + 默认浏览器打开）、邮件（打开邮件 App）、电话（拨号/呼叫）、
+/// Wi-Fi（一键复制密码）、名片（显示姓名 + 复制）与纯文本。
 struct BarcodeResultCard: View {
     let result: BarcodeResult
     let reduceEffects: Bool
-    /// URL 卡打开浏览器后调用(退出覆盖层)。
+    /// 外部打开动作完成后调用(退出覆盖层)。
     var onOpened: () -> Void = {}
 
     /// 固定宽 ≤ 图片工具条宽(约 330pt):组合摆位时不撑宽、不左移右对齐基准。
@@ -21,14 +19,165 @@ struct BarcodeResultCard: View {
 
     /// 当前卡片高度(供 OverlayRootView 组合摆位估算)。
     static func height(for result: BarcodeResult) -> CGFloat {
-        if case .url = result.content { return urlHeight }
-        return textHeight
+        switch result.content {
+        case .url: return urlHeight
+        case .email, .phone, .wifi, .contact, .text: return textHeight
+        }
     }
 
     var body: some View {
         switch result.content {
-        case .url(let url): URLCard(url: url, reduceEffects: reduceEffects, onOpened: onOpened)
-        case .text(let text): TextCard(payload: text)
+        case .url(let url):
+            URLCard(url: url, reduceEffects: reduceEffects, onOpened: onOpened)
+        case .email(let address, let url):
+            ActionIntentCard(
+                icon: "envelope.fill",
+                title: address,
+                actionLabel: L10n.t("barcode.send_email", "发邮件"),
+                url: url,
+                onOpened: onOpened
+            )
+        case .phone(let number, let url):
+            ActionIntentCard(
+                icon: "phone.fill",
+                title: number,
+                actionLabel: L10n.t("barcode.call", "呼叫"),
+                url: url,
+                onOpened: onOpened
+            )
+        case .wifi(let ssid, let password, _):
+            CopyIntentCard(
+                icon: "wifi",
+                title: ssid,
+                subtitle: password != nil
+                    ? L10n.t("barcode.wifi_password_ready", "Wi-Fi 密码")
+                    : L10n.t("barcode.wifi_open", "开放网络"),
+                copyValue: password ?? ssid,
+                copyTitle: password != nil
+                    ? L10n.t("barcode.copy_password", "复制密码")
+                    : L10n.t("barcode.copy", "复制")
+            )
+        case .contact(let name, let raw):
+            CopyIntentCard(
+                icon: "person.crop.rectangle",
+                title: name ?? L10n.t("barcode.contact_card", "联系人名片"),
+                subtitle: nil,
+                copyValue: raw,
+                copyTitle: L10n.t("barcode.copy", "复制")
+            )
+        case .text(let text):
+            TextCard(payload: text)
+        }
+    }
+}
+
+// MARK: - 系统意图直达卡（邮件 / 电话）
+
+private struct ActionIntentCard: View {
+    let icon: String
+    let title: String
+    let actionLabel: String
+    let url: URL
+    var onOpened: () -> Void
+
+    var body: some View {
+        Button {
+            NSWorkspace.shared.open(url)
+            Haptics.confirm()
+            onOpened()
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Color.accentColor)
+                Text(title)
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 4) {
+                    Text(actionLabel)
+                        .font(.system(size: 12, weight: .medium))
+                    Image(systemName: "arrow.up.forward.app")
+                        .font(.system(size: 11.5, weight: .medium))
+                }
+                .foregroundStyle(Color.accentColor)
+                .fixedSize()
+            }
+            .padding(.horizontal, 12)
+            .frame(width: BarcodeResultCard.cardWidth, height: BarcodeResultCard.textHeight)
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .cardChrome()
+        .accessibilityLabel(L10n.f("barcode.card_a11y", "二维码:%@", title))
+    }
+}
+
+// MARK: - 结构化复制卡（Wi-Fi / 联系人名片）
+
+private struct CopyIntentCard: View {
+    let icon: String
+    let title: String
+    let subtitle: String?
+    let copyValue: String
+    let copyTitle: String
+
+    @State private var copied = false
+    @State private var resetTask: Task<Void, Never>?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button(action: copy) {
+                HStack(spacing: 4) {
+                    Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                        .font(.system(size: 11.5, weight: .medium))
+                    Text(copied ? L10n.t("barcode.copied", "已复制") : copyTitle)
+                        .font(.system(size: 12, weight: .medium))
+                }
+                .foregroundStyle(copied ? AnyShapeStyle(Color.green) : AnyShapeStyle(Color.accentColor))
+                .fixedSize()
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12)
+        .frame(width: BarcodeResultCard.cardWidth, height: BarcodeResultCard.textHeight)
+        .cardChrome()
+        .onDisappear { resetTask?.cancel() }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(L10n.f("barcode.card_a11y", "二维码:%@", title))
+    }
+
+    private func copy() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(copyValue, forType: .string)
+        Haptics.confirm()
+        copied = true
+        resetTask?.cancel()
+        resetTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard !Task.isCancelled else { return }
+            copied = false
         }
     }
 }
@@ -180,9 +329,6 @@ private extension View {
 
 // MARK: - 链接预览抓取(LinkPresentation)
 
-/// 抓 URL 的书签元数据(标题 + 预览图)。**一次真实联网请求**:向二维码指向的
-/// 服务器发请求 —— 只对 http/https 发起(分类已保证)、超时 8s、离场即取消。
-/// completion 与图片加载回调都在**后台线程**,必须 hop 回主线程再写 @Published。
 @MainActor
 final class LinkPreviewLoader: ObservableObject {
     @Published var title: String?
@@ -191,13 +337,12 @@ final class LinkPreviewLoader: ObservableObject {
 
     private var provider: LPMetadataProvider?
 
-    /// 一次性:LPMetadataProvider 同实例重复 startFetching 会崩,故 provider 非 nil 即跳过。
     func load(_ url: URL) {
         guard provider == nil else { return }
         let provider = LPMetadataProvider()
         provider.timeout = 8
         self.provider = provider
-        provider.startFetchingMetadata(for: url) { metadata, error in
+        provider.startFetchingMetadata(for: url) { [weak self] metadata, error in
             guard let metadata, error == nil else {
                 Task { @MainActor [weak self] in self?.isLoading = false }
                 return
@@ -209,7 +354,7 @@ final class LinkPreviewLoader: ObservableObject {
                 Task { @MainActor [weak self] in self?.isLoading = false }
                 return
             }
-            imageProvider.loadObject(ofClass: NSImage.self) { object, _ in
+            imageProvider.loadObject(ofClass: NSImage.self) { [weak self] object, _ in
                 let image = object as? NSImage
                 Task { @MainActor [weak self] in
                     self?.image = image

@@ -34,7 +34,7 @@ public final class SettingsWindowController: NSObject, ObservableObject, NSWindo
             window.contentViewController = host
         } else {
             window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 560, height: 430),
+                contentRect: NSRect(x: 0, y: 0, width: 600, height: 480),
                 styleMask: [.titled, .closable, .miniaturizable],
                 backing: .buffered,
                 defer: false

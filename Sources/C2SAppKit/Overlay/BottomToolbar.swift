@@ -9,10 +9,12 @@ struct BottomToolbar: View {
     let containerWidth: CGFloat
     let languages: [TranslationLanguageOption]
     let currentTarget: TranslationLanguageOption
+    let isSessionLanguageOverridden: Bool
     let translationAvailable: Bool
     let reduceEffects: Bool
     var onSubmitQuestion: (String) -> Void
     var onPickTarget: (TranslationLanguageOption) -> Void
+    var onSetDefaultTarget: ((TranslationLanguageOption) -> Void)?
     var onTranslate: () -> Void
     var onStartDictation: () -> Void
 
@@ -127,6 +129,28 @@ struct BottomToolbar: View {
                     }
                 }
                 .frame(maxHeight: 120)
+            }
+            if isSessionLanguageOverridden, let onSetDefaultTarget {
+                Divider()
+                Button {
+                    onSetDefaultTarget(currentTarget)
+                    menuVisible = false
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "pin.fill")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(Color.accentColor)
+                        Text(L10n.f("bottombar.set_default_lang", "将「%@」设为默认", currentTarget.displayName))
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(Color.accentColor)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .contentShape(RoundedRectangle(cornerRadius: 8))
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(6)

@@ -6,9 +6,11 @@ import C2SCore
 /// - 原生统一工具栏(NSHostingView 场景桥接 .toolbars):红绿灯与工具同一行,
 ///   去掉旧版「空标题栏 + 工具行 + AI 行」三层叠;macOS 26 自动得到 Liquid Glass。
 /// - 颜色/粗细收进一个样式钮(弹出面板),工具栏在窄窗口下也不溢出。
-/// - 画布底部三组悬浮玻璃控件:缩放 · AI(翻译/可视化/提问)· 导出(拖出/分享/钉图/拷贝)。
+/// - 画布底部两组悬浮玻璃控件:缩放 · 导出(拖出/分享/钉图/复制)；搜索/AI 统一停靠右侧面板（可折叠）。
 struct EditorRootView: View {
     @ObservedObject var model: EditorModel
+    @ObservedObject var searchSession: EditorSearchSession
+    @ObservedObject var tools: ToolsStore
     let reduceEffects: Bool
     var onDone: () -> Void = {}
     var onSaveAs: () -> Void = {}
@@ -18,14 +20,14 @@ struct EditorRootView: View {
     var provideDragFileURL: () -> URL? = { nil }
     /// F23 钉图:当前画布(含未 Done 标注)钉成置顶浮窗。
     var onPin: () -> Void = {}
-    /// S5 AI 一次性动作(翻译整图/可视化):压平画布进共享搜索面板。
-    var onAIPrompt: (EditorAIPrompt) -> Void = { _ in }
-    /// S5 提问:整图 + 问题(F11 整屏提问同机制)。
+    /// 右侧面板：纯 Lens 识图 / 运行图片工具 / Nano Banana 编辑 / 提问。
+    var onSearchImage: () -> Void = {}
+    var onRunImageTool: (ToolDefinition) -> Void = { _ in }
+    var onEditImage: (String) -> Void = { _ in }
     var onAsk: (String) -> Void = { _ in }
+    /// 切换右侧搜索面板显隐（manager 同步调整窗口宽）。
+    var onToggleSearchPanel: () -> Void = {}
 
-    /// S5 提问框。
-    @State private var askText = ""
-    @FocusState private var askFocused: Bool
     @State private var stylePopoverShown = false
 
     /// 文本编辑态焦点(中途插入的 TextField 不会自动成 first responder,
@@ -37,11 +39,33 @@ struct EditorRootView: View {
     private static let canvasInsets = EdgeInsets(top: 28, leading: 36, bottom: 84, trailing: 36)
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            canvasArea
-            floatingControls
+        HStack(spacing: 0) {
+            ZStack(alignment: .bottom) {
+                canvasArea
+                floatingControls
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(EditorBackdrop().ignoresSafeArea())
+
+            if searchSession.isVisible {
+                Divider()
+                EditorInspectorPanelView(
+                    session: searchSession,
+                    sheetModel: searchSession.sheetModel,
+                    tools: tools,
+                    reduceEffects: reduceEffects,
+                    onSearchImage: onSearchImage,
+                    onRunTool: onRunImageTool,
+                    onEditImage: onEditImage,
+                    onAsk: onAsk,
+                    onCollapse: onToggleSearchPanel
+                )
+                .frame(width: 390)
+                .transition(reduceEffects ? .opacity : .move(edge: .trailing).combined(with: .opacity))
+            }
         }
-        .background(EditorBackdrop().ignoresSafeArea())
+        .animation(reduceEffects ? .easeOut(duration: 0.14) : .spring(response: 0.28, dampingFraction: 0.88),
+                   value: searchSession.isVisible)
         .toolbar { editorToolbar }
         .disabled(model.isExporting)
         .onChange(of: model.editingTextID) { _, editing in
@@ -77,7 +101,15 @@ struct EditorRootView: View {
             styleButton
         }
         ToolbarItemGroup(placement: .primaryAction) {
+            Button(action: onToggleSearchPanel) {
+                Label(L10n.t("editor.panel.toggle", "搜索与 AI 面板"),
+                      systemImage: "sidebar.right")
+            }
+            .help(searchSession.isVisible
+                  ? L10n.t("editor.panel.collapse", "收起搜索面板")
+                  : L10n.t("editor.panel.expand", "展开搜索与 AI 面板"))
             Button(L10n.t("editor.save_as", "另存为…")) { onSaveAs() }
+                .help(L10n.t("editor.save_as_help", "另存为…（⌘⇧E）"))
             Button(action: onDone) {
                 if model.isExporting {
                     ProgressView().controlSize(.small)
@@ -397,8 +429,6 @@ struct EditorRootView: View {
 
     private func beginGesture(at start: CGPoint) {
         model.commitTextEditing()
-        // 点画布 = 离开提问框:否则焦点一直留在框里,退格/⌘Z 会被当成打字
-        askFocused = false
         if model.tool == .select {
             let hit = model.document.hitTest(at: start, tolerance: model.hitTolerance(zoom: zoom))
             if let hit {
@@ -492,23 +522,17 @@ struct EditorRootView: View {
                width: abs(a.x - b.x), height: abs(a.y - b.y))
     }
 
-    // MARK: - 底部悬浮控件(缩放 · AI · 导出)
+    // MARK: - 底部悬浮控件(缩放 · 导出；搜索/AI 已合并至右侧面板)
 
     private var floatingControls: some View {
-        ZStack(alignment: .bottom) {
-            HStack(alignment: .bottom, spacing: 8) {
-                zoomCapsule
-                if model.document.cropRect != nil {
-                    Button(L10n.t("editor.crop_reset", "取消裁剪")) { model.setCrop(nil) }
-                        .buttonStyle(EditorCapsuleButtonStyle())
-                }
-                Spacer(minLength: 0)
-                exportCapsule
+        HStack(alignment: .bottom, spacing: 8) {
+            zoomCapsule
+            if model.document.cropRect != nil {
+                Button(L10n.t("editor.crop_reset", "取消裁剪")) { model.setCrop(nil) }
+                    .buttonStyle(EditorCapsuleButtonStyle())
             }
-            // 中间的 AI 条让开两侧控件,窗口窄时自己收窄输入框
-            aiCapsule
-                .frame(maxWidth: 440)
-                .padding(.horizontal, 214)
+            Spacer(minLength: 0)
+            exportCapsule
         }
         .padding(.horizontal, 14)
         .padding(.bottom, 14)
@@ -537,55 +561,6 @@ struct EditorRootView: View {
         .editorFloatingGlass()
     }
 
-    private var aiCapsule: some View {
-        HStack(spacing: 2) {
-            EditorIconButton(systemImage: "translate",
-                             label: L10n.t("editor.ai.translate", "翻译整图")) {
-                onAIPrompt(.translate)
-            }
-            EditorIconButton(systemImage: "chart.bar.xaxis",
-                             label: L10n.t("common.visualize", "可视化")) {
-                onAIPrompt(.visualize)
-            }
-            Rectangle()
-                .fill(Color.primary.opacity(0.14))
-                .frame(width: 0.5, height: 18)
-                .padding(.horizontal, 4)
-            TextField(L10n.t("editor.ai.placeholder", "问点什么,图和问题一起发出去…"),
-                      text: $askText)
-                .textFieldStyle(.plain)
-                .font(.system(size: 12.5))
-                .focused($askFocused)
-                .onSubmit(submitAsk)
-                .accessibilityLabel(L10n.t("editor.ai.ask", "提问"))
-            let canSend = !askText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            Button(action: submitAsk) {
-                Image(systemName: "arrow.up")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(canSend ? Color.white : Color.secondary)
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(canSend ? Color.accentColor : Color.primary.opacity(0.08)))
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .disabled(!canSend)
-            .help(L10n.t("editor.ai.send", "发送"))
-            .accessibilityLabel(L10n.t("editor.ai.send", "发送"))
-            .animation(.easeOut(duration: 0.15), value: canSend)
-        }
-        .padding(.leading, 3)
-        .padding(.trailing, 5)
-        .padding(.vertical, 3)
-        .editorFloatingGlass()
-    }
-
-    private func submitAsk() {
-        let text = askText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
-        onAsk(text)
-        askText = ""
-    }
-
     private var exportCapsule: some View {
         HStack(spacing: 2) {
             EditorDragMePill(provideFileURL: provideDragFileURL)
@@ -593,7 +568,7 @@ struct EditorRootView: View {
                 .fill(Color.primary.opacity(0.14))
                 .frame(width: 0.5, height: 18)
                 .padding(.horizontal, 3)
-            // 角标顺序对齐 spec S4:📤 分享 · 📌 钉图 · ⧉ 拷贝
+            // 角标顺序对齐 spec S4:📤 分享 · 📌 钉图 · ⧉ 复制
             GeometryReader { geo in
                 EditorIconButton(systemImage: "square.and.arrow.up",
                                  label: L10n.t("editor.share", "分享…")) {
@@ -603,7 +578,7 @@ struct EditorRootView: View {
             .frame(width: 28, height: 28)
             EditorIconButton(systemImage: "pin", label: L10n.t("editor.pin", "钉在屏幕上"),
                              action: onPin)
-            EditorIconButton(systemImage: "doc.on.doc", label: L10n.t("editor.copy", "拷贝"),
+            EditorIconButton(systemImage: "doc.on.doc", label: L10n.t("editor.copy", "复制"),
                              action: onCopy)
         }
         .padding(3)

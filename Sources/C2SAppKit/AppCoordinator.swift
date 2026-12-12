@@ -70,6 +70,10 @@ public final class AppCoordinator: ObservableObject {
     /// 当前圈图的 Lens 会话结果页 URL(带 vsrid;新搜索时清空)。
     /// 图片可视化/编辑在它之上 multisearch,绝不能用上一张图的旧会话。
     private var lensSessionURL: URL?
+    /// 当前圈图的初始纯 Lens 识图结果页 URL（未叠 prompt 前的基线，供图片工具开关退出时还原）。
+    private var baseLensURL: URL?
+    /// 划词翻译 / 问 AI 入口钩子（供划词模块注册；nil 时平滑回退到圈选屏幕）。
+    public var onLookupSelection: (() -> Void)?
     /// 药丸缩略图:圈出的图的查询上下文(与文字 query 对等),错误卡/重试期间保留。
     private var lastLensThumbnail: CGImage?
     private var lensAttempt = 0
@@ -129,8 +133,17 @@ public final class AppCoordinator: ObservableObject {
             }
     }
 
-    /// 菜单栏「立即圈选」。
+    /// 菜单栏「圈选屏幕」。
     public func captureNow() { handle(.menuBar) }
+
+    /// 菜单栏「划词翻译 / 问 AI」：有划词模块回调时调用之，否则平滑退回圈选屏幕。
+    public func lookupSelectionNow() {
+        if let onLookupSelection {
+            onLookupSelection()
+        } else {
+            captureNow()
+        }
+    }
 
     /// F20 菜单栏「截图」/ `c2s://shot`。
     public func shotNow() { handle(.shotMenu) }
@@ -352,9 +365,11 @@ public final class AppCoordinator: ObservableObject {
         cb.onLensPageURL = { [weak self] url in self?.handleLensPageURL(url) }
         cb.onToggleTranslateSelection = { [weak self] in self?.toggleSelectionTranslation() }
         cb.onToggleVisualizeSelection = { [weak self] in self?.toggleSelectionVisualization() }
-        cb.onTranslateImage = { [weak self] in self?.translateImageSelection() }
-        cb.onVisualizeImage = { [weak self] in self?.visualizeImageSelection() }
+        cb.onTranslateImage = { [weak self] in self?.toggleImageTranslation() }
+        cb.onVisualizeImage = { [weak self] in self?.toggleImageVisualization() }
         cb.onSubmitImageEdit = { [weak self] text in self?.performImageEdit(instruction: text) }
+        cb.onCustomTool = { [weak self] tool in self?.toggleCustomTool(tool) }
+        cb.onClearPromptMode = { [weak self] in self?.clearPromptMode() }
         cb.onShootSelection = { [weak self] rect in self?.shootSelection(overlayRect: rect) }
         cb.onFocusedOCR = { [weak self] rect in
             await self?.focusedOCR(overlayRect: rect) ?? []
@@ -367,9 +382,10 @@ public final class AppCoordinator: ObservableObject {
         cb.onDismiss = { [weak self] in self?.dismissOverlay() }
         overlay.present(capture: result,
                         callbacks: cb,
+                        tools: settings.tools,
                         reduceEffects: settings.reduceEffects,
                         translationTargetCode: settings.translationTargetCode,
-                        onPickTranslationTarget: { [weak self] code in
+                        onSetDefaultTranslationTarget: { [weak self] code in
                             self?.settings.translationTargetCode = code
                         })
 
@@ -602,6 +618,7 @@ public final class AppCoordinator: ObservableObject {
         pendingLensPrompt = nil
         promptMode = nil
         lensSessionURL = nil
+        baseLensURL = nil
         overlay.dismiss(immediate: immediate)
         phase = .idle
         tray.restoreAfterCapture() // 幂等;shot 会话期间被压住的托盘在此恢复
@@ -621,6 +638,7 @@ public final class AppCoordinator: ObservableObject {
         lastLensThumbnail = nil
         pendingLensPrompt = nil
         lensSessionURL = nil
+        baseLensURL = nil
         promptMode = nil // 普通搜索 = 退出 prompt 模式
         guard let url = search.textSearchURL(query: q, viewport: overlay.viewportSize) else { return }
         overlay.showResult(.web(url), query: q)
@@ -677,26 +695,80 @@ public final class AppCoordinator: ObservableObject {
         overlay.showResult(.web(url), query: text, chip: Self.visualizeChip)
     }
 
-    /// 迷你工具条「翻译」(图片选区,一次性动作):当前 Lens 会话 multisearch
-    /// 挂翻译 prompt + AI Mode,Gemini 把图里的文字翻成目标语言(与文字翻译同一设置)。
-    /// 不设 promptMode:后续在搜索框输入 = 同会话 AI Mode 追问(multisearch 路由)。
-    private func translateImageSelection() {
+    /// 迷你工具条「翻译」（图片选区，与文字一致的真开关）：
+    /// 开启 = 当前 Lens 会话 multisearch + AI Mode 翻译图内文字；再点 = 退回原始 Lens 识图结果。
+    private func toggleImageTranslation() {
+        if promptMode == .translate {
+            returnToBaseLensResult()
+            return
+        }
         let targetName = currentTranslationTargetName()
         let prompt = L10n.f("prompt.translate_image",
                             "请把这张图片里的所有文字翻译成%@,按原文的结构和顺序输出译文。", targetName)
+        promptMode = .translate
         fireLensPrompt(prompt, pillText: nil,
                        chip: QueryModeChip(mode: .translate, icon: "translate",
                                            label: L10n.f("chip.translate", "翻译 · %@", targetName)),
                        aiMode: true)
     }
 
-    /// 迷你工具条「可视化」(图片选区,一次性动作):当前 Lens 会话 multisearch
-    /// 挂可视化 prompt + AI Mode(图随会话参数保留,Gemini 能看到圈出的图)。
-    /// 不设 promptMode:后续在搜索框输入 = 同会话 AI Mode 追问(multisearch 路由)。
-    private func visualizeImageSelection() {
+    /// 迷你工具条「可视化」（图片选区，真开关）：开启 = AI Mode 可视化；再点 = 退回原始 Lens 结果。
+    private func toggleImageVisualization() {
+        if promptMode == .visualize {
+            returnToBaseLensResult()
+            return
+        }
         let prompt = L10n.t("prompt.visualize_image",
                             "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。")
+        promptMode = .visualize
         fireLensPrompt(prompt, pillText: nil, chip: Self.visualizeChip, aiMode: true)
+    }
+
+    /// 运行自定义文字或图片工具（同样遵循真开关语义）。
+    private func toggleCustomTool(_ tool: ToolDefinition) {
+        let mode = QueryPromptMode.custom(tool.id)
+        if promptMode == mode {
+            clearPromptMode()
+            return
+        }
+        let targetName = currentTranslationTargetName()
+        let chip = QueryModeChip(mode: mode, icon: tool.icon, label: tool.name)
+        switch tool.target {
+        case .text:
+            guard let text = lastTextQuery, !text.isEmpty else { return }
+            let prompt = tool.renderPrompt(selection: text, targetLanguage: targetName)
+            guard let url = SearchURLBuilder.googleSearch(query: prompt,
+                                                          viewport: overlay.viewportSize,
+                                                          aiMode: true) else { return }
+            promptMode = mode
+            overlay.showResult(.web(url), query: text, chip: chip)
+        case .image:
+            let prompt = tool.renderPrompt(selection: "", targetLanguage: targetName)
+            promptMode = mode
+            fireLensPrompt(prompt, pillText: nil, chip: chip, aiMode: true)
+        }
+    }
+
+    /// 退出当前工具模式（点药丸 modeChip × 或再次点击已激活工具）：
+    /// 文字选区退回普通搜索；图片选区退回原始 Lens 识图结果。
+    private func clearPromptMode() {
+        if lastImageSearchRect != nil {
+            returnToBaseLensResult()
+        } else if let text = lastTextQuery, !text.isEmpty {
+            performTextSearch(text)
+        } else {
+            promptMode = nil
+        }
+    }
+
+    private func returnToBaseLensResult() {
+        promptMode = nil
+        pendingLensPrompt = nil
+        if let base = baseLensURL {
+            overlay.showResult(.web(base), query: nil, queryImage: lastLensThumbnail, chip: nil)
+        } else if let rect = lastImageSearchRect {
+            performImageSearch(overlayRect: rect)
+        }
     }
 
     /// 编辑指令提交(v4,2026-07-03:迷你工具条「编辑」旁的内联输入框回车;
@@ -741,6 +813,9 @@ public final class AppCoordinator: ObservableObject {
     }
 
     private func currentTranslationTargetName() -> String {
+        if phase == .overlayActive {
+            return TranslationLanguageOption.option(for: overlay.activeTranslationTargetCode).displayName
+        }
         let code = settings.translationTargetCode.isEmpty
             ? (TranslationLanguageOption.menuOptions().first?.id ?? "en")
             : settings.translationTargetCode
@@ -755,24 +830,34 @@ public final class AppCoordinator: ObservableObject {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         switch promptMode {
-        case .translate:
-            // 翻译模式:编辑药丸原文后回车 = 重译新文本(模式保持)
+        case .translate where lastImageSearchRect == nil:
+            // 文字翻译模式:编辑药丸原文后回车 = 重译新文本(模式保持)
             performSelectionTranslation(of: trimmed)
             return
-        case .visualize:
-            // 可视化模式(文字):编辑原文后回车 = 重新可视化(模式保持)
+        case .visualize where lastImageSearchRect == nil:
+            // 文字可视化模式:编辑原文后回车 = 重新可视化(模式保持)
             performSelectionVisualization(of: trimmed)
             return
+        case .custom(let id) where lastImageSearchRect == nil:
+            if let tool = settings.tools.tool(id: id) {
+                lastTextQuery = trimmed
+                promptMode = nil
+                toggleCustomTool(tool)
+                return
+            }
         case .editImage:
             // 编辑模式(图片):回车 = 以新指令对原图重新编辑(模式保持)
             performImageEdit(instruction: trimmed)
             return
-        case nil:
-            break
+        case .translate, .visualize, .custom, nil:
+            // 图片模式下在药丸输入新问题 = 退出工具模式，对当前图片发起同会话追问
+            promptMode = nil
         }
         if lastLensThumbnail != nil,
-           let base = currentPageURL,
-           let multisearch = SearchURLBuilder.lensMultisearch(currentResultURL: base, text: trimmed) {
+           let base = baseLensURL ?? currentPageURL,
+           let multisearch = SearchURLBuilder.lensMultisearch(currentResultURL: base,
+                                                              text: trimmed,
+                                                              aiMode: true) {
             lastTextQuery = trimmed
             overlay.showResult(.web(multisearch), query: trimmed, queryImage: lastLensThumbnail)
             return
@@ -789,6 +874,7 @@ public final class AppCoordinator: ObservableObject {
         pendingLensPrompt = nil
         promptMode = nil
         lensSessionURL = nil // 新上传 = 新会话,旧 vsrid 作废(防可视化/编辑挂错图)
+        baseLensURL = nil
         lastImageSearchRect = overlayRect
         lastLensThumbnail = nil
         // F9 二维码检测(纯增量,与下面的 Lens 图搜互不影响)
@@ -869,7 +955,9 @@ public final class AppCoordinator: ObservableObject {
         lastImageSearchRect = nil
         promptMode = nil
         lensSessionURL = nil // 新上传 = 新会话
-        pendingLensPrompt = PendingLensPrompt(query: q, pillText: q, chip: nil, aiMode: false)
+        baseLensURL = nil
+        // 统一走 Google AI Mode（与编辑器提问对齐，消除「同叫提问、不同结果面」的割裂）
+        pendingLensPrompt = PendingLensPrompt(query: q, pillText: q, chip: nil, aiMode: true)
         lastLensThumbnail = nil
         lensAttempt += 1
         let attempt = lensAttempt
@@ -924,6 +1012,9 @@ public final class AppCoordinator: ObservableObject {
         if let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
            items.contains(where: { $0.name == "vsrid" }) {
             lensSessionURL = url
+            if baseLensURL == nil {
+                baseLensURL = url
+            }
         }
         guard let pending = pendingLensPrompt,
               let multisearch = SearchURLBuilder.lensMultisearch(currentResultURL: url,
@@ -936,18 +1027,25 @@ public final class AppCoordinator: ObservableObject {
                            queryImage: lastLensThumbnail, chip: pending.chip)
     }
 
-    /// F24 迷你工具条「📸 截图」(spec S8):当前选区落成完整截图产物
-    /// (剪贴板 + 托盘 + 按设置落盘),**覆盖层不退**(可能还要接着搜)。
-    /// 与 ⌘C 的分工:⌘C = 只进剪贴板的轻动作;📸 = 完整产物(可标注、可钉)。
+    /// 圈选迷你工具条「📸 截图」（用户拍板）：
+    /// 裁剪当前选区交付进截图管线，退出圈选覆盖层并直接打开截图标注编辑器（带右侧搜索/AI 面板）。
     private func shootSelection(overlayRect: CGRect) {
         guard let cap = currentCapture else { return }
         let px = cap.context.pixelRect(fromOverlay: overlayRect)
         guard !px.isNull, px.width >= 2, px.height >= 2,
               let cropped = cap.image.cropping(to: px) else { return }
-        Haptics.confirm() // 轻快门反馈(无闪白:覆盖层还在,别打断)
-        shotPipeline.deliver(.init(image: cropped, pointSize: overlayRect.size, forcePNG: false,
-                                   originGlobal: cap.context.globalRect(fromOverlay: overlayRect)),
-                             on: cap.context.screenFrame)
+        let originGlobal = cap.context.globalRect(fromOverlay: overlayRect)
+        let screenFrame = cap.context.screenFrame
+        Haptics.confirm()
+        dismissOverlay(immediate: true, restoreFocus: false)
+        shotPipeline.deliver(
+            .init(image: cropped, pointSize: overlayRect.size, forcePNG: false,
+                  originGlobal: originGlobal),
+            on: screenFrame,
+            onDelivered: { [weak self] item in
+                self?.editorManager.open(item)
+            }
+        )
     }
 
     /// 迷你工具条「复制」(图片选区):按坐标真源裁剪并写入剪贴板。

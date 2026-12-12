@@ -126,6 +126,7 @@ public final class SettingsStore: ObservableObject {
         static let shotTrayCorner = "c2s.shotTrayCorner"
         static let shotTrayAutoDismiss = "c2s.shotTrayAutoDismiss"
         static let shotTrayAutoDismissSeconds = "c2s.shotTrayAutoDismissSeconds"
+        static let editorShowSearchPanelByDefault = "c2s.editorShowSearchPanelByDefault"
         static let recordHotkeyKeyCode = "c2s.recordHotkeyKeyCode"
         static let recordHotkeyModifiers = "c2s.recordHotkeyModifiers"
         static let recordFormat = "c2s.recordFormat"
@@ -214,6 +215,12 @@ public final class SettingsStore: ObservableObject {
     @Published public var shotTrayAutoDismissSeconds: Int = 5 {
         didSet { persist(shotTrayAutoDismissSeconds, forKey: Keys.shotTrayAutoDismissSeconds) }
     }
+    /// 打开截图标注编辑器时默认展开右侧搜索/AI 面板（用户拍板：默认开，可一键关闭）。
+    @Published public var editorShowSearchPanelByDefault: Bool = true {
+        didSet { persist(editorShowSearchPanelByDefault, forKey: Keys.editorShowSearchPanelByDefault) }
+    }
+    /// 统一「工具（Tools）」清单（文字工具 / 图片工具 + 自定义 Prompt）。
+    public let tools = ToolsStore()
 
     // MARK: - F25 录制(GIF / 视频 / 实况照片)
 
@@ -342,6 +349,9 @@ public final class SettingsStore: ObservableObject {
         }
         if defaults.object(forKey: Keys.shotTrayAutoDismissSeconds) != nil {
             shotTrayAutoDismissSeconds = defaults.integer(forKey: Keys.shotTrayAutoDismissSeconds)
+        }
+        if defaults.object(forKey: Keys.editorShowSearchPanelByDefault) != nil {
+            editorShowSearchPanelByDefault = defaults.bool(forKey: Keys.editorShowSearchPanelByDefault)
         }
         if defaults.object(forKey: Keys.recordHotkeyKeyCode) != nil {
             recordHotkeyKeyCode = UInt32(clamping: defaults.integer(forKey: Keys.recordHotkeyKeyCode))

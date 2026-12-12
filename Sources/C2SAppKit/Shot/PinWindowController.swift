@@ -27,6 +27,7 @@ final class PinManager {
     /// 编辑器 📌:钉当前画布(含未 Done 的标注)。
     func pin(image: CGImage, pointSize: CGSize, origin: CGRect?, item: TrayShotItem?) {
         let id = UUID()
+        var savedURLBox = item?.fileURL
         let controller = PinWindowController(
             image: image,
             pointSize: pointSize,
@@ -41,7 +42,12 @@ final class PinManager {
                 { [weak self] in self?.onAnnotate?(trayItem) }
             },
             onCopy: { [weak self] in self?.copy(image: image, pointSize: pointSize) },
-            onSave: { [weak self] in self?.save(image: image, pointSize: pointSize) })
+            onSave: { [weak self] in
+                self?.save(image: image, pointSize: pointSize, existingURL: savedURLBox) { url in
+                    savedURLBox = url
+                    if item?.fileURL == nil { item?.fileURL = url }
+                }
+            })
         pins[id] = controller
         controller.show()
     }
@@ -61,22 +67,39 @@ final class PinManager {
         }
     }
 
-    private func save(image: CGImage, pointSize: CGSize) {
+    /// 保存钉图：若已关联磁盘文件且存在，直接在 Finder 中显示而不重复生成新副本；
+    /// 否则按用户设置格式落盘一次并记住路径。
+    private func save(image: CGImage,
+                      pointSize: CGSize,
+                      existingURL: URL?,
+                      onSaved: @escaping (URL) -> Void) {
+        if let existingURL, FileManager.default.fileExists(atPath: existingURL.path) {
+            NSWorkspace.shared.activateFileViewerSelecting([existingURL])
+            Haptics.confirm()
+            return
+        }
         let directory = settings.shotSaveDirectoryURL
         let template = settings.shotFilenameTemplate
+        let usePNG = settings.shotImageFormat == .png
         Task.detached(priority: .userInitiated) { [weak self] in
-            guard let data = ShotImageEncoder.pngData(image, pointSize: pointSize) else { return }
+            let data = usePNG
+                ? ShotImageEncoder.pngData(image, pointSize: pointSize)
+                : ShotImageEncoder.jpegData(image, pointSize: pointSize)
+            guard let data else { return }
             do {
-                let url = try ShotPipeline.writeData(data, ext: "png", directory: directory,
+                let url = try ShotPipeline.writeData(data, ext: usePNG ? "png" : "jpg",
+                                                     directory: directory,
                                                      template: template)
-                await self?.finishSave(url: url)
+                await self?.finishSave(url: url, onSaved: onSaved)
             } catch {
                 await self?.failSave(error, directory: directory)
             }
         }
     }
 
-    private func finishSave(url: URL) {
+    private func finishSave(url: URL, onSaved: (URL) -> Void) {
+        onSaved(url)
+        Haptics.confirm()
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
@@ -109,6 +132,9 @@ final class PinWindowController {
 
     private let window: PinWindow
     private let onClose: () -> Void
+    private let onCopyAction: () -> Void
+    private let onSaveAction: () -> Void
+    private var keyMonitor: Any?
 
     init(image: CGImage, pointSize: CGSize, origin: CGRect?,
          onClose: @escaping () -> Void,
@@ -116,6 +142,8 @@ final class PinWindowController {
          onCopy: @escaping () -> Void,
          onSave: @escaping () -> Void) {
         self.onClose = onClose
+        self.onCopyAction = onCopy
+        self.onSaveAction = onSave
 
         // 兜底屏 = 鼠标所在屏(spec S6),不是键窗屏
         let mouseLocation = NSEvent.mouseLocation
@@ -183,10 +211,38 @@ final class PinWindowController {
                            onCopy: onCopy,
                            onSave: onSave)
         w.contentView = NSHostingView(rootView: view)
+        installKeyMonitor()
     }
 
     func show() {
         window.makeKeyAndOrderFront(nil)
+    }
+
+    private func installKeyMonitor() {
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            var consume = false
+            MainActor.assumeIsolated {
+                guard let self, event.window === self.window else { return }
+                let flags = event.modifierFlags
+                    .intersection(.deviceIndependentFlagsMask)
+                    .subtracting(.function)
+                let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
+                switch (flags, key, event.keyCode) {
+                case ([], _, 53), ([.command], "p", _), ([.command], "w", _):
+                    self.requestClose()
+                    consume = true
+                case ([.command], "c", _):
+                    self.onCopyAction()
+                    consume = true
+                case ([.command], "s", _):
+                    self.onSaveAction()
+                    consume = true
+                default:
+                    break
+                }
+            }
+            return consume ? nil : event
+        }
     }
 
     private func requestClose() {
@@ -194,6 +250,10 @@ final class PinWindowController {
     }
 
     func tearDown() {
+        if let keyMonitor {
+            NSEvent.removeMonitor(keyMonitor)
+            self.keyMonitor = nil
+        }
         window.orderOut(nil)
         window.contentView = nil
     }
@@ -247,11 +307,11 @@ private struct PinView: View {
             .contextMenu {
                 if let onAnnotate {
                     Button { onAnnotate() } label: {
-                        Label(L10n.t("pin.annotate", "标注…"), systemImage: "pencil.tip.crop.circle")
+                        Label(L10n.t("pin.annotate", "标注"), systemImage: "pencil.tip.crop.circle")
                     }
                 }
                 Button { onCopy() } label: {
-                    Label(L10n.t("pin.copy", "拷贝"), systemImage: "doc.on.doc")
+                    Label(L10n.t("pin.copy", "复制"), systemImage: "doc.on.doc")
                 }
                 Button { onSave() } label: {
                     Label(L10n.t("pin.save", "保存文件"), systemImage: "square.and.arrow.down")

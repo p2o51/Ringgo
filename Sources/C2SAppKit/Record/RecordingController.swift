@@ -462,6 +462,7 @@ final class RecordingController: NSObject, ObservableObject {
             p.animationBehavior = .none
             // 同托盘:必须最后设 level、不碰 isFloatingPanel(会被重置)
             p.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 2)
+            p.onCancel = { [weak self] in self?.cancel() }
             return p
         }()
         controlPanel = panel
@@ -607,7 +608,11 @@ final class RecordingController: NSObject, ObservableObject {
     }
 }
 
-/// 控制条面板:borderless 默认拿不到 key,就绪时要接 ⏎ / Esc。
+/// 控制条面板:borderless 默认拿不到 key,就绪/焦点落在控制条时接 ⏎ / Esc。
 final class RecordingPanel: NSPanel {
+    var onCancel: (() -> Void)?
     override var canBecomeKey: Bool { true }
+    override func cancelOperation(_ sender: Any?) {
+        onCancel?()
+    }
 }

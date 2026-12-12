@@ -13,16 +13,18 @@ final class AnnotationEditorManager: NSObject {
     private let settings: SettingsStore
     private weak var tray: QuickAccessTray?
     private let pinManager: PinManager
-    /// S5 共享搜索面板(单实例,跟随最近发起请求的编辑器窗口停靠)。
-    private let searchPanel: EditorSearchPanelController
     private var windows: [UUID: EditorWindowBox] = [:]
     private var imageTasks: [UUID: Task<Void, Never>] = [:]
     private var preparedImageActions: [UUID: PreparedImageAction] = [:]
 
+    private static let inspectorWidth: CGFloat = 390
+
     private enum PreparedImageAction {
         case share(anchor: CGRect)
         case pin
-        case ai(EditorAIPrompt)
+        case visualSearch
+        case tool(ToolDefinition)
+        case edit(String)
         case ask(String)
     }
 
@@ -32,11 +34,14 @@ final class AnnotationEditorManager: NSObject {
         let window: NSWindow
         let model: EditorModel
         let item: TrayShotItem
+        let searchSession: EditorSearchSession
         var keyMonitor: Any?
-        init(window: NSWindow, model: EditorModel, item: TrayShotItem) {
+        init(window: NSWindow, model: EditorModel, item: TrayShotItem,
+             searchSession: EditorSearchSession) {
             self.window = window
             self.model = model
             self.item = item
+            self.searchSession = searchSession
         }
     }
 
@@ -44,8 +49,6 @@ final class AnnotationEditorManager: NSObject {
         self.settings = settings
         self.tray = tray
         self.pinManager = pinManager
-        self.searchPanel = EditorSearchPanelController(
-            reduceEffects: { [weak settings] in settings?.reduceEffects ?? false })
     }
 
     // MARK: 打开 / 关闭
@@ -75,8 +78,10 @@ final class AnnotationEditorManager: NSObject {
         }
         tray?.pauseAutoDismiss(for: item.id) // 编辑中项不许被自动收起(spec S4)
 
-        let window = makeWindow(for: model, item: item)
-        let box = EditorWindowBox(window: window, model: model, item: item)
+        let searchSession = EditorSearchSession(initiallyVisible: settings.editorShowSearchPanelByDefault)
+        let window = makeWindow(for: model, item: item, searchSession: searchSession)
+        let box = EditorWindowBox(window: window, model: model, item: item,
+                                  searchSession: searchSession)
         windows[item.id] = box
         installKeyMonitor(box: box)
         window.makeKeyAndOrderFront(nil)
@@ -85,6 +90,7 @@ final class AnnotationEditorManager: NSObject {
 
     private func close(itemID: UUID) {
         guard let box = windows[itemID] else { return }
+        box.searchSession.cancel()
         imageTasks.removeValue(forKey: itemID)?.cancel()
         preparedImageActions[itemID] = nil
         // 纯值状态回写托盘项;EditorModel(连同 5K 位图)随 box 释放
@@ -103,9 +109,12 @@ final class AnnotationEditorManager: NSObject {
         return CGImageSourceCreateImageAtIndex(src, 0, nil)
     }
 
-    private func makeWindow(for model: EditorModel, item: TrayShotItem) -> NSWindow {
+    private func makeWindow(for model: EditorModel, item: TrayShotItem,
+                            searchSession: EditorSearchSession) -> NSWindow {
         let root = EditorRootView(
             model: model,
+            searchSession: searchSession,
+            tools: settings.tools,
             reduceEffects: settings.reduceEffects,
             onDone: { [weak self] in self?.finishDone(itemID: item.id) },
             onSaveAs: { [weak self] in self?.saveAs(itemID: item.id) },
@@ -113,8 +122,11 @@ final class AnnotationEditorManager: NSObject {
             onShare: { [weak self] anchor in self?.share(itemID: item.id, anchor: anchor) },
             provideDragFileURL: { [weak self] in self?.dragFileURL(itemID: item.id) },
             onPin: { [weak self] in self?.pinCurrent(itemID: item.id) },
-            onAIPrompt: { [weak self] kind in self?.sendAIPrompt(itemID: item.id, kind: kind) },
-            onAsk: { [weak self] text in self?.sendAsk(itemID: item.id, text: text) })
+            onSearchImage: { [weak self] in self?.sendVisualSearch(itemID: item.id) },
+            onRunImageTool: { [weak self] tool in self?.sendImageTool(itemID: item.id, tool: tool) },
+            onEditImage: { [weak self] text in self?.sendImageEdit(itemID: item.id, instruction: text) },
+            onAsk: { [weak self] text in self?.sendAsk(itemID: item.id, text: text) },
+            onToggleSearchPanel: { [weak self] in self?.toggleSearchPanel(itemID: item.id) })
 
         let hosting = NSHostingView(rootView: root)
         // SwiftUI .toolbar 桥接成真正的 NSToolbar:红绿灯与工具同一行,
@@ -123,9 +135,10 @@ final class AnnotationEditorManager: NSObject {
         let visible = NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
         let pointSize = CGSize(width: model.document.pixelSize.width / model.pixelsPerPoint,
                                height: model.document.pixelSize.height / model.pixelsPerPoint)
-        // 画布四周留白 72 + 底部悬浮控件让位 ~84 + 工具栏 52
-        let width = min(max(pointSize.width + 96, 860), visible.width * 0.85)
-        let height = min(max(pointSize.height + 190, 560), visible.height * 0.85)
+        let panelExtra: CGFloat = searchSession.isVisible ? Self.inspectorWidth : 0
+        // 画布四周留白 72 + 底部悬浮控件让位 ~84 + 工具栏 52 + 右侧停靠面板
+        let width = min(max(pointSize.width + 96 + panelExtra, 860 + panelExtra), visible.width * 0.92)
+        let height = min(max(pointSize.height + 190, 620), visible.height * 0.88)
 
         let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: width, height: height),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable,
@@ -140,6 +153,25 @@ final class AnnotationEditorManager: NSObject {
         window.isReleasedWhenClosed = false
         window.delegate = self
         return window
+    }
+
+    private func toggleSearchPanel(itemID: UUID) {
+        guard let box = windows[itemID] else { return }
+        let opening = !box.searchSession.isVisible
+        box.searchSession.isVisible = opening
+        let visible = box.window.screen?.visibleFrame
+            ?? NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
+        var frame = box.window.frame
+        if opening {
+            let targetWidth = min(frame.width + Self.inspectorWidth, visible.width * 0.94)
+            frame.size.width = targetWidth
+            if frame.maxX > visible.maxX {
+                frame.origin.x = max(visible.minX, visible.maxX - frame.size.width)
+            }
+        } else {
+            frame.size.width = max(760, frame.width - Self.inspectorWidth)
+        }
+        box.window.setFrame(frame, display: true, animate: !settings.reduceEffects)
     }
 
     // MARK: 键盘(菜单栏代理无 Edit 菜单,快捷键不会自动路由 → 本地监听)
@@ -161,6 +193,11 @@ final class AnnotationEditorManager: NSObject {
                 // 标注、⌘Z 撤的是画布而不是刚打的字。只在框里确有内容时放行——
                 // SwiftUI 会让首个输入框自动聚焦,空框也放行的话,开窗直接 ⌘C
                 // 会落进空输入框、图没复制上(同 c32b981 覆盖层 ⌘C 的教训)
+                // 右侧停靠 WebView 聚焦时放行 ⌘C（让用户复制 AI 回答或搜索结果里的文字）
+                if flags == [.command], key == "c",
+                   OverlayWindowController.responderIsInWebView(box.window.firstResponder) {
+                    return
+                }
                 if let field = box.window.firstResponder as? NSTextView {
                     let isCopy = flags == [.command] && key == "c"
                     let isTextEdit = (key == "z" && flags.contains(.command))
@@ -183,7 +220,8 @@ final class AnnotationEditorManager: NSObject {
                 case ([.command], "s", _):
                     self.finishDone(itemID: box.item.id)
                     consume = true
-                case ([.command, .shift], "s", _):
+                case ([.command, .shift], "e", _):
+                    // 避开全局圈选默认热键 ⌘⇧S（Carbon 全局热键优先级高于窗口监听）
                     self.saveAs(itemID: box.item.id)
                     consume = true
                 case ([.command], "=", _), ([.command], "+", _):
@@ -417,14 +455,27 @@ final class AnnotationEditorManager: NSObject {
         prepareFlattenedImage(itemID: itemID, action: .pin)
     }
 
-    /// 翻译整图 / 可视化:一次性动作,prompt 复用 F15(spec S5)。
-    private func sendAIPrompt(itemID: UUID, kind: EditorAIPrompt) {
-        prepareFlattenedImage(itemID: itemID, action: .ai(kind))
+    /// 纯 Lens 识图（压平当前含标注画布）。
+    private func sendVisualSearch(itemID: UUID) {
+        prepareFlattenedImage(itemID: itemID, action: .visualSearch)
     }
 
-    /// 提问:整图 + 问题(每次发送 = 新会话重传当前画布,spec S5)。
-    /// aiMode = true 按 spec S5 字面(multisearch + AI Mode,图+文问答);
-    /// F11 覆盖层整屏提问现行为 false,两处分歧已在 spec 决策记录标注。
+    /// 统一图片工具（翻译 / 可视化 / 自定义图片 Prompt）：压平画布发往右侧搜索/AI 面板。
+    private func sendImageTool(itemID: UUID, tool: ToolDefinition) {
+        guard let box = windows[itemID] else { return }
+        if box.searchSession.activeToolID == tool.id {
+            box.searchSession.returnToBaseLens()
+            return
+        }
+        prepareFlattenedImage(itemID: itemID, action: .tool(tool))
+    }
+
+    /// Nano Banana 图片编辑指令。
+    private func sendImageEdit(itemID: UUID, instruction: String) {
+        prepareFlattenedImage(itemID: itemID, action: .edit(instruction))
+    }
+
+    /// 提问:整图 + 问题(每次发送 = 新会话重传当前压平画布,统一走 AI Mode)。
     private func sendAsk(itemID: UUID, text: String) {
         prepareFlattenedImage(itemID: itemID, action: .ask(text))
     }
@@ -469,24 +520,43 @@ final class AnnotationEditorManager: NSObject {
         case .pin:
             pinManager.pin(image: image, pointSize: pointSize,
                            origin: box.item.originGlobal, item: box.item)
-        case .ai(.translate):
+        case .visualSearch:
+            ensureSearchPanelVisible(box: box)
+            box.searchSession.sendImageSearch(image: image)
+        case .tool(let tool):
+            ensureSearchPanelVisible(box: box)
             let targetName = currentTranslationTargetName()
-            let prompt = L10n.f("prompt.translate_image",
-                                "请把这张图片里的所有文字翻译成%@,按原文的结构和顺序输出译文。", targetName)
-            searchPanel.send(image: image, query: prompt, pillText: nil,
-                             chip: QueryModeChip(mode: .translate, icon: "translate",
-                                                 label: L10n.f("chip.translate", "翻译 · %@", targetName)),
-                             aiMode: true, nextTo: box.window)
-        case .ai(.visualize):
-            let prompt = L10n.t("prompt.visualize_image",
-                                "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。")
-            searchPanel.send(image: image, query: prompt, pillText: nil,
-                             chip: QueryModeChip(mode: .visualize, icon: "chart.bar.xaxis",
-                                                 label: L10n.t("common.visualize", "可视化")),
-                             aiMode: true, nextTo: box.window)
+            let prompt = tool.renderPrompt(selection: "", targetLanguage: targetName)
+            let chip: QueryModeChip
+            switch tool.id {
+            case ToolDefinition.builtInImageTranslateID:
+                chip = QueryModeChip(mode: .translate, icon: tool.icon,
+                                     label: L10n.f("chip.translate", "翻译 · %@", targetName))
+            case ToolDefinition.builtInImageVisualizeID:
+                chip = QueryModeChip(mode: .visualize, icon: tool.icon, label: tool.name)
+            default:
+                chip = QueryModeChip(mode: .custom(tool.id), icon: tool.icon, label: tool.name)
+            }
+            box.searchSession.sendPrompt(image: image, query: prompt, pillText: nil,
+                                         chip: chip, aiMode: true, toolID: tool.id)
+        case .edit(let instruction):
+            ensureSearchPanelVisible(box: box)
+            let prompt = L10n.f("prompt.edit_image",
+                                "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:%@", instruction)
+            box.searchSession.sendPrompt(image: image, query: prompt, pillText: instruction,
+                                         chip: QueryModeChip(mode: .editImage, icon: "wand.and.stars",
+                                                             label: L10n.t("chip.edit", "编辑 · Nano Banana")),
+                                         aiMode: true, toolID: ToolDefinition.builtInImageEditID)
         case .ask(let text):
-            searchPanel.send(image: image, query: text, pillText: text,
-                             chip: nil, aiMode: true, nextTo: box.window)
+            ensureSearchPanelVisible(box: box)
+            box.searchSession.sendPrompt(image: image, query: text, pillText: text,
+                                         chip: nil, aiMode: true, toolID: nil)
+        }
+    }
+
+    private func ensureSearchPanelVisible(box: EditorWindowBox) {
+        if !box.searchSession.isVisible {
+            toggleSearchPanel(itemID: box.item.id)
         }
     }
 

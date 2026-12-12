@@ -27,13 +27,18 @@ final class BarcodeServiceTests: XCTestCase {
         XCTAssertEqual(u, URL(string: "https://example.com/hello"))
     }
 
-    func testDecodesTextQRCode() async {
+    func testDecodesWiFiQRCode() async {
         let payload = "WIFI:S:Net;T:WPA;P:pw;;"
         let result = await BarcodeService().detect(in: qrImage(payload))
         XCTAssertEqual(result?.payload, payload)
-        guard case .text? = result?.content else {
-            return XCTFail("非 URL 应分类为文本: \(String(describing: result?.content))")
-        }
+        XCTAssertEqual(result?.content, .wifi(ssid: "Net", password: "pw", security: "WPA"))
+    }
+
+    func testDecodesTextQRCode() async {
+        let payload = "Ringgo plain text QR 12345"
+        let result = await BarcodeService().detect(in: qrImage(payload))
+        XCTAssertEqual(result?.payload, payload)
+        XCTAssertEqual(result?.content, .text(payload))
     }
 
     func testBlankImageReturnsNil() async {

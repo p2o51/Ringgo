@@ -9,18 +9,21 @@ struct OverlayRootView: View {
     @ObservedObject var viewModel: SelectionViewModel
     @ObservedObject var sheetModel: ResultSheetModel
     @ObservedObject var toolbarState: OverlayToolbarState
+    @ObservedObject var tools: ToolsStore
     /// TranslationController(macOS 15+,Any 盒装;旧系统 nil)。
     let translationBox: Any?
     let reduceEffects: Bool
     var onAskAboutScreen: (String) -> Void = { _ in }
     var onCopyImage: (CGRect) -> Void = { _ in }
     var onPickTranslationTarget: (String) -> Void = { _ in }
+    var onSetDefaultTranslationTarget: (String) -> Void = { _ in }
     var onToggleTranslateSelection: () -> Void = {}
     var onToggleVisualizeSelection: () -> Void = {}
     var onTranslateImage: () -> Void = {}
     var onVisualizeImage: () -> Void = {}
     var onSubmitImageEdit: (String) -> Void = { _ in }
-    /// F24 📸:当前选区落成完整截图产物(覆盖层不退,spec S8)。
+    var onCustomTool: (ToolDefinition) -> Void = { _ in }
+    /// F24 📸:退出覆盖层并把选区送进截图标注编辑器。
     var onShootSelection: (CGRect) -> Void = { _ in }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -222,8 +225,14 @@ struct OverlayRootView: View {
         if let kind = viewModel.miniToolbarKind, let bounds = viewModel.selectionBounds {
             // F9:图片选区解出二维码时,在工具条按钮行下方叠加结果卡片(纯增量,文字选区无)
             let barcode = (kind == .image) ? viewModel.barcodeResult : nil
+            let targetKind: ToolTargetKind = (kind == .text) ? .text : .image
+            let pinnedCustom = tools.pinnedCustomTools(for: targetKind)
+            let overflowCustom = tools.overflowCustomTools(for: targetKind)
             let toolbarSize = SelectionMiniToolbar.estimatedSize(
-                for: kind, editExpanded: kind == .image && imageEditExpanded)
+                for: kind,
+                editExpanded: kind == .image && imageEditExpanded,
+                pinnedCustomTools: pinnedCustom,
+                hasOverflowMenu: !overflowCustom.isEmpty)
             // 摆位按「工具条 + 卡片」整体尺寸算 —— 卡片恒在 VStack 底部,
             // 无论 placement 翻上/翻下/侧移都在按钮行下方。
             let unitSize = combinedMiniToolbarSize(toolbar: toolbarSize, barcode: barcode)
@@ -231,7 +240,8 @@ struct OverlayRootView: View {
             let motionReduced = reduceMotion || reduceEffects
 
             VStack(alignment: .trailing, spacing: 8) {
-                miniToolbarBar(kind: kind, bounds: bounds)
+                miniToolbarBar(kind: kind, bounds: bounds,
+                               pinnedCustom: pinnedCustom, overflowCustom: overflowCustom)
                 if let barcode {
                     BarcodeResultCard(result: barcode,
                                       reduceEffects: motionReduced,
@@ -252,7 +262,10 @@ struct OverlayRootView: View {
     }
 
     /// 迷你工具条本体(text/image 两套按钮集);摆位与二维码卡片的组合由 miniToolbar 统一处理。
-    @ViewBuilder private func miniToolbarBar(kind: MiniToolbarKind, bounds: CGRect) -> some View {
+    @ViewBuilder private func miniToolbarBar(kind: MiniToolbarKind,
+                                             bounds: CGRect,
+                                             pinnedCustom: [ToolDefinition],
+                                             overflowCustom: [ToolDefinition]) -> some View {
         let activeMode = sheetModel.modeChip?.mode
         switch kind {
         case .text:
@@ -262,6 +275,9 @@ struct OverlayRootView: View {
                 reduceEffects: reduceEffects || reduceMotion,
                 onTranslate: { onToggleTranslateSelection() },
                 onVisualize: { onToggleVisualizeSelection() },
+                pinnedCustomTools: pinnedCustom,
+                overflowCustomTools: overflowCustom,
+                onCustomTool: onCustomTool,
                 onShoot: { if let rect = viewModel.shotRect { onShootSelection(rect) } },
                 onSwitchToImage: { viewModel.switchSelectionToImage() })
                 .id("text-\(Int(bounds.minX))-\(Int(bounds.minY))-\(Int(bounds.width))")
@@ -274,6 +290,9 @@ struct OverlayRootView: View {
                 onVisualize: { onVisualizeImage() },
                 editExpanded: $imageEditExpanded,
                 onEditSubmit: { onSubmitImageEdit($0) },
+                pinnedCustomTools: pinnedCustom,
+                overflowCustomTools: overflowCustom,
+                onCustomTool: onCustomTool,
                 onShoot: { if let rect = viewModel.shotRect { onShootSelection(rect) } },
                 onSwitchToText: {
                     let outcome = await viewModel.switchSelectionToText()
@@ -306,10 +325,12 @@ struct OverlayRootView: View {
                 containerWidth: size.width,
                 languages: toolbarState.languages,
                 currentTarget: toolbarState.currentTarget,
+                isSessionLanguageOverridden: toolbarState.isSessionOverridden,
                 translationAvailable: translationAvailable,
                 reduceEffects: reduceEffects || reduceMotion,
                 onSubmitQuestion: onAskAboutScreen,
                 onPickTarget: { onPickTranslationTarget($0.id) },
+                onSetDefaultTarget: { onSetDefaultTranslationTarget($0.id) },
                 onTranslate: { toggleFullTranslation() },
                 onStartDictation: {
                     // 系统听写(Edit 菜单「开始听写」同一动作;需焦点在输入框)

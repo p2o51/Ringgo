@@ -287,4 +287,51 @@ enum HotkeySymbols {
         if code == 49 { return L10n.t("key.space", "空格") } // 空格键:随语言显示 Space/スペース
         return names[code] ?? L10n.f("key.generic", "键%d", Int(code))
     }
+
+    /// Carbon 虚拟键码 → SwiftUI KeyEquivalent（用于菜单栏实时展示用户改键后的真实快捷键）。
+    static func keyEquivalent(for code: UInt32) -> KeyEquivalent? {
+        switch code {
+        case 36: return .return
+        case 48: return .tab
+        case 49: return .space
+        case 51: return .delete
+        case 53: return .escape
+        case 115: return .home
+        case 116: return .pageUp
+        case 117: return .deleteForward
+        case 119: return .end
+        case 121: return .pageDown
+        case 123: return .leftArrow
+        case 124: return .rightArrow
+        case 125: return .downArrow
+        case 126: return .upArrow
+        default:
+            guard let name = names[code], name.count == 1, let ch = name.lowercased().first else {
+                return nil
+            }
+            return KeyEquivalent(ch)
+        }
+    }
+
+    /// Carbon 修饰键位 → SwiftUI.EventModifiers。
+    static func eventModifiers(from carbonModifiers: UInt32) -> SwiftUI.EventModifiers {
+        var result: SwiftUI.EventModifiers = []
+        if carbonModifiers & 256 != 0 { result.insert(.command) }
+        if carbonModifiers & 512 != 0 { result.insert(.shift) }
+        if carbonModifiers & 2048 != 0 { result.insert(.option) }
+        if carbonModifiers & 4096 != 0 { result.insert(.control) }
+        return result
+    }
+}
+
+extension View {
+    /// 动态绑定菜单快捷键展示（跟随 SettingsStore 实时变化，不再写死 ⌘⇧S/X/6）。
+    @ViewBuilder
+    func dynamicKeyboardShortcut(keyCode: UInt32, carbonModifiers: UInt32) -> some View {
+        if let key = HotkeySymbols.keyEquivalent(for: keyCode) {
+            keyboardShortcut(key, modifiers: HotkeySymbols.eventModifiers(from: carbonModifiers))
+        } else {
+            self
+        }
+    }
 }

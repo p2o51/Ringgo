@@ -28,16 +28,41 @@ final class BarcodePayloadTests: XCTestCase {
         XCTAssertNotNil(urlValue("  https://example.com\n"))
     }
 
-    func testBareDomainIsText() { XCTAssertTrue(isText("example.com")) }       // scheme 为 nil
-    func testMailtoIsText() { XCTAssertTrue(isText("mailto:a@b.com")) }
-    func testTelIsText() { XCTAssertTrue(isText("tel:+8613800000000")) }
-    func testWifiIsText() { XCTAssertTrue(isText("WIFI:S:MyNet;T:WPA;P:secret;;")) }
+    func testBareDomainIsText() { XCTAssertTrue(isText("example.com")) } // scheme 为 nil
     func testPlainTextIsText() { XCTAssertTrue(isText("hello world")) } // macOS14 宽松解析也不得误判
     func testEmptyIsText() { XCTAssertTrue(isText("")) }
 
-    /// payload 保留完整原文,供文本卡复制全文(view 层才截断)。
-    func testPayloadPreservesFullOriginal() {
-        let raw = "WIFI:S:MyNet;T:WPA;P:secret;;"
-        XCTAssertEqual(BarcodePayload.classify(raw).payload, raw)
+    func testMailtoIsEmail() {
+        let res = BarcodePayload.classify("mailto:a@b.com?subject=Hi")
+        XCTAssertEqual(res.content, .email(address: "a@b.com",
+                                           url: URL(string: "mailto:a@b.com?subject=Hi")!))
+    }
+
+    func testTelIsPhone() {
+        let res = BarcodePayload.classify("tel:+8613800000000")
+        XCTAssertEqual(res.content, .phone(number: "+8613800000000",
+                                           url: URL(string: "tel:+8613800000000")!))
+    }
+
+    func testWifiParsesSSIDAndPassword() {
+        let raw = "WIFI:S:My\\;Net;T:WPA;P:sec\\:ret;;"
+        let res = BarcodePayload.classify(raw)
+        XCTAssertEqual(res.content, .wifi(ssid: "My;Net", password: "sec:ret", security: "WPA"))
+        XCTAssertEqual(res.payload, raw)
+    }
+
+    func testOpenWifiHasNilPasswordAndSecurity() {
+        let res = BarcodePayload.classify("WIFI:S:CafeGuest;T:nopass;;")
+        XCTAssertEqual(res.content, .wifi(ssid: "CafeGuest", password: nil, security: nil))
+    }
+
+    func testVCardAndMeCardAreContacts() {
+        let vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Alice Tanaka\nEND:VCARD"
+        XCTAssertEqual(BarcodePayload.classify(vcard).content,
+                       .contact(name: "Alice Tanaka", raw: vcard))
+
+        let mecard = "MECARD:N:Bob Smith;TEL:12345;;"
+        XCTAssertEqual(BarcodePayload.classify(mecard).content,
+                       .contact(name: "Bob Smith", raw: mecard))
     }
 }

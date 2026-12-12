@@ -45,7 +45,9 @@ public final class ShotPipeline {
 
     /// 交付一件产物:`screenFrame` = 快门所在屏(托盘停靠该屏,spec §10)。
     /// 快门声立即响(与闪白同拍);编码在后台跑完再回主线程写剪贴板/落盘/进托盘。
-    func deliver(_ product: Product, on screenFrame: CGRect) {
+    func deliver(_ product: Product,
+                 on screenFrame: CGRect,
+                 onDelivered: ((TrayShotItem) -> Void)? = nil) {
         if settings.shotShutterSound {
             shutterSound?.stop() // 连拍时重头播
             shutterSound?.play()
@@ -91,7 +93,8 @@ public final class ShotPipeline {
                                       saveError: completedSaveError,
                                       saveDirectory: saveDirectory,
                                       originGlobal: originGlobal,
-                                      screenFrame: screenFrame)
+                                      screenFrame: screenFrame,
+                                      onDelivered: onDelivered)
         }
     }
 
@@ -99,7 +102,8 @@ public final class ShotPipeline {
                                 thumbnail: CGImage, pointSize: CGSize, usePNG: Bool,
                                 copyEnabled: Bool, fileURL: URL?, saveError: Error?,
                                 saveDirectory: URL,
-                                originGlobal: CGRect?, screenFrame: CGRect) {
+                                originGlobal: CGRect?, screenFrame: CGRect,
+                                onDelivered: ((TrayShotItem) -> Void)?) {
         if copyEnabled {
             let pasteboard = NSPasteboard.general
             pasteboard.clearContents()
@@ -119,10 +123,11 @@ public final class ShotPipeline {
             Self.presentSaveError(saveError, directory: saveDirectory)
         }
 
-        tray.add(TrayShotItem(thumbnail: thumbnail, pointSize: pointSize,
-                              data: deliveryData, ext: ext, fileURL: fileURL,
-                              originGlobal: originGlobal),
-                 on: screenFrame)
+        let item = TrayShotItem(thumbnail: thumbnail, pointSize: pointSize,
+                                data: deliveryData, ext: ext, fileURL: fileURL,
+                                originGlobal: originGlobal)
+        tray.add(item, on: screenFrame)
+        onDelivered?(item)
     }
 
     enum ShotDeliveryError: LocalizedError {

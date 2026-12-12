@@ -15,15 +15,26 @@ private final class OverlayHostingView<Content: View>: NSHostingView<Content> {
     override var acceptsFirstResponder: Bool { true }
 }
 
-/// 工具条共享状态(翻译目标语言等,选择后即时反映到底部工具条)。
+/// 工具条共享状态(翻译目标语言等,选择后即时反映到底部工具条，默认仅本次会话生效，不悄悄改写全局设置)。
 @MainActor
 final class OverlayToolbarState: ObservableObject {
-    /// BCP-47;空 = 跟随系统首选语言。
+    /// 全局默认 BCP-47（空 = 跟随系统）。
+    @Published var defaultTargetCode: String = ""
+    /// 本次覆盖层会话临时语言（空 = 跟随全局默认）。
     @Published var targetCode: String = ""
     let languages = TranslationLanguageOption.menuOptions()
+
+    var effectiveDefaultCode: String {
+        defaultTargetCode.isEmpty ? (languages.first?.id ?? "en") : defaultTargetCode
+    }
+
     var currentTarget: TranslationLanguageOption {
-        let code = targetCode.isEmpty ? (languages.first?.id ?? "en") : targetCode
+        let code = targetCode.isEmpty ? effectiveDefaultCode : targetCode
         return TranslationLanguageOption.option(for: code)
+    }
+
+    var isSessionOverridden: Bool {
+        !targetCode.isEmpty && targetCode != effectiveDefaultCode
     }
 }
 
@@ -59,7 +70,11 @@ public final class OverlayWindowController {
         public var onVisualizeImage: () -> Void = {}
         /// 迷你工具条「编辑」指令提交(图片选区:内联输入框回车,nano banana 编辑)。
         public var onSubmitImageEdit: (String) -> Void = { _ in }
-        /// F24 迷你工具条「📸 截图」:选区落成完整截图产物(覆盖层不退,spec S8)。
+        /// 自定义文字/图片工具动作。
+        public var onCustomTool: (ToolDefinition) -> Void = { _ in }
+        /// 点击结果面板模式 chip × 退出工具模式。
+        public var onClearPromptMode: () -> Void = {}
+        /// F24 迷你工具条「📸 截图」:退出覆盖层并送进截图标注编辑器。
         public var onShootSelection: (CGRect) -> Void = { _ in }
         /// 「改选文字」框内无已知词时的定向补刀 OCR(coordinator 裁剪选区重识别;
         /// 返回覆盖层坐标词框,空 = 确实没字)。
@@ -106,25 +121,38 @@ public final class OverlayWindowController {
         if #available(macOS 15.0, *) { return TranslationController() }
         return nil
     }()
-    private var onPickTranslationTarget: (String) -> Void = { _ in }
+    private var onSetDefaultTranslationTarget: (String) -> Void = { _ in }
 
     /// 当前覆盖层视口点尺寸(= capture.context.pointSize;未展示时 .zero)。
     public var viewportSize: CGSize {
         context?.pointSize ?? .zero
     }
 
+    /// 当前覆盖层会话生效的翻译目标语言代码（含底栏临时切换）。
+    public var activeTranslationTargetCode: String {
+        toolbarState.currentTarget.id
+    }
+
+    /// 仅收起结果面板（保留冻屏覆盖层与当前选区）。
+    public func hideResultPanel() {
+        sheetModel.content = .hidden
+        sheetModel.detailURL = nil
+    }
+
     /// 在 capture.context.screenFrame 对应屏幕上展示冻结覆盖层。
     public func present(capture: CaptureResult,
                         callbacks: Callbacks,
+                        tools: ToolsStore,
                         reduceEffects: Bool,
                         translationTargetCode: String = "",
-                        onPickTranslationTarget: @escaping (String) -> Void = { _ in }) {
+                        onSetDefaultTranslationTarget: @escaping (String) -> Void = { _ in }) {
         self.mode = .search
         self.callbacks = callbacks
         self.context = capture.context
         self.reduceEffects = reduceEffects
+        self.toolbarState.defaultTargetCode = translationTargetCode
         self.toolbarState.targetCode = translationTargetCode
-        self.onPickTranslationTarget = onPickTranslationTarget
+        self.onSetDefaultTranslationTarget = onSetDefaultTranslationTarget
         if #available(macOS 15.0, *), let tc = translationBox as? TranslationController {
             tc.dismiss() // 上一次会话的盖板不得串场
         }
@@ -149,6 +177,9 @@ public final class OverlayWindowController {
         sheetModel.onLensBlocked = callbacks.onLensBlocked
         sheetModel.onLensFailure = callbacks.onLensFailure
         sheetModel.onDismiss = callbacks.onDismiss
+        sheetModel.onCollapse = { [weak self] in self?.hideResultPanel() }
+        sheetModel.onClearModeChip = callbacks.onClearPromptMode
+        sheetModel.dismissAccessibilityLabel = L10n.t("common.exit_selection", "退出圈选")
         sheetModel.onPageURLChanged = callbacks.onLensPageURL
         sheetModel.userMovedPanel = false
         sheetModel.dockTrailing = true
@@ -157,19 +188,26 @@ public final class OverlayWindowController {
                                    viewModel: viewModel,
                                    sheetModel: sheetModel,
                                    toolbarState: toolbarState,
+                                   tools: tools,
                                    translationBox: translationBox,
                                    reduceEffects: reduceEffects,
                                    onAskAboutScreen: callbacks.onAskAboutScreen,
                                    onCopyImage: callbacks.onCopyImage,
                                    onPickTranslationTarget: { [weak self] code in
+                                       // 仅修改本次会话语言，不静默覆写全局设置
                                        self?.toolbarState.targetCode = code
-                                       self?.onPickTranslationTarget(code)
+                                   },
+                                   onSetDefaultTranslationTarget: { [weak self] code in
+                                       self?.toolbarState.defaultTargetCode = code
+                                       self?.toolbarState.targetCode = code
+                                       self?.onSetDefaultTranslationTarget(code)
                                    },
                                    onToggleTranslateSelection: callbacks.onToggleTranslateSelection,
                                    onToggleVisualizeSelection: callbacks.onToggleVisualizeSelection,
                                    onTranslateImage: callbacks.onTranslateImage,
                                    onVisualizeImage: callbacks.onVisualizeImage,
                                    onSubmitImageEdit: callbacks.onSubmitImageEdit,
+                                   onCustomTool: callbacks.onCustomTool,
                                    onShootSelection: callbacks.onShootSelection)
         mountAndShow(root: AnyView(root), screenFrame: capture.context.screenFrame)
     }

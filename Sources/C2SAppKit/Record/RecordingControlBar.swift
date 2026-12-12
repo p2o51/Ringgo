@@ -145,6 +145,7 @@ struct RecordingControlBar: View {
             iconButton("trash", label: L10n.t("record.discard", "丢弃这段录制")) {
                 controller.cancel()
             }
+            .keyboardShortcut(.cancelAction)
             separator
             Button {
                 controller.stop()
@@ -166,7 +167,10 @@ struct RecordingControlBar: View {
             }
             .buttonStyle(RecordPressStyle())
             .disabled(controller.phase != .recording)
-            .help(L10n.t("record.stop_help", "停止录制(再按一次录制快捷键也行)"))
+            .help(L10n.f("record.stop_help_dynamic",
+                         "停止录制（也可按 %@ 或点状态栏）",
+                         HotkeySymbols.parts(keyCode: settings.recordHotkeyKeyCode,
+                                             carbonModifiers: settings.recordHotkeyModifiers).joined()))
         }
     }
 

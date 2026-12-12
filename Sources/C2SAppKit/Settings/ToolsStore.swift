@@ -1,0 +1,221 @@
+import Foundation
+import C2SCore
+
+/// 统一工具清单持久化存储：内置工具受保护不可删改（可改模型/置顶/复制为自定义），
+/// 自定义文字与图片 Prompt 持久化至 UserDefaults。
+@MainActor
+public final class ToolsStore: ObservableObject {
+
+    public struct BuiltInOverride: Codable, Equatable {
+        public var model: AIModeModel
+        public var isPinned: Bool
+    }
+
+    private enum Keys {
+        static let customTools = "c2s.customTools"
+        static let builtInOverrides = "c2s.builtInToolOverrides"
+    }
+
+    @Published public private(set) var customTools: [ToolDefinition] = []
+    @Published public private(set) var builtInOverrides: [String: BuiltInOverride] = [:]
+
+    private let defaults: UserDefaults
+
+    public init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        load()
+    }
+
+    /// 按内容类型返回全部工具（内置工具在前，自定义工具在后）。
+    public func tools(for target: ToolTargetKind) -> [ToolDefinition] {
+        builtInTools(for: target) + customTools.filter { $0.target == target }
+    }
+
+    /// 返回用户置顶的自定义工具（用于选区迷你工具条与编辑器芯片栏）。
+    public func pinnedCustomTools(for target: ToolTargetKind) -> [ToolDefinition] {
+        customTools.filter { $0.target == target && $0.isPinned }
+    }
+
+    /// 返回收进「⋯」溢出菜单的自定义工具。
+    public func overflowCustomTools(for target: ToolTargetKind) -> [ToolDefinition] {
+        customTools.filter { $0.target == target && !$0.isPinned }
+    }
+
+    public func tool(id: String) -> ToolDefinition? {
+        if let builtIn = (builtInTools(for: .text) + builtInTools(for: .image)).first(where: { $0.id == id }) {
+            return builtIn
+        }
+        return customTools.first(where: { $0.id == id })
+    }
+
+    public func builtInTools(for target: ToolTargetKind) -> [ToolDefinition] {
+        let base: [ToolDefinition]
+        switch target {
+        case .text:
+            base = [
+                ToolDefinition(
+                    id: ToolDefinition.builtInTextTranslateID,
+                    name: L10n.t("common.translate", "翻译"),
+                    icon: "translate",
+                    target: .text,
+                    promptTemplate: L10n.t("tools.template.translate_text", "将下面的文字翻译成{target_language}:\n\n{selection}"),
+                    model: .default,
+                    isBuiltIn: true,
+                    isPinned: true
+                ),
+                ToolDefinition(
+                    id: ToolDefinition.builtInTextVisualizeID,
+                    name: L10n.t("common.visualize", "可视化"),
+                    icon: "chart.bar.xaxis",
+                    target: .text,
+                    promptTemplate: L10n.t("tools.template.visualize_text",
+                                           "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n{selection}"),
+                    model: .default,
+                    isBuiltIn: true,
+                    isPinned: true
+                ),
+            ]
+        case .image:
+            base = [
+                ToolDefinition(
+                    id: ToolDefinition.builtInImageTranslateID,
+                    name: L10n.t("common.translate", "翻译"),
+                    icon: "translate",
+                    target: .image,
+                    promptTemplate: L10n.t("tools.template.translate_image",
+                                           "请把这张图片里的所有文字翻译成{target_language},按原文的结构和顺序输出译文。"),
+                    model: .default,
+                    isBuiltIn: true,
+                    isPinned: true
+                ),
+                ToolDefinition(
+                    id: ToolDefinition.builtInImageVisualizeID,
+                    name: L10n.t("common.visualize", "可视化"),
+                    icon: "chart.bar.xaxis",
+                    target: .image,
+                    promptTemplate: L10n.t("tools.template.visualize_image",
+                                           "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。"),
+                    model: .default,
+                    isBuiltIn: true,
+                    isPinned: true
+                ),
+                ToolDefinition(
+                    id: ToolDefinition.builtInImageEditID,
+                    name: L10n.t("common.edit", "编辑"),
+                    icon: "wand.and.stars",
+                    target: .image,
+                    promptTemplate: L10n.t("tools.template.edit_image",
+                                           "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:{selection}"),
+                    model: .default,
+                    isBuiltIn: true,
+                    isPinned: true
+                ),
+            ]
+        }
+        return base.map { item in
+            guard let override = builtInOverrides[item.id] else { return item }
+            var copy = item
+            copy.model = override.model
+            copy.isPinned = override.isPinned
+            return copy
+        }
+    }
+
+    public func setModel(_ model: AIModeModel, for id: String) {
+        if let idx = customTools.firstIndex(where: { $0.id == id }) {
+            customTools[idx].model = model
+            saveCustomTools()
+            return
+        }
+        var current = builtInOverrides[id] ?? BuiltInOverride(model: .default, isPinned: true)
+        current.model = model
+        builtInOverrides[id] = current
+        saveBuiltInOverrides()
+    }
+
+    public func setPinned(_ pinned: Bool, for id: String) {
+        if let idx = customTools.firstIndex(where: { $0.id == id }) {
+            customTools[idx].isPinned = pinned
+            saveCustomTools()
+            return
+        }
+        var current = builtInOverrides[id] ?? BuiltInOverride(model: .default, isPinned: true)
+        current.isPinned = pinned
+        builtInOverrides[id] = current
+        saveBuiltInOverrides()
+    }
+
+    public func addCustomTool(_ tool: ToolDefinition) {
+        var custom = tool
+        if custom.isBuiltIn {
+            custom = custom.duplicateAsCustom(copySuffix: "")
+        }
+        customTools.append(custom)
+        saveCustomTools()
+    }
+
+    public func updateCustomTool(_ tool: ToolDefinition) {
+        guard !tool.isBuiltIn,
+              let idx = customTools.firstIndex(where: { $0.id == tool.id }) else { return }
+        customTools[idx] = tool
+        saveCustomTools()
+    }
+
+    public func deleteCustomTool(id: String) {
+        customTools.removeAll { $0.id == id && !$0.isBuiltIn }
+        saveCustomTools()
+    }
+
+    @discardableResult
+    public func duplicateAsCustom(id: String) -> ToolDefinition? {
+        guard let source = tool(id: id) else { return nil }
+        let suffix = L10n.t("tools.copy_suffix", "（副本）")
+        let duplicate = source.duplicateAsCustom(copySuffix: suffix)
+        customTools.append(duplicate)
+        saveCustomTools()
+        return duplicate
+    }
+
+    private func load() {
+        if let data = defaults.data(forKey: Keys.customTools),
+           let decoded = try? JSONDecoder().decode([ToolDefinition].self, from: data) {
+            customTools = decoded.filter { !$0.isBuiltIn }
+        }
+        if let data = defaults.data(forKey: Keys.builtInOverrides),
+           let decoded = try? JSONDecoder().decode([String: BuiltInOverride].self, from: data) {
+            builtInOverrides = decoded
+        }
+    }
+
+    private func saveCustomTools() {
+        if let data = try? JSONEncoder().encode(customTools) {
+            defaults.set(data, forKey: Keys.customTools)
+        }
+    }
+
+    private func saveBuiltInOverrides() {
+        if let data = try? JSONEncoder().encode(builtInOverrides) {
+            defaults.set(data, forKey: Keys.builtInOverrides)
+        }
+    }
+}
+
+public extension AIModeModel {
+    var displayName: String {
+        switch self {
+        case .default: return L10n.t("tools.model.default", "默认（4 Hydrogen）")
+        case .hydrogen: return L10n.t("tools.model.hydrogen", "4 Hydrogen（日常）")
+        case .neon: return L10n.t("tools.model.neon", "4 Neon（深入分析）")
+        case .carbon: return L10n.t("tools.model.carbon", "4 Carbon（复杂任务）")
+        }
+    }
+
+    var shortLabel: String {
+        switch self {
+        case .default: return "Hydrogen"
+        case .hydrogen: return "Hydrogen"
+        case .neon: return "Neon"
+        case .carbon: return "Carbon"
+        }
+    }
+}
