@@ -2330,6 +2330,444 @@
       "en": "Contact Card",
       "ja": "連絡先カード",
       "ctx": "QR contact fallback title"
+    },
+    "lookup.a11y.title_help": {
+      "zh-Hans": "单击折叠或展开,双击让这张卡填满窗口",
+      "en": "Click to collapse or expand; double-click to fill the window with this card",
+      "ja": "クリックで折りたたみ/展開、ダブルクリックでこのカードをウインドウいっぱいに表示",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.a11y.translation": {
+      "zh-Hans": "译文",
+      "en": "Translation",
+      "ja": "訳文",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.loading_search": {
+      "zh-Hans": "正在打开 Google…",
+      "en": "Opening Google…",
+      "ja": "Google を開いています…",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.prompt.ai_translate": {
+      "zh-Hans": "将下面的文字翻译成%1$@,只输出译文:\n\n%2$@",
+      "en": "Translate the following text into %1$@. Output only the translation:\n\n%2$@",
+      "ja": "次のテキストを%1$@に翻訳し、訳文だけを出力してください:\n\n%2$@",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.loading_ai_translate": {
+      "zh-Hans": "正在请 Google AI 模式翻译…",
+      "en": "Asking Google AI Mode to translate…",
+      "ja": "Google AI モードに翻訳を依頼しています…",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.copy_help": {
+      "zh-Hans": "复制译文(⌘C)",
+      "en": "Copy translation (⌘C)",
+      "ja": "訳文をコピー(⌘C)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.replace_help": {
+      "zh-Hans": "用译文替换选中文字",
+      "en": "Replace the selected text with the translation",
+      "ja": "選択したテキストを訳文で置き換える",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.translating": {
+      "zh-Hans": "正在用 %@ 翻译…",
+      "en": "Translating with %@…",
+      "ja": "%@ で翻訳中…",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.auto_detect": {
+      "zh-Hans": "自动检测",
+      "en": "Detected",
+      "ja": "自動検出",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.downloading_model": {
+      "zh-Hans": "正在下载翻译模型…",
+      "en": "Downloading the translation model…",
+      "ja": "翻訳モデルをダウンロード中…",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.download_model": {
+      "zh-Hans": "下载模型",
+      "en": "Download Model",
+      "ja": "モデルをダウンロード",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.copied": {
+      "zh-Hans": "已复制",
+      "en": "Copied",
+      "ja": "コピーしました",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.ax.title": {
+      "zh-Hans": "划词需要「辅助功能」权限",
+      "en": "Look Up needs Accessibility access",
+      "ja": "選択テキストの読み取りにはアクセシビリティの許可が必要です",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.ax.body": {
+      "zh-Hans": "按下划词热键时,Ringgo 通过「辅助功能」读取你在当前 App 里选中的文字;读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n授权后再按一次热键即可;这次先用圈选。",
+      "en": "When you press the Look Up shortcut, Ringgo uses Accessibility to read the text selected in the current app. If that doesn't work, it simulates ⌘C once and immediately restores your clipboard exactly as it was. Text is read only at the moment you press the shortcut and is never logged or uploaded.\n\nAfter granting access, press the shortcut again. For now, Circle to Search will start instead.",
+      "ja": "選択テキスト検索のショートカットを押すと、Ringgo はアクセシビリティ機能で現在のアプリで選択されているテキストを読み取ります。読み取れない場合は ⌘C を一度だけ送信し、直後にクリップボードを元どおりに戻します。読み取りはショートカットを押した瞬間だけで、記録やアップロードはしません。\n\n許可したら、もう一度ショートカットを押してください。今回は「かこって検索」を開きます。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.ax.grant": {
+      "zh-Hans": "去授权",
+      "en": "Grant Access",
+      "ja": "許可する",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.ax.circle": {
+      "zh-Hans": "这次先圈选",
+      "en": "Use Circle to Search This Time",
+      "ja": "今回はかこって検索を使う",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.pin_help": {
+      "zh-Hans": "钉住(⌘P):点别处也不关闭",
+      "en": "Pin (⌘P): stay open when you click elsewhere",
+      "ja": "ピン留め(⌘P):ほかをクリックしても閉じない",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.close_help": {
+      "zh-Hans": "关闭(Esc)",
+      "en": "Close (Esc)",
+      "ja": "閉じる(Esc)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.a11y.panel": {
+      "zh-Hans": "划词结果",
+      "en": "Look Up results",
+      "ja": "選択テキストの結果",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.engine.apple": {
+      "zh-Hans": "Apple 本机翻译",
+      "en": "Apple (on-device)",
+      "ja": "Apple(デバイス上)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.engine.google": {
+      "zh-Hans": "Google 翻译",
+      "en": "Google Translate",
+      "ja": "Google 翻訳",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.engine.llm": {
+      "zh-Hans": "大模型(OpenAI 兼容)",
+      "en": "LLM (OpenAI-compatible)",
+      "ja": "LLM(OpenAI 互換)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.engine.ai_mode": {
+      "zh-Hans": "Google AI 模式",
+      "en": "Google AI Mode",
+      "ja": "Google AI モード",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.missing_key": {
+      "zh-Hans": "%@ 需要 API Key,请到「设置 → 划词与翻译」填写。",
+      "en": "%@ needs an API key. Add it in Settings → Selection & Translation.",
+      "ja": "%@ には API キーが必要です。「設定 → 選択テキストと翻訳」で入力してください。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.missing_config": {
+      "zh-Hans": "翻译引擎缺少配置:%@",
+      "en": "The translation engine is missing a setting: %@",
+      "ja": "翻訳エンジンの設定が不足しています:%@",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.auth": {
+      "zh-Hans": "API Key 无效或没有权限",
+      "en": "The API key is invalid or not authorized",
+      "ja": "API キーが無効か、権限がありません",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.quota": {
+      "zh-Hans": "请求过多或额度已用完",
+      "en": "Too many requests or quota exceeded",
+      "ja": "リクエストが多すぎるか、利用枠を超えました",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.http": {
+      "zh-Hans": "翻译服务返回错误(HTTP %d)",
+      "en": "The translation service returned an error (HTTP %d)",
+      "ja": "翻訳サービスがエラーを返しました(HTTP %d)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.malformed": {
+      "zh-Hans": "无法解析翻译服务的返回结果",
+      "en": "Couldn't read the translation service's response",
+      "ja": "翻訳サービスの応答を解析できませんでした",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.empty": {
+      "zh-Hans": "翻译服务没有返回译文",
+      "en": "The translation service returned no translation",
+      "ja": "翻訳サービスから訳文が返されませんでした",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.model_missing": {
+      "zh-Hans": "需要先下载 %@ 的翻译模型",
+      "en": "The %@ translation model needs to be downloaded first",
+      "ja": "先に %@ の翻訳モデルをダウンロードする必要があります",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.unsupported": {
+      "zh-Hans": "暂不支持 %@ 的翻译",
+      "en": "Translation for %@ isn't supported yet",
+      "ja": "%@ の翻訳にはまだ対応していません",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.search_kind.ai_mode": {
+      "zh-Hans": "Google AI 模式",
+      "en": "Google AI Mode",
+      "ja": "Google AI モード",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.search_kind.search": {
+      "zh-Hans": "Google 搜索",
+      "en": "Google Search",
+      "ja": "Google 検索",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.order.translation_first": {
+      "zh-Hans": "翻译在上,搜索在下",
+      "en": "Translation on top, search below",
+      "ja": "翻訳を上、検索を下",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.order.search_first": {
+      "zh-Hans": "搜索在上,翻译在下",
+      "en": "Search on top, translation below",
+      "ja": "検索を上、翻訳を下",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.section.trigger": {
+      "zh-Hans": "划词",
+      "en": "Look Up",
+      "ja": "選択テキスト",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.hotkey_enabled": {
+      "zh-Hans": "启用划词热键",
+      "en": "Enable Look Up shortcut",
+      "ja": "選択テキスト検索のショートカットを有効にする",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.hotkey_label": {
+      "zh-Hans": "划词热键",
+      "en": "Look Up shortcut",
+      "ja": "選択テキスト検索",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.hotkey_caption": {
+      "zh-Hans": "读取当前 App 里选中的文字,不冻结屏幕;没有选中文字时改为圈选。",
+      "en": "Reads the text selected in the current app without freezing the screen. With nothing selected, starts Circle to Search instead.",
+      "ja": "画面を止めずに、現在のアプリで選択されているテキストを読み取ります。何も選択されていないときは「かこって検索」を開きます。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.hotkey_reset": {
+      "zh-Hans": "还原为 ⌥S",
+      "en": "Reset to ⌥S",
+      "ja": "⌥S に戻す",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.conflict_capture": {
+      "zh-Hans": "和圈选热键撞了,换一个。",
+      "en": "That's already the Circle to Search shortcut — pick another.",
+      "ja": "かこって検索のショートカットと重なっています。別の組み合わせにしてください。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.conflict_shot": {
+      "zh-Hans": "和截图热键撞了,换一个。",
+      "en": "That's already the screenshot shortcut — pick another.",
+      "ja": "スクリーンショットのショートカットと重なっています。別の組み合わせにしてください。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.copy_fallback": {
+      "zh-Hans": "读不到时模拟 ⌘C",
+      "en": "Simulate ⌘C when the text can't be read",
+      "ja": "読み取れないときは ⌘C を送信する",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.copy_fallback_caption": {
+      "zh-Hans": "部分 App(如 Chrome、Electron 应用)不通过辅助功能提供选中文字。开启后会模拟一次 ⌘C 读取,读完立即把剪贴板原样还原。",
+      "en": "Some apps (such as Chrome and Electron apps) don't expose the selection through Accessibility. When on, Ringgo simulates ⌘C once to read it, then restores your clipboard exactly as it was.",
+      "ja": "一部のアプリ(Chrome や Electron アプリなど)はアクセシビリティ経由で選択テキストを提供しません。オンにすると ⌘C を一度送信して読み取り、直後にクリップボードを元どおりに戻します。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.ax_label": {
+      "zh-Hans": "辅助功能权限",
+      "en": "Accessibility",
+      "ja": "アクセシビリティ",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.section.languages": {
+      "zh-Hans": "语言",
+      "en": "Languages",
+      "ja": "言語",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.read_languages": {
+      "zh-Hans": "我能读的语言",
+      "en": "Languages I read",
+      "ja": "読める言語",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.primary": {
+      "zh-Hans": "首选",
+      "en": "Primary",
+      "ja": "優先",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.move_up": {
+      "zh-Hans": "上移",
+      "en": "Move Up",
+      "ja": "上へ移動",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.remove": {
+      "zh-Hans": "移除",
+      "en": "Remove",
+      "ja": "削除",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.add_language": {
+      "zh-Hans": "添加语言…",
+      "en": "Add Language…",
+      "ja": "言語を追加…",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.read_caption": {
+      "zh-Hans": "选中的文字是这些语言时不翻译,只显示搜索;其他语言会在上方多一张翻译卡。",
+      "en": "Text in these languages isn't translated — you just get the search card. Other languages get a translation card on top.",
+      "ja": "これらの言語のテキストは翻訳せず、検索カードだけを表示します。ほかの言語では上に翻訳カードが加わります。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.target": {
+      "zh-Hans": "翻译成",
+      "en": "Translate into",
+      "ja": "翻訳先",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.target_follow": {
+      "zh-Hans": "我能读的第一种语言(%@)",
+      "en": "First language I read (%@)",
+      "ja": "最初の「読める言語」(%@)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.section.engine": {
+      "zh-Hans": "翻译引擎",
+      "en": "Translation Engine",
+      "ja": "翻訳エンジン",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.engine": {
+      "zh-Hans": "引擎",
+      "en": "Engine",
+      "ja": "エンジン",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.apple_caption": {
+      "zh-Hans": "在本机离线翻译。某个语言对第一次使用时需要下载模型(卡片里会出现「下载模型」按钮)。",
+      "en": "Translates offline on this Mac. The first time you use a language pair, its model needs to be downloaded (the card shows a Download Model button).",
+      "ja": "この Mac 上でオフライン翻訳します。言語の組み合わせを初めて使うときはモデルのダウンロードが必要です(カードに「モデルをダウンロード」ボタンが表示されます)。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.apple_unavailable": {
+      "zh-Hans": "Apple 本机翻译需要 macOS 15 或更高版本;当前系统会改用 Google 翻译。",
+      "en": "On-device Apple translation requires macOS 15 or later; Google Translate is used on this system instead.",
+      "ja": "Apple のデバイス上翻訳には macOS 15 以降が必要です。このシステムでは Google 翻訳を使います。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.google_key": {
+      "zh-Hans": "API Key(可选)",
+      "en": "API Key (optional)",
+      "ja": "API キー(任意)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.google_caption": {
+      "zh-Hans": "留空 = 使用免费的网页翻译端点;填写 = 使用 Google Cloud Translation 官方 API。",
+      "en": "Leave empty to use the free web endpoint; enter a key to use the official Google Cloud Translation API.",
+      "ja": "空欄なら無料の Web エンドポイント、キーを入力すると Google Cloud Translation の公式 API を使います。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.deepl_caption": {
+      "zh-Hans": "以 :fx 结尾的 Key 自动使用 DeepL API Free,其余使用 Pro 端点。",
+      "en": "Keys ending in :fx use DeepL API Free automatically; other keys use the Pro endpoint.",
+      "ja": ":fx で終わるキーは自動的に DeepL API Free を、それ以外は Pro のエンドポイントを使います。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.llm_key": {
+      "zh-Hans": "API Key(本地模型可留空)",
+      "en": "API Key (optional for local models)",
+      "ja": "API キー(ローカルモデルは空欄可)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.llm_model": {
+      "zh-Hans": "模型",
+      "en": "Model",
+      "ja": "モデル",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.llm_prompt": {
+      "zh-Hans": "提示词",
+      "en": "Prompt",
+      "ja": "プロンプト",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.reset_prompt": {
+      "zh-Hans": "恢复默认",
+      "en": "Restore Default",
+      "ja": "デフォルトに戻す",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.llm_caption": {
+      "zh-Hans": "支持任何 OpenAI 兼容接口(OpenAI、DeepSeek、OpenRouter、Ollama、LM Studio…)。{text} = 选中的文字,{target_language} = 目标语言。",
+      "en": "Works with any OpenAI-compatible API (OpenAI, DeepSeek, OpenRouter, Ollama, LM Studio…). {text} = the selected text, {target_language} = the target language.",
+      "ja": "OpenAI 互換の API(OpenAI、DeepSeek、OpenRouter、Ollama、LM Studio など)に対応します。{text} = 選択テキスト、{target_language} = 翻訳先の言語。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.ai_mode_caption": {
+      "zh-Hans": "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。",
+      "en": "The top card shows only Google AI Mode's answer (about half the window). If the page layout isn't recognized, the whole page is shown.",
+      "ja": "上のカードに Google AI モードの回答だけを表示します(ウインドウの約半分)。ページ構成を認識できないときはページ全体を表示します。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.section.cards": {
+      "zh-Hans": "结果卡片",
+      "en": "Result Cards",
+      "ja": "結果カード",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.search_card": {
+      "zh-Hans": "搜索卡",
+      "en": "Search card",
+      "ja": "検索カード",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.card_order": {
+      "zh-Hans": "卡片顺序",
+      "en": "Card order",
+      "ja": "カードの順序",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.cards_caption": {
+      "zh-Hans": "单击卡片标题折叠,双击让它填满窗口;⌘P 钉住,Esc 关闭,⌘C 复制译文。",
+      "en": "Click a card's title to collapse it; double-click to make it fill the window. ⌘P pins, Esc closes, ⌘C copies the translation.",
+      "ja": "カードのタイトルをクリックで折りたたみ、ダブルクリックでウインドウいっぱいに表示。⌘P でピン留め、Esc で閉じる、⌘C で訳文をコピー。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.hotkey_register": {
+      "zh-Hans": "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",
+      "en": "Couldn't register the Look Up shortcut (OSStatus %d). Another app may be using it — choose a different shortcut in Settings.",
+      "ja": "選択テキスト検索のショートカットを登録できませんでした(OSStatus %d)。ほかのアプリが使用している可能性があります。設定で別のショートカットにしてください。",
+      "ctx": "selection lookup (⌥S) / translation engines"
     }
   },
   "infoplist": {

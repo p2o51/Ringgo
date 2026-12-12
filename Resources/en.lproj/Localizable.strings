@@ -774,3 +774,149 @@
 "barcode.copy_password" = "Copy Password";
 /* QR contact fallback title */
 "barcode.contact_card" = "Contact Card";
+/* selection lookup (⌥S) / translation engines */
+"lookup.a11y.title_help" = "Click to collapse or expand; double-click to fill the window with this card";
+/* selection lookup (⌥S) / translation engines */
+"lookup.a11y.translation" = "Translation";
+/* selection lookup (⌥S) / translation engines */
+"lookup.loading_search" = "Opening Google…";
+/* selection lookup (⌥S) / translation engines */
+"lookup.prompt.ai_translate" = "Translate the following text into %1$@. Output only the translation:\n\n%2$@";
+/* selection lookup (⌥S) / translation engines */
+"lookup.loading_ai_translate" = "Asking Google AI Mode to translate…";
+/* selection lookup (⌥S) / translation engines */
+"lookup.copy_help" = "Copy translation (⌘C)";
+/* selection lookup (⌥S) / translation engines */
+"lookup.replace_help" = "Replace the selected text with the translation";
+/* selection lookup (⌥S) / translation engines */
+"lookup.translating" = "Translating with %@…";
+/* selection lookup (⌥S) / translation engines */
+"lookup.auto_detect" = "Detected";
+/* selection lookup (⌥S) / translation engines */
+"lookup.downloading_model" = "Downloading the translation model…";
+/* selection lookup (⌥S) / translation engines */
+"lookup.download_model" = "Download Model";
+/* selection lookup (⌥S) / translation engines */
+"lookup.copied" = "Copied";
+/* selection lookup (⌥S) / translation engines */
+"lookup.ax.title" = "Look Up needs Accessibility access";
+/* selection lookup (⌥S) / translation engines */
+"lookup.ax.body" = "When you press the Look Up shortcut, Ringgo uses Accessibility to read the text selected in the current app. If that doesn't work, it simulates ⌘C once and immediately restores your clipboard exactly as it was. Text is read only at the moment you press the shortcut and is never logged or uploaded.\n\nAfter granting access, press the shortcut again. For now, Circle to Search will start instead.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.ax.grant" = "Grant Access";
+/* selection lookup (⌥S) / translation engines */
+"lookup.ax.circle" = "Use Circle to Search This Time";
+/* selection lookup (⌥S) / translation engines */
+"lookup.pin_help" = "Pin (⌘P): stay open when you click elsewhere";
+/* selection lookup (⌥S) / translation engines */
+"lookup.close_help" = "Close (Esc)";
+/* selection lookup (⌥S) / translation engines */
+"lookup.a11y.panel" = "Look Up results";
+/* selection lookup (⌥S) / translation engines */
+"lookup.engine.apple" = "Apple (on-device)";
+/* selection lookup (⌥S) / translation engines */
+"lookup.engine.google" = "Google Translate";
+/* selection lookup (⌥S) / translation engines */
+"lookup.engine.llm" = "LLM (OpenAI-compatible)";
+/* selection lookup (⌥S) / translation engines */
+"lookup.engine.ai_mode" = "Google AI Mode";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.missing_key" = "%@ needs an API key. Add it in Settings → Selection & Translation.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.missing_config" = "The translation engine is missing a setting: %@";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.auth" = "The API key is invalid or not authorized";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.quota" = "Too many requests or quota exceeded";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.http" = "The translation service returned an error (HTTP %d)";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.malformed" = "Couldn't read the translation service's response";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.empty" = "The translation service returned no translation";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.model_missing" = "The %@ translation model needs to be downloaded first";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.unsupported" = "Translation for %@ isn't supported yet";
+/* selection lookup (⌥S) / translation engines */
+"lookup.search_kind.ai_mode" = "Google AI Mode";
+/* selection lookup (⌥S) / translation engines */
+"lookup.search_kind.search" = "Google Search";
+/* selection lookup (⌥S) / translation engines */
+"lookup.order.translation_first" = "Translation on top, search below";
+/* selection lookup (⌥S) / translation engines */
+"lookup.order.search_first" = "Search on top, translation below";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.section.trigger" = "Look Up";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.hotkey_enabled" = "Enable Look Up shortcut";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.hotkey_label" = "Look Up shortcut";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.hotkey_caption" = "Reads the text selected in the current app without freezing the screen. With nothing selected, starts Circle to Search instead.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.hotkey_reset" = "Reset to ⌥S";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.conflict_capture" = "That's already the Circle to Search shortcut — pick another.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.conflict_shot" = "That's already the screenshot shortcut — pick another.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.copy_fallback" = "Simulate ⌘C when the text can't be read";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.copy_fallback_caption" = "Some apps (such as Chrome and Electron apps) don't expose the selection through Accessibility. When on, Ringgo simulates ⌘C once to read it, then restores your clipboard exactly as it was.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.ax_label" = "Accessibility";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.section.languages" = "Languages";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.read_languages" = "Languages I read";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.primary" = "Primary";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.move_up" = "Move Up";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.remove" = "Remove";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.add_language" = "Add Language…";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.read_caption" = "Text in these languages isn't translated — you just get the search card. Other languages get a translation card on top.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.target" = "Translate into";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.target_follow" = "First language I read (%@)";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.section.engine" = "Translation Engine";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.engine" = "Engine";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.apple_caption" = "Translates offline on this Mac. The first time you use a language pair, its model needs to be downloaded (the card shows a Download Model button).";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.apple_unavailable" = "On-device Apple translation requires macOS 15 or later; Google Translate is used on this system instead.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.google_key" = "API Key (optional)";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.google_caption" = "Leave empty to use the free web endpoint; enter a key to use the official Google Cloud Translation API.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.deepl_caption" = "Keys ending in :fx use DeepL API Free automatically; other keys use the Pro endpoint.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.llm_key" = "API Key (optional for local models)";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.llm_model" = "Model";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.llm_prompt" = "Prompt";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.reset_prompt" = "Restore Default";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.llm_caption" = "Works with any OpenAI-compatible API (OpenAI, DeepSeek, OpenRouter, Ollama, LM Studio…). {text} = the selected text, {target_language} = the target language.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.ai_mode_caption" = "The top card shows only Google AI Mode's answer (about half the window). If the page layout isn't recognized, the whole page is shown.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.section.cards" = "Result Cards";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.search_card" = "Search card";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.card_order" = "Card order";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.cards_caption" = "Click a card's title to collapse it; double-click to make it fill the window. ⌘P pins, Esc closes, ⌘C copies the translation.";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.hotkey_register" = "Couldn't register the Look Up shortcut (OSStatus %d). Another app may be using it — choose a different shortcut in Settings.";
