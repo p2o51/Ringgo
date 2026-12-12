@@ -801,11 +801,13 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.ax.title" = "選択テキストの読み取りにはアクセシビリティの許可が必要です";
 /* selection lookup (⌥S) / translation engines */
-"lookup.ax.body" = "選択テキスト検索のショートカットを押すと、Ringgo はアクセシビリティ機能で現在のアプリで選択されているテキストを読み取ります。読み取れない場合は ⌘C を一度だけ送信し、直後にクリップボードを元どおりに戻します。読み取りはショートカットを押した瞬間だけで、記録やアップロードはしません。\n\n許可したら、もう一度ショートカットを押してください。今回は「かこって検索」を開きます。";
+"lookup.ax.body" = "選択テキスト検索のショートカットを押すと、Ringgo はアクセシビリティ機能で現在のアプリで選択されているテキストを読み取ります。読み取れない場合は ⌘C を一度だけ送信し、直後にクリップボードを元どおりに戻します。読み取りはショートカットを押した瞬間だけで、記録やアップロードはしません。\n\n「システム設定 › プライバシーとセキュリティ › アクセシビリティ」で Ringgo をオンにしてから、もう一度ショートカットを押してください。すでにオンなのに動かない場合は、一覧から Ringgo を削除して追加し直してください。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.ax.grant" = "許可する";
+"lookup.ax.grant" = "アクセシビリティ設定を開く";
 /* selection lookup (⌥S) / translation engines */
 "lookup.ax.circle" = "今回はかこって検索を使う";
+/* selection lookup (⌥S) / translation engines */
+"lookup.ax.cancel" = "キャンセル";
 /* selection lookup (⌥S) / translation engines */
 "lookup.pin_help" = "ピン留め(⌘P):ほかをクリックしても閉じない";
 /* selection lookup (⌥S) / translation engines */

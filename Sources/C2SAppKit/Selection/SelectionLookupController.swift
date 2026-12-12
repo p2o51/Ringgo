@@ -341,25 +341,33 @@ public final class SelectionLookupController {
 
     // MARK: - 权限
 
-    /// 首次使用才解释并申请辅助功能权限;之后静默回退圈选。
+    /// 没有辅助功能权限时每次都说明原因并给「打开辅助功能设置」,不再静默退回圈选
+    /// (51 12-12:静默退回让 ⌥S 看起来和 ⌘⇧S 一样)。第一次额外弹系统授权提示,把 Ringgo 加进列表。
     private func handleMissingAccessibility(fallback: @escaping () -> Void) {
-        guard !settings.accessibilityExplained else {
-            fallback()
-            return
-        }
+        let firstTime = !settings.accessibilityExplained
         settings.accessibilityExplained = true
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = L10n.t("lookup.ax.title", "划词需要「辅助功能」权限")
         alert.informativeText = L10n.t("lookup.ax.body",
-            "按下划词热键时,Ringgo 通过「辅助功能」读取你在当前 App 里选中的文字;读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n授权后再按一次热键即可;这次先用圈选。")
-        alert.addButton(withTitle: L10n.t("lookup.ax.grant", "去授权"))
+            "按下划词热键时,Ringgo 要通过「辅助功能」读取你在当前 App 里选中的文字。读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n在「系统设置 › 隐私与安全性 › 辅助功能」里打开 Ringgo,再按一次热键即可。如果列表里已经打开了却还是不行,把 Ringgo 从列表里删掉再重新加一次。")
+        alert.addButton(withTitle: L10n.t("lookup.ax.grant", "打开辅助功能设置"))
         alert.addButton(withTitle: L10n.t("lookup.ax.circle", "这次先圈选"))
-        if alert.runModal() == .alertFirstButtonReturn {
-            SelectionReader.requestAccessibilityTrust()
-        } else {
+        alert.addButton(withTitle: L10n.t("lookup.ax.cancel", "取消"))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
+            // 第一次:系统授权提示会把 Ringgo 加进列表并自带「打开系统设置」;之后直接打开那一页。
+            if firstTime { SelectionReader.requestAccessibilityTrust() } else { Self.openAccessibilitySettings() }
+        case .alertSecondButtonReturn:
             fallback()
+        default:
+            break
         }
+    }
+
+    static func openAccessibilitySettings() {
+        let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
+        NSWorkspace.shared.open(url)
     }
 
     // MARK: - 辅助
