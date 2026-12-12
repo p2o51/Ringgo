@@ -66,6 +66,10 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
                                   baseHeight: layout.baseHeight)
         for (index, item) in cards.enumerated() {
             let view = item.view
+            // 先给个非零 frame:零宽时标题栏的 stack 约束会报冲突
+            view.frame = NSRect(x: layout.metrics.padding, y: 0,
+                                width: max(1, panel.frame.width - layout.metrics.padding * 2),
+                                height: layout.metrics.titleHeight)
             cardViews[view.id] = view
             root.addSubview(view)
             let id = view.id

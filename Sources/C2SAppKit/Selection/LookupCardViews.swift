@@ -93,7 +93,7 @@ final class LookupCardTitleBar: NSView {
 
     init(title: String, symbol: String) {
         self.title = title
-        super.init(frame: .zero)
+        super.init(frame: NSRect(x: 0, y: 0, width: 400, height: LookupCardLayout.Metrics().titleHeight))
         iconView.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         iconView.symbolConfiguration = .init(pointSize: 12, weight: .medium)
         iconView.contentTintColor = .secondaryLabelColor
@@ -134,11 +134,16 @@ final class LookupCardTitleBar: NSView {
         stack.setViews([iconView, titleLabel, previewLabel, spacer, accessoryStack, chevron], in: .leading)
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
+        // 尾部约束非必需:卡片刚创建 / 动画途中宽度可能是 0,必需约束会报冲突;窄了就截断标题
+        let trailing = stack.trailingAnchor.constraint(equalTo: trailingAnchor)
+        trailing.priority = .defaultHigh
+        let bottom = stack.bottomAnchor.constraint(equalTo: bottomAnchor)
+        bottom.priority = .defaultHigh
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            trailing,
             stack.topAnchor.constraint(equalTo: topAnchor),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
+            bottom,
         ])
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
@@ -412,7 +417,7 @@ final class LookupWebBody: NSView, WKNavigationDelegate, WKUIDelegate {
 
     let isolateAnswer: Bool
     private var entry: WarmWebViewPool.Entry?
-    private let placeholder = NSView()
+    private let placeholder = LookupPlaceholderView()
     private let spinner = NSProgressIndicator()
     private let statusLabel = NSTextField(labelWithString: "")
     private var revealed = false
@@ -448,7 +453,8 @@ final class LookupWebBody: NSView, WKNavigationDelegate, WKUIDelegate {
             webView.configuration.userContentController.add(proxy, name: Self.isolateMessageName)
         }
 
-        placeholder.wantsLayer = true
+        // 占位层盖在 WebView 上面(不用 alpha=0 藏 WebView:不可见的 WKWebView 会暂停
+        // requestAnimationFrame,首帧桥和回答隔离脚本都依赖它)
         addSubview(placeholder)
         spinner.style = .spinning
         spinner.controlSize = .small
@@ -458,8 +464,7 @@ final class LookupWebBody: NSView, WKNavigationDelegate, WKUIDelegate {
         statusLabel.font = .systemFont(ofSize: 12)
         statusLabel.textColor = .secondaryLabelColor
         placeholder.addSubview(statusLabel)
-        // 搜索卡:网页自己有加载过程,只盖到首帧;AI 翻译卡:盖到回答隔离完成,防止闪出整页 chrome
-        webView.alphaValue = 0
+        // 搜索卡:只盖到首帧;AI 翻译卡:盖到回答隔离完成,防止闪出整页 chrome
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -471,7 +476,6 @@ final class LookupWebBody: NSView, WKNavigationDelegate, WKUIDelegate {
     func load(_ url: URL) {
         currentURL = url
         revealed = false
-        entry?.webView.alphaValue = 0
         placeholder.isHidden = false
         entry?.webView.load(URLRequest(url: url))
         if isolateAnswer {
@@ -493,7 +497,6 @@ final class LookupWebBody: NSView, WKNavigationDelegate, WKUIDelegate {
             entry.webView.configuration.userContentController.removeScriptMessageHandler(forName: Self.isolateMessageName)
             messageProxy = nil
         }
-        entry.webView.alphaValue = 1
         entry.webView.removeFromSuperview()
         WarmWebViewPool.shared.recycle(entry)
     }
@@ -518,7 +521,6 @@ final class LookupWebBody: NSView, WKNavigationDelegate, WKUIDelegate {
         revealTimeout?.cancel()
         placeholder.isHidden = true
         spinner.stopAnimation(nil)
-        entry?.webView.alphaValue = 1
         onRevealed?(isolated)
         onRevealed = nil
     }
@@ -571,6 +573,16 @@ final class LookupWebBody: NSView, WKNavigationDelegate, WKUIDelegate {
             }
         }
         return nil
+    }
+}
+
+/// 网页卡加载占位(跟随深浅色)。
+@MainActor
+final class LookupPlaceholderView: NSView {
+    override var isFlipped: Bool { true }
+    override var wantsUpdateLayer: Bool { true }
+    override func updateLayer() {
+        layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
     }
 }
 
@@ -638,7 +650,7 @@ enum AIModeAnswerIsolation {
       var observer = new MutationObserver(function () {
         if (pending) { return; }
         pending = true;
-        requestAnimationFrame(function () { pending = false; isolate(); });
+        setTimeout(function () { pending = false; isolate(); }, 16);
       });
       function start() {
         isolate();

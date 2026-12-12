@@ -20,6 +20,8 @@ public final class SelectionLookupController {
         var translationVisible: Duration?
         var searchFirstPaint: Duration?
         var aiTranslationRevealed: Duration?
+        /// 翻译引擎本身耗时(请求发出 → 拿到译文)。
+        var engineDuration: Duration?
     }
 
     let settings: SelectionTranslateSettings
@@ -96,7 +98,6 @@ public final class SelectionLookupController {
         var cards: [(view: LookupCardView, sizing: LookupCardLayout.Sizing)] = []
         let search = makeSearchCard(query: text, generation: gen)
         var translation: (view: LookupCardView, sizing: LookupCardLayout.Sizing)?
-        var pendingRequest: (TranslationEngine, TranslationRequest, LookupTextBody)?
 
         if case .translate(let source, let target) = decision {
             let request = TranslationRequest(text: String(text.prefix(Self.maxTranslateLength)),
@@ -108,7 +109,8 @@ public final class SelectionLookupController {
             } else if let engine = makeEngine(engineKind) {
                 let (card, body) = makeTextTranslationCard(request: request, engine: engineKind)
                 translation = (card, .fitContent)
-                pendingRequest = (engine, request, body)
+                // 译文是第一屏最有用的内容:请求最先发出(后台执行),再去搭网页卡、出窗
+                runTranslation(engine: engine, request: request, body: body, generation: gen)
             }
         } else {
             request = nil
@@ -131,10 +133,6 @@ public final class SelectionLookupController {
         panelController.show()
         metrics.panelShown = ContinuousClock.now - pressedAt
         lookupLog.info("lookup: panel shown at \(Self.ms(self.metrics.panelShown!), privacy: .public)")
-
-        if let (engine, request, body) = pendingRequest {
-            runTranslation(engine: engine, request: request, body: body, generation: gen)
-        }
     }
 
     public func close() {
@@ -246,15 +244,23 @@ public final class SelectionLookupController {
         if download {
             body.setState(.loading(L10n.t("lookup.downloading_model", "正在下载翻译模型…")))
         }
+        let started = ContinuousClock.now
+        // 网络引擎在后台立即开跑(不等主线程搭完浮窗);Apple 引擎本身在主线程
+        let pending: Task<TranslationOutput, Error>
+        if download, #available(macOS 15.0, *), let apple = engine as? AppleTranslationEngine {
+            NSApp.activate(ignoringOtherApps: true) // 系统下载确认框需要前台
+            pending = Task { @MainActor in try await apple.downloadAndTranslate(request) }
+        } else {
+            pending = Task.detached(priority: .userInitiated) { try await engine.translate(request) }
+        }
         translationTask = Task { @MainActor [weak self, weak body] in
             do {
-                let output: TranslationOutput
-                if download, #available(macOS 15.0, *), let apple = engine as? AppleTranslationEngine {
-                    NSApp.activate(ignoringOtherApps: true) // 系统下载确认框需要前台
-                    output = try await apple.downloadAndTranslate(request)
-                } else {
-                    output = try await engine.translate(request)
+                let output = try await withTaskCancellationHandler {
+                    try await pending.value
+                } onCancel: {
+                    pending.cancel()
                 }
+                self?.metrics.engineDuration = ContinuousClock.now - started
                 guard let self, let body, !Task.isCancelled, self.generation == gen else { return }
                 body.setState(.text(output.text))
                 self.translationCard?.titleBar.setPreview(output.text)
