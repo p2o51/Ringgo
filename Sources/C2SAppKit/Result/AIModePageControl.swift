@@ -439,6 +439,7 @@ public final class ResultVoiceInput {
     }
 
     public func cancel() {
+        voiceLog.notice("voice cancel (state=\(String(describing: self.state), privacy: .public))")
         task?.cancel()
         task = nil
         timeout?.cancel()
@@ -500,7 +501,7 @@ public final class ResultVoiceInput {
         case .active:
             heardSomething = true
             timeout?.cancel()
-            if state == .preparing { state = .listening }
+            if state == .preparing { state = .listening; voiceLog.notice("voice → listening (mic active)") }
         case .none, .muted:
             guard state == .listening else { return }
             // 说完了:等页面提交;等不到就回到空闲(什么都没听到 / 用户点了停止)
@@ -519,6 +520,19 @@ public final class ResultVoiceInput {
         finish(.submitted(query))
     }
 
+    private var pollTick = 0
+    /// 诊断:页面此刻的样子(网址、输入框字数、可见性、播报区 / 对话框里的文字)。
+    static let probeJS = #"""
+    (function(){
+      function vis(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0;}
+      var ta=Array.prototype.slice.call(document.querySelectorAll('textarea')).filter(vis)[0];
+      var live=Array.prototype.slice.call(document.querySelectorAll('[aria-live],[role=status],[role=dialog],[role=alert]')).filter(vis)
+        .map(function(e){return (e.getAttribute('role')||'live')+':'+(e.innerText||'').replace(/\s+/g,' ').slice(0,80);}).filter(function(t){return t.length>6;}).slice(0,4);
+      var btns=Array.prototype.slice.call(document.querySelectorAll('button')).filter(vis).map(function(b){return b.getAttribute('aria-label')||'';}).filter(Boolean).slice(0,12);
+      return JSON.stringify({u:location.pathname+location.search.slice(0,60),vis:document.visibilityState,ta:ta?ta.value.length:-1,live:live,btns:btns});
+    })()
+    """#
+
     /// 网页语音识别不一定反映在 `microphoneCaptureState` 上:输入框里出现识别中的文字也算在听。
     private func pollListening(_ webView: WKWebView) {
         listenPoll = Task { @MainActor [weak self, weak webView] in
@@ -529,6 +543,15 @@ public final class ResultVoiceInput {
                     webView.evaluateJavaScript("(function(){var t=Array.prototype.slice.call(document.querySelectorAll('textarea')).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0;})[0];return t?t.value:'';})()") { result, _ in
                         continuation.resume(returning: (result as? String) ?? "")
                     }
+                }
+                self.pollTick += 1
+                if self.pollTick % 4 == 0 {
+                    let probe = await withCheckedContinuation { continuation in
+                        webView.evaluateJavaScript(Self.probeJS) { result, _ in
+                            continuation.resume(returning: (result as? String) ?? "nil")
+                        }
+                    }
+                    voiceLog.notice("voice probe t=\(self.pollTick / 4)s capture=\(webView.microphoneCaptureState.rawValue) \(probe, privacy: .public)")
                 }
                 if !text.isEmpty, self.state == .preparing {
                     voiceLog.notice("voice hearing (composer has text)")
