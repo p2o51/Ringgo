@@ -38,7 +38,7 @@ struct SelectionTranslateSettingsContent: View {
                 HotkeyRecorderRow(
                     label: L10n.t("lookup.settings.hotkey_label", "划词热键"),
                     helperIdle: L10n.t("lookup.settings.hotkey_caption",
-                                       "选中文字后按下，直接弹出结果框；未选中文字时进入圈选。"),
+                                       "选中文字后按，弹出结果框；没选文字时直接进入圈选。"),
                     keyCode: $store.hotkeyKeyCode,
                     modifiers: $store.hotkeyModifiers,
                     defaultKeyCode: SelectionTranslateSettings.defaultKeyCode,
@@ -58,9 +58,9 @@ struct SelectionTranslateSettingsContent: View {
                     })
             }
             VStack(alignment: .leading, spacing: 3) {
-                Toggle(L10n.t("lookup.settings.copy_fallback", "无法直接取词时自动复制读取"), isOn: $store.copyFallbackEnabled)
+                Toggle(L10n.t("lookup.settings.copy_fallback", "读不到选中文字时，临时复制一下"), isOn: $store.copyFallbackEnabled)
                 caption(L10n.t("lookup.settings.copy_fallback_caption",
-                               "在 Chrome 等应用中通过临时复制获取选中文字，读取后立即还原剪贴板。"))
+                               "有些应用（如 Chrome）不直接提供选中的文字。打开后 Ringgo 会模拟一次 ⌘C，读完马上还原剪贴板。"))
             }
             LabeledContent(L10n.t("lookup.settings.ax_label", "辅助功能权限")) {
                 if axTrusted {
@@ -135,8 +135,8 @@ struct SelectionTranslateSettingsContent: View {
     // MARK: - 引擎
 
     private var engineSection: some View {
-        Section(L10n.t("lookup.settings.section.engine", "翻译引擎")) {
-            Picker(L10n.t("lookup.settings.engine", "引擎"), selection: $store.engine) {
+        Section(L10n.t("lookup.settings.section.engine", "翻译")) {
+            Picker(L10n.t("lookup.settings.engine_picker", "翻译服务"), selection: $store.engine) {
                 ForEach(TranslationEngineKind.allCases) { kind in
                     Text(kind.displayName).tag(kind)
                 }
@@ -144,23 +144,27 @@ struct SelectionTranslateSettingsContent: View {
             switch store.engine {
             case .apple:
                 if #available(macOS 15.0, *) {
-                    caption(L10n.t("lookup.settings.apple_caption",
-                                   "本机离线翻译。首次使用某种语言时，按卡片提示下载系统语言包即可。"))
+                    caption(L10n.t("lookup.settings.apple_caption_v2",
+                                   "在本机离线翻译，文字不出这台 Mac。第一次翻译某种语言时，在结果框里点「下载语言包」。"))
                 } else {
                     caption(L10n.t("lookup.settings.apple_unavailable",
                                    "Apple 本机翻译需要 macOS 15 或更高版本，当前将自动改用 Google 翻译。"))
                 }
             case .google:
-                secureKeyField(L10n.t("lookup.settings.google_key", "API Key（可选）"), text: $googleKey, kind: .google)
-                caption(L10n.t("lookup.settings.google_caption",
-                               "留空使用免费翻译；填写后使用 Google Cloud 官方接口。"))
+                secureKeyField(L10n.t("lookup.settings.google_key", "API Key（可选）"), text: $googleKey, kind: .google,
+                               prompt: L10n.t("lookup.settings.google_key_prompt", "留空即可免费使用"))
+                caption(L10n.t("lookup.settings.google_caption_v2",
+                               "不填也能用。填了 Google Cloud 的 Key 会改走官方接口，更稳定。"))
             case .deepl:
-                secureKeyField("API Key", text: $deeplKey, kind: .deepl)
-                caption(L10n.t("lookup.settings.deepl_caption",
-                               "以 :fx 结尾自动使用免费版，其余使用专业版。"))
+                secureKeyField("API Key", text: $deeplKey, kind: .deepl,
+                               prompt: L10n.t("lookup.settings.deepl_key_prompt", "必填"))
+                caption(L10n.t("lookup.settings.deepl_caption_v2",
+                               "以 :fx 结尾的是免费版 Key，其余按专业版使用。"))
             case .llm:
-                TextField("Base URL", text: $store.llmBaseURL, prompt: Text(LLMTranslationEngine.defaultBaseURL))
-                secureKeyField(L10n.t("lookup.settings.llm_key", "API Key（本地模型可留空）"), text: $llmKey, kind: .llm)
+                TextField(L10n.t("lookup.settings.llm_base_url", "接口地址"), text: $store.llmBaseURL,
+                          prompt: Text(LLMTranslationEngine.defaultBaseURL))
+                secureKeyField("API Key", text: $llmKey, kind: .llm,
+                               prompt: L10n.t("lookup.settings.llm_key_prompt", "本地模型可以不填"))
                 TextField(L10n.t("lookup.settings.llm_model", "模型"), text: $store.llmModel,
                           prompt: Text(LLMTranslationEngine.defaultModel))
                 VStack(alignment: .leading, spacing: 4) {
@@ -179,15 +183,19 @@ struct SelectionTranslateSettingsContent: View {
                         .scrollContentBackground(.hidden)
                         .padding(4)
                         .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .textBackgroundColor)))
-                    caption(L10n.t("lookup.settings.llm_caption",
-                                   "兼容 OpenAI 接口（如 OpenAI、DeepSeek、Ollama）。可用 {text} 和 {target_language}；填好后「解释 / 总结 / 润色」等一次性工具也会直接用它出字。"))
+                    caption(L10n.t("lookup.settings.llm_caption_v2",
+                                   "支持 OpenAI 兼容接口（OpenAI、DeepSeek、Ollama 等）。指令里 {text} 是选中的文字，{target_language} 是目标语言。填好后，解释、总结、润色也直接用它出结果。"))
                 }
+            }
+            if store.engine != .apple {
+                caption(L10n.t("lookup.settings.keys_local", "Key 只存在这台 Mac 的钥匙串里。"))
             }
         }
     }
 
-    private func secureKeyField(_ title: String, text: Binding<String>, kind: TranslationEngineKind) -> some View {
-        SecureField(title, text: text)
+    private func secureKeyField(_ title: String, text: Binding<String>, kind: TranslationEngineKind,
+                                prompt: String) -> some View {
+        SecureField(title, text: text, prompt: Text(prompt))
             .textContentType(.password)
             .onChange(of: text.wrappedValue) { _, newValue in
                 guard keysLoaded else { return }
@@ -207,11 +215,9 @@ struct SelectionTranslateSettingsContent: View {
 
     private var cardsSection: some View {
         Section(L10n.t("lookup.settings.section.cards", "结果框")) {
-            Picker(L10n.t("lookup.settings.search_card", "底部搜索"), selection: $store.searchCard) {
-                ForEach(SelectionTranslateSettings.SearchCardKind.allCases) { kind in
-                    Text(kind.label).tag(kind)
-                }
-            }
+            Toggle(L10n.t("lookup.settings.search_card_toggle", "结果下面附上 Google 搜索"), isOn: Binding(
+                get: { store.searchCard == .googleSearch },
+                set: { store.searchCard = $0 ? .googleSearch : .none }))
             if store.searchCard == .googleSearch {
                 Picker(L10n.t("lookup.settings.card_order", "排列顺序"), selection: $store.cardOrder) {
                     ForEach(SelectionTranslateSettings.CardOrder.allCases) { order in
@@ -219,8 +225,8 @@ struct SelectionTranslateSettingsContent: View {
                     }
                 }
             }
-            caption(L10n.t("lookup.settings.cards_caption",
-                           "⌘C 复制结果，⌘P 固定窗口，Esc 关闭。"))
+            caption(L10n.t("lookup.settings.cards_caption_v2",
+                           "⌘C 复制结果，⌘↩ 替换原文，⌘1–9 切换工具，⌘P 固定窗口，Esc 关闭。"))
         }
     }
 

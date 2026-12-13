@@ -2620,9 +2620,9 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.hotkey_caption": {
-      "zh-Hans": "选中文字后按下，直接弹出结果框；未选中文字时进入圈选。",
-      "en": "Press with text selected to open the result box; otherwise starts circling.",
-      "ja": "文字を選んで押すと結果ボックスを開きます。未選択のときは囲み検索になります。",
+      "zh-Hans": "选中文字后按，弹出结果框；没选文字时直接进入圈选。",
+      "en": "Press with text selected to open the result box. With nothing selected, it starts circling.",
+      "ja": "テキストを選択して押すと結果ボックスが開きます。何も選択していなければ、そのまま囲んで検索になります。",
       "ctx": "lookup hotkey caption"
     },
     "lookup.settings.hotkey_reset": {
@@ -2644,15 +2644,15 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.copy_fallback": {
-      "zh-Hans": "无法直接取词时自动复制读取",
-      "en": "Use Temporary Copy When Needed",
-      "ja": "取得できないときに一時コピーで読み取る",
+      "zh-Hans": "读不到选中文字时，临时复制一下",
+      "en": "Copy Briefly When Selection Can't Be Read",
+      "ja": "選択テキストを読めないときは一時的にコピー",
       "ctx": "copy fallback toggle"
     },
     "lookup.settings.copy_fallback_caption": {
-      "zh-Hans": "在 Chrome 等应用中通过临时复制获取选中文字，读取后立即还原剪贴板。",
-      "en": "For apps like Chrome that don't expose selection directly. Your clipboard is restored immediately.",
-      "ja": "Chrome など直接取得できないアプリで一時的にコピーし、直後にクリップボードを元に戻します。",
+      "zh-Hans": "有些应用（如 Chrome）不直接提供选中的文字。打开后 Ringgo 会模拟一次 ⌘C，读完马上还原剪贴板。",
+      "en": "Some apps, like Chrome, don't expose the selected text. With this on, Ringgo presses ⌘C once and puts your clipboard back right away.",
+      "ja": "Chrome など、選択テキストを直接渡さないアプリがあります。オンにすると Ringgo が一度 ⌘C を送り、読み取ったらすぐクリップボードを元に戻します。",
       "ctx": "copy fallback caption"
     },
     "lookup.settings.ax_label": {
@@ -2716,9 +2716,9 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.section.engine": {
-      "zh-Hans": "翻译引擎",
-      "en": "Translation Engine",
-      "ja": "翻訳エンジン",
+      "zh-Hans": "翻译",
+      "en": "Translation",
+      "ja": "翻訳",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.engine": {
@@ -2727,11 +2727,22 @@
       "ja": "エンジン",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
+    "lookup.settings.engine_picker": {
+      "zh-Hans": "翻译服务",
+      "en": "Service",
+      "ja": "翻訳サービス",
+      "ctx": "picker label in Translation Engine section"
+    },
     "lookup.settings.apple_caption": {
       "zh-Hans": "本机离线翻译。首次使用某种语言时，按卡片提示下载系统语言包即可。",
       "en": "Offline on-device translation. Download language packs from the card the first time you use them.",
       "ja": "オフラインで翻訳します。初めて使う言語はカードの案内に従って言語パックをダウンロードしてください。",
       "ctx": "Apple engine caption"
+    },
+    "lookup.settings.apple_caption_v2": {
+      "zh-Hans": "在本机离线翻译，文字不出这台 Mac。第一次翻译某种语言时，在结果框里点「下载语言包」。",
+      "en": "Translates offline on this Mac; your text never leaves it. The first time you translate a language, click Download Pack in the result box.",
+      "ja": "この Mac 上でオフライン翻訳します。テキストは外に出ません。初めての言語は、結果ボックスで「言語パックをダウンロード」をクリックしてください。"
     },
     "lookup.settings.apple_unavailable": {
       "zh-Hans": "Apple 本机翻译需要 macOS 15 或更高版本，当前将自动改用 Google 翻译。",
@@ -2745,11 +2756,22 @@
       "ja": "API キー（任意）",
       "ctx": "Google API key label"
     },
+    "lookup.settings.google_key_prompt": {
+      "zh-Hans": "留空即可免费使用",
+      "en": "Leave blank to use it free",
+      "ja": "空欄のままで無料で使えます",
+      "ctx": "placeholder in API key field"
+    },
     "lookup.settings.google_caption": {
       "zh-Hans": "留空使用免费翻译；填写后使用 Google Cloud 官方接口。",
       "en": "Leave blank for free translation, or enter a key for Google Cloud Translation.",
       "ja": "空欄のままなら無料翻訳、入力すると Google Cloud 公式 API を使います。",
       "ctx": "Google engine caption"
+    },
+    "lookup.settings.google_caption_v2": {
+      "zh-Hans": "不填也能用。填了 Google Cloud 的 Key 会改走官方接口，更稳定。",
+      "en": "Works without a key. With a Google Cloud key it uses the official API, which is more reliable.",
+      "ja": "キーなしでも使えます。Google Cloud のキーを入れると公式 API を使い、より安定します。"
     },
     "lookup.settings.deepl_caption": {
       "zh-Hans": "以 :fx 结尾自动使用免费版，其余使用专业版。",
@@ -2757,11 +2779,34 @@
       "ja": "末尾が :fx のキーは Free 版、それ以外は Pro 版を自動で使用します。",
       "ctx": "DeepL caption"
     },
+    "lookup.settings.deepl_key_prompt": {
+      "zh-Hans": "必填",
+      "en": "Required",
+      "ja": "必須",
+      "ctx": "placeholder in API key field"
+    },
+    "lookup.settings.deepl_caption_v2": {
+      "zh-Hans": "以 :fx 结尾的是免费版 Key，其余按专业版使用。",
+      "en": "Keys ending in :fx are Free keys; others are used as Pro.",
+      "ja": ":fx で終わるキーは Free 版、それ以外は Pro 版として使います。"
+    },
     "lookup.settings.llm_key": {
       "zh-Hans": "API Key（本地模型可留空）",
       "en": "API Key (Optional for Local Models)",
       "ja": "API キー（ローカルモデルは空欄可）",
       "ctx": "LLM key label"
+    },
+    "lookup.settings.llm_base_url": {
+      "zh-Hans": "接口地址",
+      "en": "API Address",
+      "ja": "API のアドレス",
+      "ctx": "OpenAI-compatible base URL field"
+    },
+    "lookup.settings.llm_key_prompt": {
+      "zh-Hans": "本地模型可以不填",
+      "en": "Optional for local models",
+      "ja": "ローカルモデルなら空欄で可",
+      "ctx": "placeholder in API key field"
     },
     "lookup.settings.llm_model": {
       "zh-Hans": "模型",
@@ -2787,6 +2832,16 @@
       "ja": "OpenAI 互換 API（OpenAI・DeepSeek・Ollama など）に対応。{text} と {target_language} が使え、解説・要約・推敲などの結果ボックスにも使われます。",
       "ctx": "LLM engine caption"
     },
+    "lookup.settings.llm_caption_v2": {
+      "zh-Hans": "支持 OpenAI 兼容接口（OpenAI、DeepSeek、Ollama 等）。指令里 {text} 是选中的文字，{target_language} 是目标语言。填好后，解释、总结、润色也直接用它出结果。",
+      "en": "Works with OpenAI-compatible APIs (OpenAI, DeepSeek, Ollama and more). In the prompt, {text} is the selected text and {target_language} is the target language. Once set up, Explain, Summarize and Polish use it too.",
+      "ja": "OpenAI 互換 API（OpenAI、DeepSeek、Ollama など）に対応。指示文の {text} は選択したテキスト、{target_language} は翻訳先の言語です。設定すると、説明・要約・推敲もこれで結果を出します。"
+    },
+    "lookup.settings.keys_local": {
+      "zh-Hans": "Key 只存在这台 Mac 的钥匙串里。",
+      "en": "Keys are stored only in this Mac's keychain.",
+      "ja": "キーはこの Mac のキーチェーンにだけ保存されます。"
+    },
     "lookup.settings.ai_mode_caption": {
       "zh-Hans": "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。",
       "en": "The top card shows only Google AI Mode's answer (about half the window). If the page layout isn't recognized, the whole page is shown.",
@@ -2805,6 +2860,11 @@
       "ja": "下部の検索",
       "ctx": "picker for optional bottom Google search card"
     },
+    "lookup.settings.search_card_toggle": {
+      "zh-Hans": "结果下面附上 Google 搜索",
+      "en": "Show Google Search Below the Result",
+      "ja": "結果の下に Google 検索を表示"
+    },
     "lookup.settings.card_order": {
       "zh-Hans": "排列顺序",
       "en": "Card Order",
@@ -2816,6 +2876,11 @@
       "en": "⌘C to copy, ⌘P to pin, Esc to close.",
       "ja": "⌘C でコピー、⌘P で固定、Esc で閉じます。",
       "ctx": "lookup result box shortcuts caption"
+    },
+    "lookup.settings.cards_caption_v2": {
+      "zh-Hans": "⌘C 复制结果，⌘↩ 替换原文，⌘1–9 切换工具，⌘P 固定窗口，Esc 关闭。",
+      "en": "⌘C copies the result, ⌘↩ replaces the selection, ⌘1–9 switch tools, ⌘P pins the window, Esc closes.",
+      "ja": "⌘C で結果をコピー、⌘↩ で選択範囲を置き換え、⌘1–9 でツール切り替え、⌘P で固定、Esc で閉じる。"
     },
     "lookup.err.hotkey_register": {
       "zh-Hans": "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",

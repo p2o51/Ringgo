@@ -225,6 +225,33 @@ final class LookupGalleryHarnessTests: XCTestCase {
         }
     }
 
+    /// 设置 › 划词与翻译:三种引擎各截一张(共享 store,截完还原)。
+    func test05_SettingsEngines() throws {
+        try runInApp {
+            let store = SelectionTranslateSettings.shared
+            let original = store.engine
+            defer { store.engine = original }
+            let appSettings = SettingsStore()
+            let coordinator = AppCoordinator(settings: appSettings)
+            for kind in [TranslationEngineKind.google, .llm] {
+                store.engine = kind
+                let view = Form { SelectionTranslateSettingsContent() }
+                    .formStyle(.grouped)
+                    .environmentObject(appSettings)
+                    .environmentObject(coordinator)
+                    .frame(width: 560, height: 1180)
+                let window = NSWindow(contentRect: NSRect(x: 200, y: 60, width: 560, height: 1180),
+                                      styleMask: [.titled], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                window.contentView = NSHostingView(rootView: view)
+                window.orderFrontRegardless()
+                try await self.settle(1.0)
+                try self.captureWindow(window, "30-settings-\(kind.rawValue)")
+                window.orderOut(nil)
+            }
+        }
+    }
+
     // MARK: - 工具
 
     private func trayPanel() -> NSWindow? {

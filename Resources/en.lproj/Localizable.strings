@@ -871,7 +871,7 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_label" = "Look Up shortcut";
 /* lookup hotkey caption */
-"lookup.settings.hotkey_caption" = "Press with text selected to open the result box; otherwise starts circling.";
+"lookup.settings.hotkey_caption" = "Press with text selected to open the result box. With nothing selected, it starts circling.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_reset" = "Reset to ⌥S";
 /* selection lookup (⌥S) / translation engines */
@@ -879,9 +879,9 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.conflict_shot" = "That's already the screenshot shortcut — pick another.";
 /* copy fallback toggle */
-"lookup.settings.copy_fallback" = "Use Temporary Copy When Needed";
+"lookup.settings.copy_fallback" = "Copy Briefly When Selection Can't Be Read";
 /* copy fallback caption */
-"lookup.settings.copy_fallback_caption" = "For apps like Chrome that don't expose selection directly. Your clipboard is restored immediately.";
+"lookup.settings.copy_fallback_caption" = "Some apps, like Chrome, don't expose the selected text. With this on, Ringgo presses ⌘C once and puts your clipboard back right away.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.ax_label" = "Accessibility";
 /* selection lookup (⌥S) / translation engines */
@@ -903,21 +903,34 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.target_follow" = "First language I read (%@)";
 /* selection lookup (⌥S) / translation engines */
-"lookup.settings.section.engine" = "Translation Engine";
+"lookup.settings.section.engine" = "Translation";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.engine" = "Engine";
+/* picker label in Translation Engine section */
+"lookup.settings.engine_picker" = "Service";
 /* Apple engine caption */
 "lookup.settings.apple_caption" = "Offline on-device translation. Download language packs from the card the first time you use them.";
+"lookup.settings.apple_caption_v2" = "Translates offline on this Mac; your text never leaves it. The first time you translate a language, click Download Pack in the result box.";
 /* Apple engine unavailable caption */
 "lookup.settings.apple_unavailable" = "Apple Translate requires macOS 15 or later. Google Translate will be used instead.";
 /* Google API key label */
 "lookup.settings.google_key" = "API Key (Optional)";
+/* placeholder in API key field */
+"lookup.settings.google_key_prompt" = "Leave blank to use it free";
 /* Google engine caption */
 "lookup.settings.google_caption" = "Leave blank for free translation, or enter a key for Google Cloud Translation.";
+"lookup.settings.google_caption_v2" = "Works without a key. With a Google Cloud key it uses the official API, which is more reliable.";
 /* DeepL caption */
 "lookup.settings.deepl_caption" = "Keys ending in :fx use DeepL Free; all others use Pro.";
+/* placeholder in API key field */
+"lookup.settings.deepl_key_prompt" = "Required";
+"lookup.settings.deepl_caption_v2" = "Keys ending in :fx are Free keys; others are used as Pro.";
 /* LLM key label */
 "lookup.settings.llm_key" = "API Key (Optional for Local Models)";
+/* OpenAI-compatible base URL field */
+"lookup.settings.llm_base_url" = "API Address";
+/* placeholder in API key field */
+"lookup.settings.llm_key_prompt" = "Optional for local models";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.llm_model" = "Model";
 /* LLM translation prompt header */
@@ -926,16 +939,20 @@
 "lookup.settings.reset_prompt" = "Restore Default";
 /* LLM engine caption */
 "lookup.settings.llm_caption" = "Works with OpenAI-compatible APIs (OpenAI, DeepSeek, Ollama). Supports {text} and {target_language}; also powers one-shot tools like Explain and Summarize.";
+"lookup.settings.llm_caption_v2" = "Works with OpenAI-compatible APIs (OpenAI, DeepSeek, Ollama and more). In the prompt, {text} is the selected text and {target_language} is the target language. Once set up, Explain, Summarize and Polish use it too.";
+"lookup.settings.keys_local" = "Keys are stored only in this Mac's keychain.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.ai_mode_caption" = "The top card shows only Google AI Mode's answer (about half the window). If the page layout isn't recognized, the whole page is shown.";
 /* lookup result box section */
 "lookup.settings.section.cards" = "Result Box";
 /* picker for optional bottom Google search card */
 "lookup.settings.search_card" = "Bottom Search";
+"lookup.settings.search_card_toggle" = "Show Google Search Below the Result";
 /* card order picker */
 "lookup.settings.card_order" = "Card Order";
 /* lookup result box shortcuts caption */
 "lookup.settings.cards_caption" = "⌘C to copy, ⌘P to pin, Esc to close.";
+"lookup.settings.cards_caption_v2" = "⌘C copies the result, ⌘↩ replaces the selection, ⌘1–9 switch tools, ⌘P pins the window, Esc closes.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "Couldn't register the Look Up shortcut (OSStatus %d). Another app may be using it — choose a different shortcut in Settings.";
 /* Settings hotkey conflict with selection lookup */

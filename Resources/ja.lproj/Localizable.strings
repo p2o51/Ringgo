@@ -871,7 +871,7 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_label" = "選択テキスト検索";
 /* lookup hotkey caption */
-"lookup.settings.hotkey_caption" = "文字を選んで押すと結果ボックスを開きます。未選択のときは囲み検索になります。";
+"lookup.settings.hotkey_caption" = "テキストを選択して押すと結果ボックスが開きます。何も選択していなければ、そのまま囲んで検索になります。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_reset" = "⌥S に戻す";
 /* selection lookup (⌥S) / translation engines */
@@ -879,9 +879,9 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.conflict_shot" = "スクリーンショットのショートカットと重なっています。別の組み合わせにしてください。";
 /* copy fallback toggle */
-"lookup.settings.copy_fallback" = "取得できないときに一時コピーで読み取る";
+"lookup.settings.copy_fallback" = "選択テキストを読めないときは一時的にコピー";
 /* copy fallback caption */
-"lookup.settings.copy_fallback_caption" = "Chrome など直接取得できないアプリで一時的にコピーし、直後にクリップボードを元に戻します。";
+"lookup.settings.copy_fallback_caption" = "Chrome など、選択テキストを直接渡さないアプリがあります。オンにすると Ringgo が一度 ⌘C を送り、読み取ったらすぐクリップボードを元に戻します。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.ax_label" = "アクセシビリティ";
 /* selection lookup (⌥S) / translation engines */
@@ -903,21 +903,34 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.target_follow" = "最初の「読める言語」(%@)";
 /* selection lookup (⌥S) / translation engines */
-"lookup.settings.section.engine" = "翻訳エンジン";
+"lookup.settings.section.engine" = "翻訳";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.engine" = "エンジン";
+/* picker label in Translation Engine section */
+"lookup.settings.engine_picker" = "翻訳サービス";
 /* Apple engine caption */
 "lookup.settings.apple_caption" = "オフラインで翻訳します。初めて使う言語はカードの案内に従って言語パックをダウンロードしてください。";
+"lookup.settings.apple_caption_v2" = "この Mac 上でオフライン翻訳します。テキストは外に出ません。初めての言語は、結果ボックスで「言語パックをダウンロード」をクリックしてください。";
 /* Apple engine unavailable caption */
 "lookup.settings.apple_unavailable" = "Apple 翻訳には macOS 15 以降が必要です。現在は Google 翻訳を使用します。";
 /* Google API key label */
 "lookup.settings.google_key" = "API キー（任意）";
+/* placeholder in API key field */
+"lookup.settings.google_key_prompt" = "空欄のままで無料で使えます";
 /* Google engine caption */
 "lookup.settings.google_caption" = "空欄のままなら無料翻訳、入力すると Google Cloud 公式 API を使います。";
+"lookup.settings.google_caption_v2" = "キーなしでも使えます。Google Cloud のキーを入れると公式 API を使い、より安定します。";
 /* DeepL caption */
 "lookup.settings.deepl_caption" = "末尾が :fx のキーは Free 版、それ以外は Pro 版を自動で使用します。";
+/* placeholder in API key field */
+"lookup.settings.deepl_key_prompt" = "必須";
+"lookup.settings.deepl_caption_v2" = ":fx で終わるキーは Free 版、それ以外は Pro 版として使います。";
 /* LLM key label */
 "lookup.settings.llm_key" = "API キー（ローカルモデルは空欄可）";
+/* OpenAI-compatible base URL field */
+"lookup.settings.llm_base_url" = "API のアドレス";
+/* placeholder in API key field */
+"lookup.settings.llm_key_prompt" = "ローカルモデルなら空欄で可";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.llm_model" = "モデル";
 /* LLM translation prompt header */
@@ -926,16 +939,20 @@
 "lookup.settings.reset_prompt" = "デフォルトに戻す";
 /* LLM engine caption */
 "lookup.settings.llm_caption" = "OpenAI 互換 API（OpenAI・DeepSeek・Ollama など）に対応。{text} と {target_language} が使え、解説・要約・推敲などの結果ボックスにも使われます。";
+"lookup.settings.llm_caption_v2" = "OpenAI 互換 API（OpenAI、DeepSeek、Ollama など）に対応。指示文の {text} は選択したテキスト、{target_language} は翻訳先の言語です。設定すると、説明・要約・推敲もこれで結果を出します。";
+"lookup.settings.keys_local" = "キーはこの Mac のキーチェーンにだけ保存されます。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.ai_mode_caption" = "上のカードに Google AI モードの回答だけを表示します(ウインドウの約半分)。ページ構成を認識できないときはページ全体を表示します。";
 /* lookup result box section */
 "lookup.settings.section.cards" = "結果ボックス";
 /* picker for optional bottom Google search card */
 "lookup.settings.search_card" = "下部の検索";
+"lookup.settings.search_card_toggle" = "結果の下に Google 検索を表示";
 /* card order picker */
 "lookup.settings.card_order" = "並び順";
 /* lookup result box shortcuts caption */
 "lookup.settings.cards_caption" = "⌘C でコピー、⌘P で固定、Esc で閉じます。";
+"lookup.settings.cards_caption_v2" = "⌘C で結果をコピー、⌘↩ で選択範囲を置き換え、⌘1–9 でツール切り替え、⌘P で固定、Esc で閉じる。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "選択テキスト検索のショートカットを登録できませんでした(OSStatus %d)。ほかのアプリが使用している可能性があります。設定で別のショートカットにしてください。";
 /* Settings hotkey conflict with selection lookup */
