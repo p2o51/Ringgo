@@ -9,11 +9,195 @@
     "note": "zh-Hans values MUST match the current in-code Chinese verbatim (incl. punctuation). Format specifiers (%@, %d, %1$@) must appear in all three languages with identical arg order/count."
   },
   "strings": {
-    "common.retry": {
-      "zh-Hans": "重试",
-      "en": "Retry",
-      "ja": "再試行",
-      "ctx": "button in error cards / status"
+    "alert.capture_failed_title": {
+      "zh-Hans": "无法截取屏幕",
+      "en": "Can’t Capture the Screen",
+      "ja": "画面をキャプチャできません",
+      "ctx": "alert title"
+    },
+    "alert.capture_no_permission_body": {
+      "zh-Hans": "请在「系统设置 → 隐私与安全性 → 屏幕录制」中允许 Ringgo。\n若已允许,需要重新启动 Ringgo 才会生效。",
+      "en": "Please allow Ringgo in System Settings → Privacy & Security → Screen Recording.\nIf you already allowed it, restart Ringgo for it to take effect.",
+      "ja": "「システム設定 → プライバシーとセキュリティ → 画面収録」で Ringgo を許可してください。\nすでに許可している場合は、有効にするために Ringgo を再起動してください。",
+      "ctx": "alert body"
+    },
+    "alert.hotkey_failed_title": {
+      "zh-Hans": "热键注册失败",
+      "en": "Failed to Register Shortcut",
+      "ja": "ショートカットの登録に失敗しました",
+      "ctx": "alert title"
+    },
+    "alert.open_system_settings": {
+      "zh-Hans": "打开系统设置",
+      "en": "Open System Settings",
+      "ja": "システム設定を開く",
+      "ctx": "alert button (no ellipsis)"
+    },
+    "alert.relaunch_failed_body": {
+      "zh-Hans": "系统没有启动新的 Ringgo 实例，请手动退出后重新打开应用。",
+      "en": "The system didn’t launch a new Ringgo instance. Please quit manually and reopen the app.",
+      "ja": "システムが新しい Ringgo を起動しませんでした。手動で終了してからアプリを開き直してください。",
+      "ctx": "alert body"
+    },
+    "alert.relaunch_failed_title": {
+      "zh-Hans": "无法重新启动 Ringgo",
+      "en": "Can’t Restart Ringgo",
+      "ja": "Ringgo を再起動できません",
+      "ctx": "alert title"
+    },
+    "alert.shot_save_failed_body": {
+      "zh-Hans": "写入 %1$@ 失败:%2$@\n图还在剪贴板和托盘里。",
+      "en": "Couldn't write to %1$@: %2$@\nThe shot is still on the clipboard and in the tray.",
+      "ja": "%1$@ に書き込めませんでした:%2$@\n画像はクリップボードとトレイに残っています。",
+      "ctx": "F20 alert body; args = directory path, error"
+    },
+    "alert.shot_save_failed_title": {
+      "zh-Hans": "截图没能保存",
+      "en": "Couldn't Save Screenshot",
+      "ja": "スクリーンショットを保存できませんでした",
+      "ctx": "F20 alert title when writing the file fails"
+    },
+    "appearance.dark": {
+      "zh-Hans": "深色",
+      "en": "Dark",
+      "ja": "ダーク",
+      "ctx": "appearance option"
+    },
+    "appearance.light": {
+      "zh-Hans": "浅色",
+      "en": "Light",
+      "ja": "ライト",
+      "ctx": "appearance option"
+    },
+    "appearance.system": {
+      "zh-Hans": "跟随系统",
+      "en": "System",
+      "ja": "システムに合わせる",
+      "ctx": "appearance option"
+    },
+    "barcode.call": {
+      "zh-Hans": "呼叫",
+      "en": "Call",
+      "ja": "通話",
+      "ctx": "QR tel action"
+    },
+    "barcode.card_a11y": {
+      "zh-Hans": "二维码:%@",
+      "en": "QR code: %@",
+      "ja": "QRコード:%@",
+      "ctx": "F9 barcode result card a11y label, %@ = host or decoded text"
+    },
+    "barcode.contact_card": {
+      "zh-Hans": "联系人名片",
+      "en": "Contact Card",
+      "ja": "連絡先カード",
+      "ctx": "QR contact fallback title"
+    },
+    "barcode.copied": {
+      "zh-Hans": "已复制",
+      "en": "Copied",
+      "ja": "コピー済み",
+      "ctx": "F9 barcode text card: after copy (2s)"
+    },
+    "barcode.copy": {
+      "zh-Hans": "复制",
+      "en": "Copy",
+      "ja": "コピー",
+      "ctx": "F9 barcode text card: copy decoded payload"
+    },
+    "barcode.copy_password": {
+      "zh-Hans": "复制密码",
+      "en": "Copy Password",
+      "ja": "パスワードをコピー",
+      "ctx": "QR wifi copy button"
+    },
+    "barcode.send_email": {
+      "zh-Hans": "发邮件",
+      "en": "Mail",
+      "ja": "メール",
+      "ctx": "QR mailto action"
+    },
+    "barcode.wifi_open": {
+      "zh-Hans": "开放网络",
+      "en": "Open Network",
+      "ja": "オープンネットワーク",
+      "ctx": "QR open wifi subtitle"
+    },
+    "barcode.wifi_password_ready": {
+      "zh-Hans": "Wi-Fi 密码",
+      "en": "Wi-Fi Password",
+      "ja": "Wi-Fi パスワード",
+      "ctx": "QR wifi subtitle"
+    },
+    "bottombar.dictation_a11y": {
+      "zh-Hans": "开始听写",
+      "en": "Start Dictation",
+      "ja": "音声入力を開始",
+      "ctx": "mic button a11y label"
+    },
+    "bottombar.dictation_help": {
+      "zh-Hans": "听写(需在系统设置开启)",
+      "en": "Dictation (enable in System Settings)",
+      "ja": "音声入力（システム設定で有効化）",
+      "ctx": "mic button help"
+    },
+    "bottombar.search_placeholder": {
+      "zh-Hans": "搜索屏幕内容，或直接提问…",
+      "en": "Search the screen, or ask a question…",
+      "ja": "画面を検索、またはそのまま質問…"
+    },
+    "bottombar.set_default_lang": {
+      "zh-Hans": "将「%@」设为默认",
+      "en": "Set \"%@\" as Default",
+      "ja": "「%@」をデフォルトにする",
+      "ctx": "Bottom toolbar promote session lang to global default"
+    },
+    "bottombar.translate_a11y": {
+      "zh-Hans": "翻译整屏为%@",
+      "en": "Translate the whole screen to %@",
+      "ja": "全画面を %@ に翻訳",
+      "ctx": "translate button a11y label, %@ = target language name"
+    },
+    "bottombar.translate_help": {
+      "zh-Hans": "翻译整屏（%@）；悬停可切换目标语言",
+      "en": "Translate the whole screen (%@); hover to switch target language",
+      "ja": "画面全体を翻訳（%@）。ホバーで翻訳先言語を切り替え"
+    },
+    "capture.err.failed": {
+      "zh-Hans": "截屏失败。",
+      "en": "Screen capture failed.",
+      "ja": "画面のキャプチャに失敗しました。",
+      "ctx": "error description (detail appended after)"
+    },
+    "capture.err.no_display": {
+      "zh-Hans": "找不到可用的显示器。",
+      "en": "No available display found.",
+      "ja": "利用できるディスプレイが見つかりません。",
+      "ctx": "error description"
+    },
+    "capture.err.no_permission": {
+      "zh-Hans": "没有屏幕录制权限。",
+      "en": "No Screen Recording permission.",
+      "ja": "画面収録の権限がありません。",
+      "ctx": "error description"
+    },
+    "chip.edit": {
+      "zh-Hans": "编辑 · Nano Banana",
+      "en": "Edit · Nano Banana",
+      "ja": "編集 · Nano Banana",
+      "ctx": "mode chip; keep 'Nano Banana'"
+    },
+    "chip.translate": {
+      "zh-Hans": "翻译 · %@",
+      "en": "Translate · %@",
+      "ja": "翻訳 · %@",
+      "ctx": "mode chip; %@ = target language name"
+    },
+    "common.back": {
+      "zh-Hans": "返回",
+      "en": "Back",
+      "ja": "戻る",
+      "ctx": "Back button"
     },
     "common.cancel": {
       "zh-Hans": "取消",
@@ -21,17 +205,77 @@
       "ja": "キャンセル",
       "ctx": "alert button"
     },
-    "common.granted": {
-      "zh-Hans": "已授权",
-      "en": "Granted",
-      "ja": "許可済み",
-      "ctx": "permission status label"
+    "common.edit": {
+      "zh-Hans": "编辑",
+      "en": "Edit",
+      "ja": "編集",
+      "ctx": "toolbar action button (verb)"
+    },
+    "common.edit_placeholder": {
+      "zh-Hans": "描述要怎么改这张图…",
+      "en": "Describe how to edit this image…",
+      "ja": "この画像の編集内容を入力…",
+      "ctx": "text field placeholder for nano-banana image edit"
+    },
+    "common.exit_selection": {
+      "zh-Hans": "退出圈选",
+      "en": "Exit Circle to Search",
+      "ja": "かこって検索を終了",
+      "ctx": "accessibility label for panel close (× = leave overlay)"
     },
     "common.go_authorize": {
       "zh-Hans": "前往授权…",
       "en": "Open System Settings…",
       "ja": "設定を開く…",
       "ctx": "button that opens System Settings to grant a permission"
+    },
+    "common.granted": {
+      "zh-Hans": "已授权",
+      "en": "Granted",
+      "ja": "許可済み",
+      "ctx": "permission status label"
+    },
+    "common.needs_macos15": {
+      "zh-Hans": "需要 macOS 15 或更高版本",
+      "en": "Requires macOS 15 or later",
+      "ja": "macOS 15 以降が必要です",
+      "ctx": "disabled translate button help"
+    },
+    "common.off": {
+      "zh-Hans": "关",
+      "en": "Off",
+      "ja": "オフ",
+      "ctx": "generic toggle a11y value"
+    },
+    "common.on": {
+      "zh-Hans": "开",
+      "en": "On",
+      "ja": "オン",
+      "ctx": "generic toggle a11y value"
+    },
+    "common.open_in_browser": {
+      "zh-Hans": "在默认浏览器中打开",
+      "en": "Open in Default Browser",
+      "ja": "デフォルトのブラウザで開く",
+      "ctx": "context-menu item / button help"
+    },
+    "common.restart_ringgo": {
+      "zh-Hans": "重新启动 Ringgo",
+      "en": "Restart Ringgo",
+      "ja": "Ringgo を再起動",
+      "ctx": "button"
+    },
+    "common.retry": {
+      "zh-Hans": "重试",
+      "en": "Retry",
+      "ja": "再試行",
+      "ctx": "button in error cards / status"
+    },
+    "common.search": {
+      "zh-Hans": "搜索",
+      "en": "Search",
+      "ja": "検索",
+      "ctx": "search field placeholder / tab / section"
     },
     "common.translate": {
       "zh-Hans": "翻译",
@@ -45,214 +289,226 @@
       "ja": "可視化",
       "ctx": "toolbar action button + mode chip (verb)"
     },
-    "common.edit": {
-      "zh-Hans": "编辑",
-      "en": "Edit",
-      "ja": "編集",
-      "ctx": "toolbar action button (verb)"
+    "confirmopen.a11y_armed": {
+      "zh-Hans": "确认在浏览器中打开",
+      "en": "Confirm opening in browser",
+      "ja": "ブラウザで開くを確定",
+      "ctx": "a11y label when armed"
     },
-    "common.search": {
-      "zh-Hans": "搜索",
-      "en": "Search",
-      "ja": "検索",
-      "ctx": "search field placeholder / tab / section"
+    "confirmopen.a11y_idle": {
+      "zh-Hans": "在浏览器中打开",
+      "en": "Open in browser",
+      "ja": "ブラウザで開く",
+      "ctx": "a11y label idle"
     },
-    "common.restart_ringgo": {
-      "zh-Hans": "重新启动 Ringgo",
-      "en": "Restart Ringgo",
-      "ja": "Ringgo を再起動",
-      "ctx": "button"
+    "confirmopen.confirm": {
+      "zh-Hans": "确认打开",
+      "en": "Confirm Open",
+      "ja": "開くを確定",
+      "ctx": "armed state label"
     },
-    "common.open_in_browser": {
-      "zh-Hans": "在默认浏览器中打开",
-      "en": "Open in Default Browser",
-      "ja": "デフォルトのブラウザで開く",
-      "ctx": "context-menu item / button help"
+    "confirmopen.help_armed": {
+      "zh-Hans": "再点一次：打开并退出圈选",
+      "en": "Click again to open and exit",
+      "ja": "もう一度クリックして開き、囲んで検索を終了"
     },
-    "common.exit_selection": {
-      "zh-Hans": "退出圈选",
-      "en": "Exit Circle to Search",
-      "ja": "かこって検索を終了",
-      "ctx": "accessibility label for panel close (× = leave overlay)"
+    "detail.back": {
+      "zh-Hans": "后退",
+      "en": "Back",
+      "ja": "戻る",
+      "ctx": "a11y label for detail panel browser back button (‹)"
     },
-    "common.edit_placeholder": {
-      "zh-Hans": "描述要怎么改这张图…",
-      "en": "Describe how to edit this image…",
-      "ja": "この画像の編集内容を入力…",
-      "ctx": "text field placeholder for nano-banana image edit"
+    "detail.close": {
+      "zh-Hans": "关闭详情",
+      "en": "Close details",
+      "ja": "詳細を閉じる",
+      "ctx": "a11y label for detail panel close button (×)"
     },
-    "common.needs_macos15": {
-      "zh-Hans": "需要 macOS 15 或更高版本",
-      "en": "Requires macOS 15 or later",
-      "ja": "macOS 15 以降が必要です",
-      "ctx": "disabled translate button help"
+    "detail.forward": {
+      "zh-Hans": "前进",
+      "en": "Forward",
+      "ja": "進む",
+      "ctx": "a11y label for detail panel browser forward button (›)"
     },
-    "menu.capture_now": {
-      "zh-Hans": "圈选屏幕",
-      "en": "Circle Screen",
-      "ja": "画面を囲んで検索",
-      "ctx": "Menu bar primary action"
+    "editor.ai.ask": {
+      "zh-Hans": "提问",
+      "en": "Ask",
+      "ja": "質問",
+      "ctx": "S5 editor ask field accessibility label"
     },
-    "menu.needs_screen_permission": {
-      "zh-Hans": "需要屏幕录制权限…",
-      "en": "Screen Recording Required…",
-      "ja": "画面収録の許可が必要です…",
-      "ctx": "menu bar warning item"
+    "editor.ai.placeholder": {
+      "zh-Hans": "对这张图提问…",
+      "en": "Ask about this image…",
+      "ja": "この画像について質問…"
     },
-    "menu.settings": {
-      "zh-Hans": "设置…",
-      "en": "Settings…",
-      "ja": "設定…",
-      "ctx": "menu bar item"
+    "editor.ai.send": {
+      "zh-Hans": "发送",
+      "en": "Send",
+      "ja": "送信",
+      "ctx": "S5 editor ask field send button"
     },
-    "menu.welcome_guide": {
-      "zh-Hans": "欢迎引导…",
-      "en": "Welcome Guide…",
-      "ja": "ようこそガイド…",
-      "ctx": "menu bar item"
+    "editor.ai.translate": {
+      "zh-Hans": "翻译整图",
+      "en": "Translate Image",
+      "ja": "画像を翻訳",
+      "ctx": "S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode"
     },
-    "menu.quit": {
-      "zh-Hans": "退出 Ringgo",
-      "en": "Quit Ringgo",
-      "ja": "Ringgo を終了",
-      "ctx": "menu bar item"
+    "editor.close_body": {
+      "zh-Hans": "选择「保存」会立即导出图片；选择「暂不保存」也会保留标注草稿，下次可从预览继续编辑。",
+      "en": "Save exports the image now. Don't Save keeps your draft annotations so you can continue later.",
+      "ja": "「保存」で画像を書き出します。「保存しない」を選んでも下書きは残り、プレビューから編集を再開できます。"
     },
-    "menu.shot_now": {
-      "zh-Hans": "快速截图",
-      "en": "Quick Screenshot",
-      "ja": "クイックスクリーンショット",
-      "ctx": "Menu bar shot action"
+    "editor.close_discard": {
+      "zh-Hans": "暂不保存",
+      "en": "Don't Save",
+      "ja": "保存しない"
     },
-    "menu.shot_fullscreen": {
-      "zh-Hans": "截取全屏",
-      "en": "Capture Full Screen",
-      "ja": "全画面を撮影",
-      "ctx": "F20 menu bar item: capture current screen directly"
-    },
-    "hotkey.err.register_shot": {
-      "zh-Hans": "截图热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",
-      "en": "Failed to register the screenshot hotkey (OSStatus %d). It may be taken by another app — pick a different shortcut in Settings.",
-      "ja": "スクリーンショットのホットキーを登録できませんでした(OSStatus %d)。他のアプリが使用中の可能性があります。設定でショートカットを変更してください。",
-      "ctx": "F20 alert body when Carbon registration fails for the shot hotkey"
-    },
-    "shot.hint": {
-      "zh-Hans": "拖拽截取区域 · 点击截取窗口 · ⏎ 全屏 · Esc 取消",
-      "en": "Drag for area · Click for window · ⏎ full screen · Esc to cancel",
-      "ja": "ドラッグで範囲 · クリックでウインドウ · ⏎ で全画面 · Esc でキャンセル",
-      "ctx": "F20 bottom hint pill in screenshot overlay"
-    },
-    "alert.shot_save_failed_title": {
-      "zh-Hans": "截图没能保存",
-      "en": "Couldn't Save Screenshot",
-      "ja": "スクリーンショットを保存できませんでした",
-      "ctx": "F20 alert title when writing the file fails"
-    },
-    "alert.shot_save_failed_body": {
-      "zh-Hans": "写入 %1$@ 失败:%2$@\n图还在剪贴板和托盘里。",
-      "en": "Couldn't write to %1$@: %2$@\nThe shot is still on the clipboard and in the tray.",
-      "ja": "%1$@ に書き込めませんでした:%2$@\n画像はクリップボードとトレイに残っています。",
-      "ctx": "F20 alert body; args = directory path, error"
-    },
-    "error.shot_encode_failed": {
-      "zh-Hans": "图像编码失败。",
-      "en": "Image encoding failed.",
-      "ja": "画像のエンコードに失敗しました。",
-      "ctx": "F20 rare failure when CGImageDestination cannot encode the shot"
-    },
-    "minitoolbar.shoot": {
-      "zh-Hans": "截图",
-      "en": "Capture",
-      "ja": "撮影",
-      "ctx": "F24 mini-toolbar button: turn current selection into a full screenshot product (clipboard+tray+save), overlay stays"
-    },
-    "tray.expand": {
-      "zh-Hans": "展开全部",
-      "en": "Show All",
-      "ja": "すべて表示",
-      "ctx": "F21 tray +n badge tooltip"
-    },
-    "tray.collapse": {
-      "zh-Hans": "收起",
-      "en": "Collapse",
-      "ja": "たたむ",
-      "ctx": "F21 tray expanded-list collapse button"
-    },
-    "tray.save": {
+    "editor.close_save": {
       "zh-Hans": "保存",
       "en": "Save",
       "ja": "保存",
-      "ctx": "F21 tray card action tooltip (not yet saved)"
+      "ctx": "F22 dirty-close alert button"
     },
-    "tray.reveal": {
-      "zh-Hans": "在 Finder 中显示",
-      "en": "Reveal in Finder",
-      "ja": "Finder に表示",
-      "ctx": "F21 tray card action tooltip (already saved)"
+    "editor.close_title": {
+      "zh-Hans": "要保存当前标注吗？",
+      "en": "Save your annotations?",
+      "ja": "注釈を保存しますか？"
     },
-    "tray.remove": {
-      "zh-Hans": "移除(文件不动)",
-      "en": "Remove (file stays)",
-      "ja": "取り除く(ファイルはそのまま)",
-      "ctx": "F21 tray card × tooltip"
+    "editor.copy": {
+      "zh-Hans": "复制",
+      "en": "Copy",
+      "ja": "コピー",
+      "ctx": "F22 bottom bar tooltip"
     },
-    "tray.annotate": {
-      "zh-Hans": "标注",
-      "en": "Annotate",
-      "ja": "注釈",
-      "ctx": "F22 tray card ✏️ tooltip: open annotation editor"
+    "editor.crop_reset": {
+      "zh-Hans": "取消裁剪",
+      "en": "Clear Crop",
+      "ja": "切り取りを解除",
+      "ctx": "F22 bottom bar button when cropRect set"
     },
-    "tray.menu.copy_one": {
-      "zh-Hans": "复制这个文件",
-      "en": "Copy This File",
-      "ja": "このファイルをコピー",
-      "ctx": "F21 tray card context menu"
+    "editor.done": {
+      "zh-Hans": "完成",
+      "en": "Done",
+      "ja": "完了",
+      "ctx": "F22 toolbar primary button: flatten+persist+close (spec S4)"
     },
-    "tray.menu.copy_all": {
-      "zh-Hans": "复制全部 %d 个文件",
-      "en": "Copy All %d Files",
-      "ja": "%d 個のファイルをすべてコピー",
-      "ctx": "F21 tray card context menu; %d = item count"
+    "editor.drag_me": {
+      "zh-Hans": "拖我",
+      "en": "Drag Me",
+      "ja": "ドラッグ",
+      "ctx": "F22 floating drag-out handle (grip icon drawn separately)"
     },
-    "tray.menu.reveal_all": {
-      "zh-Hans": "在 Finder 中显示全部",
-      "en": "Reveal All in Finder",
-      "ja": "すべて Finder に表示",
-      "ctx": "F21 tray card context menu"
+    "editor.drag_me_help": {
+      "zh-Hans": "拖到聊天窗口或文件夹直接发送图片",
+      "en": "Drag into a chat or folder to send the image",
+      "ja": "チャットやフォルダにドラッグして画像を送信"
     },
-    "tray.menu.close_one": {
-      "zh-Hans": "关闭这个缩略图",
-      "en": "Close This Thumbnail",
-      "ja": "このサムネイルを閉じる",
-      "ctx": "F21 tray card context menu; does not delete saved files"
+    "editor.panel.collapse": {
+      "zh-Hans": "收起搜索面板",
+      "en": "Hide Search Panel",
+      "ja": "検索パネルを隠す",
+      "ctx": "Editor panel collapse tooltip"
     },
-    "tray.menu.close_all": {
-      "zh-Hans": "全部关闭",
-      "en": "Close All",
-      "ja": "すべて閉じる",
-      "ctx": "F21 tray card context menu; does not delete saved files"
+    "editor.panel.expand": {
+      "zh-Hans": "展开搜索与工具面板",
+      "en": "Show Search & Tools Panel",
+      "ja": "検索とツールパネルを表示"
     },
-    "editor.tool.select": {
-      "zh-Hans": "选择",
-      "en": "Select",
-      "ja": "選択",
+    "editor.panel.idle_caption": {
+      "zh-Hans": "点上方工具或直接输入问题，标注内容会一并发送；操作前不会上传图片。",
+      "en": "Pick a tool above or type a question. Your annotations are included, and nothing is uploaded until you act.",
+      "ja": "上のツールを選ぶか質問を入力すると、注釈も含めて送信されます。操作するまで画像はアップロードされません。"
+    },
+    "editor.panel.idle_title": {
+      "zh-Hans": "搜图、翻译或直接提问",
+      "en": "Search, translate, or ask",
+      "ja": "画像検索・翻訳・質問"
+    },
+    "editor.panel.start_visual_search": {
+      "zh-Hans": "开始识图",
+      "en": "Visual Search",
+      "ja": "画像検索を開始"
+    },
+    "editor.panel.title": {
+      "zh-Hans": "搜索与工具",
+      "en": "Search & Tools",
+      "ja": "検索とツール"
+    },
+    "editor.panel.toggle": {
+      "zh-Hans": "搜索与工具",
+      "en": "Search & Tools",
+      "ja": "検索とツール"
+    },
+    "editor.panel.visual_search": {
+      "zh-Hans": "识图",
+      "en": "Lens",
+      "ja": "画像検索",
+      "ctx": "Editor panel Lens chip"
+    },
+    "editor.pin": {
+      "zh-Hans": "钉在屏幕上",
+      "en": "Pin to Screen",
+      "ja": "画面にピン留め",
+      "ctx": "F23 editor bottom bar tooltip"
+    },
+    "editor.redo": {
+      "zh-Hans": "重做",
+      "en": "Redo",
+      "ja": "やり直す",
+      "ctx": "F22 toolbar redo button"
+    },
+    "editor.save_as": {
+      "zh-Hans": "另存为…",
+      "en": "Save As…",
+      "ja": "別名で保存…",
+      "ctx": "F22 toolbar button"
+    },
+    "editor.save_as_help": {
+      "zh-Hans": "另存为…（⌘⇧E）",
+      "en": "Save As… (⌘⇧E)",
+      "ja": "別名で保存… (⌘⇧E)",
+      "ctx": "Editor Save As tooltip"
+    },
+    "editor.share": {
+      "zh-Hans": "分享…",
+      "en": "Share…",
+      "ja": "共有…",
+      "ctx": "F22 bottom bar tooltip"
+    },
+    "editor.stroke": {
+      "zh-Hans": "粗细",
+      "en": "Thickness",
+      "ja": "太さ",
+      "ctx": "F22 stroke width picker tooltip"
+    },
+    "editor.style": {
+      "zh-Hans": "颜色与粗细",
+      "en": "Color & Stroke",
+      "ja": "色と太さ",
+      "ctx": "F22 toolbar style button (opens palette popover)"
+    },
+    "editor.text_placeholder": {
+      "zh-Hans": "输入文字…",
+      "en": "Type text…",
+      "ja": "テキストを入力…",
+      "ctx": "F22 inline text field placeholder"
+    },
+    "editor.tool.arrow": {
+      "zh-Hans": "箭头",
+      "en": "Arrow",
+      "ja": "矢印",
       "ctx": "F22 editor tool"
+    },
+    "editor.tool.counter": {
+      "zh-Hans": "序号",
+      "en": "Counter",
+      "ja": "番号",
+      "ctx": "F22 editor tool: auto-increment numbered badge"
     },
     "editor.tool.crop": {
       "zh-Hans": "裁剪",
       "en": "Crop",
       "ja": "切り取り",
-      "ctx": "F22 editor tool"
-    },
-    "editor.tool.rect": {
-      "zh-Hans": "空心框",
-      "en": "Rectangle",
-      "ja": "枠",
-      "ctx": "F22 editor tool"
-    },
-    "editor.tool.rect_filled": {
-      "zh-Hans": "实心框",
-      "en": "Filled Rectangle",
-      "ja": "塗りつぶし枠",
       "ctx": "F22 editor tool"
     },
     "editor.tool.ellipse": {
@@ -267,22 +523,34 @@
       "ja": "直線",
       "ctx": "F22 editor tool"
     },
-    "editor.tool.arrow": {
-      "zh-Hans": "箭头",
-      "en": "Arrow",
-      "ja": "矢印",
-      "ctx": "F22 editor tool"
-    },
-    "editor.tool.text": {
-      "zh-Hans": "文字",
-      "en": "Text",
-      "ja": "テキスト",
-      "ctx": "F22 editor tool"
-    },
     "editor.tool.mosaic": {
       "zh-Hans": "马赛克",
       "en": "Mosaic",
       "ja": "モザイク",
+      "ctx": "F22 editor tool"
+    },
+    "editor.tool.pen": {
+      "zh-Hans": "画笔",
+      "en": "Pen",
+      "ja": "ペン",
+      "ctx": "F22 editor tool"
+    },
+    "editor.tool.rect": {
+      "zh-Hans": "空心框",
+      "en": "Rectangle",
+      "ja": "枠",
+      "ctx": "F22 editor tool"
+    },
+    "editor.tool.rect_filled": {
+      "zh-Hans": "实心框",
+      "en": "Filled Rectangle",
+      "ja": "塗りつぶし枠",
+      "ctx": "F22 editor tool"
+    },
+    "editor.tool.select": {
+      "zh-Hans": "选择",
+      "en": "Select",
+      "ja": "選択",
       "ctx": "F22 editor tool"
     },
     "editor.tool.spotlight": {
@@ -291,41 +559,53 @@
       "ja": "スポットライト",
       "ctx": "F22 editor tool: dim everything except region"
     },
-    "editor.tool.counter": {
-      "zh-Hans": "序号",
-      "en": "Counter",
-      "ja": "番号",
-      "ctx": "F22 editor tool: auto-increment numbered badge"
-    },
-    "editor.tool.pen": {
-      "zh-Hans": "画笔",
-      "en": "Pen",
-      "ja": "ペン",
+    "editor.tool.text": {
+      "zh-Hans": "文字",
+      "en": "Text",
+      "ja": "テキスト",
       "ctx": "F22 editor tool"
     },
-    "editor.stroke": {
-      "zh-Hans": "粗细",
-      "en": "Thickness",
-      "ja": "太さ",
-      "ctx": "F22 stroke width picker tooltip"
+    "editor.undo": {
+      "zh-Hans": "撤销",
+      "en": "Undo",
+      "ja": "取り消す",
+      "ctx": "F22 toolbar undo button"
     },
-    "editor.save_as": {
-      "zh-Hans": "另存为…",
-      "en": "Save As…",
-      "ja": "別名で保存…",
-      "ctx": "F22 toolbar button"
+    "editor.undo.add": {
+      "zh-Hans": "添加标注",
+      "en": "Add Annotation",
+      "ja": "注釈を追加",
+      "ctx": "F22 undo action name"
     },
-    "editor.done": {
-      "zh-Hans": "完成",
-      "en": "Done",
-      "ja": "完了",
-      "ctx": "F22 toolbar primary button: flatten+persist+close (spec S4)"
+    "editor.undo.crop": {
+      "zh-Hans": "裁剪",
+      "en": "Crop",
+      "ja": "切り取り",
+      "ctx": "F22 undo action name"
     },
-    "editor.text_placeholder": {
-      "zh-Hans": "输入文字…",
-      "en": "Type text…",
-      "ja": "テキストを入力…",
-      "ctx": "F22 inline text field placeholder"
+    "editor.undo.move": {
+      "zh-Hans": "移动标注",
+      "en": "Move Annotation",
+      "ja": "注釈を移動",
+      "ctx": "F22 undo action name"
+    },
+    "editor.undo.remove": {
+      "zh-Hans": "删除标注",
+      "en": "Delete Annotation",
+      "ja": "注釈を削除",
+      "ctx": "F22 undo action name"
+    },
+    "editor.undo.style": {
+      "zh-Hans": "修改样式",
+      "en": "Change Style",
+      "ja": "スタイルを変更",
+      "ctx": "F22 undo action name"
+    },
+    "editor.undo.text": {
+      "zh-Hans": "编辑文字",
+      "en": "Edit Text",
+      "ja": "テキストを編集",
+      "ctx": "F22 undo action name"
     },
     "editor.zoom_fit": {
       "zh-Hans": "适应",
@@ -345,1193 +625,23 @@
       "ja": "縮小",
       "ctx": "F22 floating zoom control tooltip"
     },
-    "editor.style": {
-      "zh-Hans": "颜色与粗细",
-      "en": "Color & Stroke",
-      "ja": "色と太さ",
-      "ctx": "F22 toolbar style button (opens palette popover)"
-    },
-    "editor.undo": {
-      "zh-Hans": "撤销",
-      "en": "Undo",
-      "ja": "取り消す",
-      "ctx": "F22 toolbar undo button"
-    },
-    "editor.redo": {
-      "zh-Hans": "重做",
-      "en": "Redo",
-      "ja": "やり直す",
-      "ctx": "F22 toolbar redo button"
-    },
-    "editor.ai.send": {
-      "zh-Hans": "发送",
-      "en": "Send",
-      "ja": "送信",
-      "ctx": "S5 editor ask field send button"
-    },
-    "editor.crop_reset": {
-      "zh-Hans": "取消裁剪",
-      "en": "Clear Crop",
-      "ja": "切り取りを解除",
-      "ctx": "F22 bottom bar button when cropRect set"
-    },
-    "editor.copy": {
-      "zh-Hans": "复制",
-      "en": "Copy",
-      "ja": "コピー",
-      "ctx": "F22 bottom bar tooltip"
-    },
-    "editor.share": {
-      "zh-Hans": "分享…",
-      "en": "Share…",
-      "ja": "共有…",
-      "ctx": "F22 bottom bar tooltip"
-    },
-    "editor.drag_me": {
-      "zh-Hans": "拖我",
-      "en": "Drag Me",
-      "ja": "ドラッグ",
-      "ctx": "F22 floating drag-out handle (grip icon drawn separately)"
-    },
-    "editor.undo.add": {
-      "zh-Hans": "添加标注",
-      "en": "Add Annotation",
-      "ja": "注釈を追加",
-      "ctx": "F22 undo action name"
-    },
-    "editor.undo.remove": {
-      "zh-Hans": "删除标注",
-      "en": "Delete Annotation",
-      "ja": "注釈を削除",
-      "ctx": "F22 undo action name"
-    },
-    "editor.undo.move": {
-      "zh-Hans": "移动标注",
-      "en": "Move Annotation",
-      "ja": "注釈を移動",
-      "ctx": "F22 undo action name"
-    },
-    "editor.undo.crop": {
-      "zh-Hans": "裁剪",
-      "en": "Crop",
-      "ja": "切り取り",
-      "ctx": "F22 undo action name"
-    },
-    "editor.undo.text": {
-      "zh-Hans": "编辑文字",
-      "en": "Edit Text",
-      "ja": "テキストを編集",
-      "ctx": "F22 undo action name"
-    },
-    "editor.undo.style": {
-      "zh-Hans": "修改样式",
-      "en": "Change Style",
-      "ja": "スタイルを変更",
-      "ctx": "F22 undo action name"
-    },
-    "editor.close_title": {
-      "zh-Hans": "标注还没保存",
-      "en": "Annotations Not Saved",
-      "ja": "注釈が未保存です",
-      "ctx": "F22 dirty-close alert title"
-    },
-    "editor.close_body": {
-      "zh-Hans": "保存:写进文件再关。不保存:标注留着,下次从托盘点开接着改。",
-      "en": "Save writes the file and closes. Don't Save keeps the annotations — open it from the tray to continue.",
-      "ja": "保存:ファイルに書き込んで閉じます。保存しない:注釈は残り、トレイから開けば続きから編集できます。",
-      "ctx": "F22 dirty-close alert body (spec S4: discard keeps vector doc at runtime)"
-    },
-    "editor.close_save": {
-      "zh-Hans": "保存",
-      "en": "Save",
-      "ja": "保存",
-      "ctx": "F22 dirty-close alert button"
-    },
-    "editor.pin": {
-      "zh-Hans": "钉在屏幕上",
-      "en": "Pin to Screen",
-      "ja": "画面にピン留め",
-      "ctx": "F23 editor bottom bar tooltip"
-    },
-    "editor.ai.translate": {
-      "zh-Hans": "翻译整图",
-      "en": "Translate Image",
-      "ja": "画像を翻訳",
-      "ctx": "S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode"
-    },
-    "editor.ai.ask": {
-      "zh-Hans": "提问",
-      "en": "Ask",
-      "ja": "質問",
-      "ctx": "S5 editor ask field accessibility label"
-    },
-    "editor.ai.placeholder": {
-      "zh-Hans": "问点什么,图和问题一起发出去…",
-      "en": "Ask anything — sent together with the image…",
-      "ja": "質問を入力 — 画像と一緒に送信されます…",
-      "ctx": "S5 editor AI row ask-field placeholder"
-    },
-    "editor.panel.title": {
-      "zh-Hans": "搜索与 AI",
-      "en": "Search & AI",
-      "ja": "検索・AI",
-      "ctx": "Editor inspector header"
-    },
-    "pin.close": {
-      "zh-Hans": "关闭钉图",
-      "en": "Close Pin",
-      "ja": "ピンを閉じる",
-      "ctx": "F23 pin window × / context menu"
-    },
-    "pin.annotate": {
-      "zh-Hans": "标注",
-      "en": "Annotate",
-      "ja": "注釈",
-      "ctx": "F23 pin context menu"
-    },
-    "pin.copy": {
-      "zh-Hans": "复制",
-      "en": "Copy",
-      "ja": "コピー",
-      "ctx": "F23 pin context menu"
-    },
-    "pin.save": {
-      "zh-Hans": "保存文件",
-      "en": "Save File",
-      "ja": "ファイルに保存",
-      "ctx": "F23 pin context menu"
-    },
-    "tray.pin": {
-      "zh-Hans": "钉在屏幕上",
-      "en": "Pin to Screen",
-      "ja": "画面にピン留め",
-      "ctx": "F23 tray card 📌 tooltip"
-    },
-    "editor.close_discard": {
-      "zh-Hans": "不保存",
-      "en": "Don't Save",
-      "ja": "保存しない",
-      "ctx": "F22 dirty-close alert button"
-    },
-    "settings.tab.screenshot": {
-      "zh-Hans": "截图",
-      "en": "Screenshot",
-      "ja": "スクリーンショット",
-      "ctx": "settings tab (F20)"
-    },
-    "settings.shot.section.trigger": {
-      "zh-Hans": "截图",
-      "en": "Screenshot",
-      "ja": "スクリーンショット",
-      "ctx": "settings section header"
-    },
-    "settings.shot.hotkey_label": {
-      "zh-Hans": "截图热键",
-      "en": "Screenshot Hotkey",
-      "ja": "スクリーンショットのホットキー",
-      "ctx": "hotkey recorder label"
-    },
-    "settings.shot.hotkey_caption": {
-      "zh-Hans": "拖选区域、点击窗口，或按 ⏎ 截全屏。",
-      "en": "Drag for a region, click a window, or press ⏎ for full screen.",
-      "ja": "ドラッグで範囲、クリックでウインドウ、⏎ で全画面を撮影します。",
-      "ctx": "quick screenshot hotkey caption"
-    },
-    "settings.shot.hotkey_reset": {
-      "zh-Hans": "还原为 ⌘⇧X",
-      "en": "Reset to ⌘⇧X",
-      "ja": "⌘⇧X に戻す",
-      "ctx": "reset button tooltip"
-    },
-    "settings.shot.hotkey_conflict": {
-      "zh-Hans": "和圈选热键撞了,换一个。",
-      "en": "Clashes with the Circle to Search hotkey — pick another.",
-      "ja": "かこって検索のホットキーと重複しています。別のキーを。",
-      "ctx": "validation when shot hotkey equals search hotkey"
-    },
-    "settings.shot.hotkey_conflict_reverse": {
-      "zh-Hans": "和截图热键撞了,换一个。",
-      "en": "Clashes with the screenshot hotkey — pick another.",
-      "ja": "スクリーンショットのホットキーと重複しています。別のキーを。",
-      "ctx": "validation when search hotkey equals shot hotkey"
-    },
-    "settings.shot.section.output": {
-      "zh-Hans": "保存与剪贴板",
-      "en": "Saving & Clipboard",
-      "ja": "保存とクリップボード",
-      "ctx": "Screenshot settings section"
-    },
-    "settings.shot.copy_toggle": {
-      "zh-Hans": "截图后复制到剪贴板",
-      "en": "Copy Screenshots to Clipboard",
-      "ja": "撮影後にクリップボードへコピー",
-      "ctx": "copy screenshot toggle"
-    },
-    "settings.shot.copy_caption": {
-      "zh-Hans": "拍完自动写入剪贴板，方便直接粘贴。",
-      "en": "Ready to paste right after capture.",
-      "ja": "撮影後すぐに貼り付けられます。",
-      "ctx": "copy screenshot caption"
-    },
-    "settings.shot.save_toggle": {
-      "zh-Hans": "自动保存截图",
-      "en": "Save Screenshots Automatically",
-      "ja": "スクリーンショットを自動保存",
-      "ctx": "auto save toggle"
-    },
-    "settings.shot.dir_reset": {
-      "zh-Hans": "还原默认",
-      "en": "Use Default",
-      "ja": "デフォルトに戻す",
-      "ctx": "button: reset save directory"
-    },
-    "settings.shot.dir_choose": {
-      "zh-Hans": "选择…",
-      "en": "Choose…",
-      "ja": "選択…",
-      "ctx": "button: pick save directory"
-    },
-    "settings.shot.dir_tcc_caption": {
-      "zh-Hans": "保存到桌面、文稿或下载文件夹时，首次需要系统授权。",
-      "en": "macOS will ask for permission the first time you save to Desktop, Documents, or Downloads.",
-      "ja": "デスクトップ・書類・ダウンロードへ保存する場合、初回のみ許可が必要です。",
-      "ctx": "TCC folder notice"
-    },
-    "settings.shot.template_label": {
-      "zh-Hans": "文件名模板",
-      "en": "Filename Template",
-      "ja": "ファイル名テンプレート",
-      "ctx": "text field label"
-    },
-    "settings.shot.template_caption": {
-      "zh-Hans": "支持 {date}（日期）和 {time}（时间），重名时自动编号。",
-      "en": "Use {date} and {time}; duplicates are numbered automatically.",
-      "ja": "{date}（日付）と {time}（時刻）が使えます。重複時は自動で連番になります。",
-      "ctx": "filename template caption"
-    },
-    "settings.shot.format_label": {
-      "zh-Hans": "图片格式",
-      "en": "Image Format",
-      "ja": "画像形式",
-      "ctx": "picker label"
-    },
-    "settings.shot.format_caption": {
-      "zh-Hans": "窗口截图固定保存为 PNG，以保留透明圆角。",
-      "en": "Window captures always use PNG to keep transparent corners.",
-      "ja": "ウインドウ撮影は透過角丸を保つため常に PNG で保存されます。",
-      "ctx": "shot format caption"
-    },
-    "settings.shot.shadow_toggle": {
-      "zh-Hans": "窗口截图带阴影",
-      "en": "Window captures include shadow",
-      "ja": "ウインドウ撮影に影を付ける",
-      "ctx": "toggle"
-    },
-    "settings.shot.sound_toggle": {
-      "zh-Hans": "快门声",
-      "en": "Shutter sound",
-      "ja": "シャッター音",
-      "ctx": "toggle"
-    },
-    "settings.shot.section.tray": {
-      "zh-Hans": "截图预览",
-      "en": "Capture Preview",
-      "ja": "プレビュー",
-      "ctx": "Screenshot tray section"
-    },
-    "settings.shot.tray_corner_label": {
-      "zh-Hans": "出现位置",
-      "en": "Position",
-      "ja": "表示位置",
-      "ctx": "tray corner picker"
-    },
-    "settings.shot.tray_bottom_left": {
-      "zh-Hans": "左下角",
-      "en": "Bottom Left",
-      "ja": "左下",
-      "ctx": "picker option"
-    },
-    "settings.shot.tray_bottom_right": {
-      "zh-Hans": "右下角",
-      "en": "Bottom Right",
-      "ja": "右下",
-      "ctx": "picker option"
-    },
-    "settings.shot.tray_dismiss_toggle": {
-      "zh-Hans": "自动收起预览",
-      "en": "Auto-Hide Preview",
-      "ja": "プレビューを自動で隠す",
-      "ctx": "tray auto dismiss toggle"
-    },
-    "settings.shot.tray_dismiss_seconds": {
-      "zh-Hans": "收起延时",
-      "en": "Dismiss After",
-      "ja": "たたむまでの時間",
-      "ctx": "picker label"
-    },
-    "settings.shot.tray_seconds": {
-      "zh-Hans": "%d 秒",
-      "en": "%d s",
-      "ja": "%d 秒",
-      "ctx": "picker option: seconds"
-    },
-    "settings.shot.tray_minutes": {
-      "zh-Hans": "%d 分钟",
-      "en": "%d min",
-      "ja": "%d 分",
-      "ctx": "picker option: minutes (auto-dismiss long durations)"
-    },
-    "settings.shot.tray_dismiss_caption": {
-      "zh-Hans": "自动收起不会删除图片；鼠标悬停时暂停计时。",
-      "en": "Hiding the preview keeps your saved files and clipboard intact.",
-      "ja": "隠れても保存済みファイルやクリップボードは残ります。",
-      "ctx": "tray auto dismiss caption"
-    },
-    "settings.window_title": {
-      "zh-Hans": "Ringgo 设置",
-      "en": "Ringgo Settings",
-      "ja": "Ringgo 設定",
-      "ctx": "settings window title"
-    },
-    "settings.tab.general": {
-      "zh-Hans": "通用",
-      "en": "General",
-      "ja": "一般",
-      "ctx": "settings tab"
-    },
-    "settings.tab.appearance": {
-      "zh-Hans": "外观",
-      "en": "Appearance",
-      "ja": "外観",
-      "ctx": "settings tab + appearance section header"
-    },
-    "settings.tab.search": {
-      "zh-Hans": "搜索",
-      "en": "Search",
-      "ja": "検索",
-      "ctx": "settings tab + search section header"
-    },
-    "settings.tab.permissions": {
-      "zh-Hans": "权限",
-      "en": "Permissions",
-      "ja": "権限",
-      "ctx": "settings tab"
-    },
-    "settings.tab.about": {
-      "zh-Hans": "关于",
-      "en": "About",
-      "ja": "情報",
-      "ctx": "settings tab"
-    },
-    "settings.general.section.capture": {
-      "zh-Hans": "圈选",
-      "en": "Circle to Search",
-      "ja": "かこって検索",
-      "ctx": "section header above main hotkey"
-    },
-    "settings.general.section.more_triggers": {
-      "zh-Hans": "其他唤起方式",
-      "en": "Other Triggers",
-      "ja": "その他の起動方法",
-      "ctx": "General settings section"
-    },
-    "settings.general.section.launch": {
-      "zh-Hans": "启动",
-      "en": "Launch",
-      "ja": "起動",
-      "ctx": "section header"
-    },
-    "settings.charge.toggle": {
-      "zh-Hans": "长按 ⌘⇧ 唤起",
-      "en": "Hold ⌘⇧ to Trigger",
-      "ja": "⌘⇧ 長押しで起動",
-      "ctx": "charge trigger toggle"
-    },
-    "settings.charge.caption": {
-      "zh-Hans": "按住 ⌘⇧ 约 0.25 秒即可唤起，提前松开取消。",
-      "en": "Hold ⌘⇧ for about 0.25s to open; release early to cancel.",
-      "ja": "⌘⇧ を約 0.25 秒長押しすると起動し、途中で離すとキャンセルされます。",
-      "ctx": "charge trigger caption"
-    },
-    "settings.double_shift.toggle": {
-      "zh-Hans": "双击 Shift 唤起",
-      "en": "Double-Tap Shift",
-      "ja": "Shift ダブルタップで呼び出し",
-      "ctx": "toggle"
-    },
-    "settings.double_shift.caption": {
-      "zh-Hans": "需要「辅助功能」权限，开启时再申请。",
-      "en": "Requires Accessibility permission, requested when enabled.",
-      "ja": "アクセシビリティ権限が必要です（有効時に確認されます）。",
-      "ctx": "double shift caption"
-    },
-    "settings.double_shift.no_ax": {
-      "zh-Hans": "尚未授予辅助功能权限",
-      "en": "Accessibility permission not granted yet",
-      "ja": "アクセシビリティ権限が未許可です",
-      "ctx": "warning row"
-    },
-    "settings.multitouch.toggle": {
-      "zh-Hans": "三指轻点两下触控板（实验性）",
-      "en": "Three-Finger Double Tap (Experimental)",
-      "ja": "トラックパッド3本指ダブルタップ（実験的）",
-      "ctx": "multitouch toggle"
-    },
-    "settings.multitouch.caption": {
-      "zh-Hans": "在触控板上三指轻点两下唤起，可能与系统三指手势冲突。",
-      "en": "Double-tap the trackpad with three fingers; may conflict with system gestures.",
-      "ja": "トラックパッドを3本指で2回タップして起動します。システムジェスチャと競合する場合があります。",
-      "ctx": "multitouch caption"
-    },
-    "settings.multitouch.connected": {
-      "zh-Hans": "已连接 %d 个触控板",
-      "en": "%d trackpad(s) connected",
-      "ja": "%d 台のトラックパッドに接続済み",
-      "ctx": "status row, %d = count"
-    },
-    "settings.multitouch.sleeping": {
-      "zh-Hans": "睡眠中，唤醒后自动重连",
-      "en": "Sleeping; will reconnect automatically on wake",
-      "ja": "スリープ中です。復帰時に自動的に再接続します",
-      "ctx": "status row"
-    },
-    "settings.launch_at_login.toggle": {
-      "zh-Hans": "登录时启动 Ringgo",
-      "en": "Launch Ringgo at Login",
-      "ja": "ログイン時に Ringgo を起動",
-      "ctx": "toggle"
-    },
-    "settings.launch_at_login.caption": {
-      "zh-Hans": "开机自动启动，常驻菜单栏。",
-      "en": "Open automatically when you log in.",
-      "ja": "ログイン時に自動で起動し、メニューバーに常駐します。",
-      "ctx": "launch at login caption"
-    },
-    "appearance.system": {
-      "zh-Hans": "跟随系统",
-      "en": "System",
-      "ja": "システムに合わせる",
-      "ctx": "appearance option"
-    },
-    "appearance.dark": {
-      "zh-Hans": "深色",
-      "en": "Dark",
-      "ja": "ダーク",
-      "ctx": "appearance option"
-    },
-    "appearance.light": {
-      "zh-Hans": "浅色",
-      "en": "Light",
-      "ja": "ライト",
-      "ctx": "appearance option"
-    },
-    "settings.reduce_effects.toggle": {
-      "zh-Hans": "减弱动态效果",
-      "en": "Reduce Motion Effects",
-      "ja": "動きを減らす",
-      "ctx": "toggle"
-    },
-    "settings.reduce_effects.caption": {
-      "zh-Hans": "关闭光晕与涟漪动画，面板改为淡入淡出。",
-      "en": "Disables shimmer and ripple effects and uses simple fades.",
-      "ja": "光彩や波紋アニメーションをオフにし、フェード表示にします。",
-      "ctx": "reduce effects caption"
-    },
-    "settings.search.default_engine": {
-      "zh-Hans": "默认引擎",
-      "en": "Default Engine",
-      "ja": "デフォルトの検索エンジン",
-      "ctx": "labeled content"
-    },
-    "settings.search.engine_caption": {
-      "zh-Hans": "目前支持 Google，更多引擎仍在计划中。",
-      "en": "Google is supported today; more engines are planned.",
-      "ja": "現在は Google に対応しています。今後さらに対応予定です。",
-      "ctx": "caption"
-    },
-    "settings.search.ocr_section": {
-      "zh-Hans": "文字识别",
-      "en": "Text Recognition",
-      "ja": "テキスト認識",
-      "ctx": "section header"
-    },
-    "settings.search.ocr_language": {
-      "zh-Hans": "OCR 语言",
-      "en": "OCR Language",
-      "ja": "OCR の言語",
-      "ctx": "labeled content"
-    },
-    "settings.search.ocr_auto": {
-      "zh-Hans": "自动检测",
-      "en": "Automatic",
-      "ja": "自動検出",
-      "ctx": "labeled content value"
-    },
-    "settings.search.ocr_caption": {
-      "zh-Hans": "由 Apple Vision 在本机识别，支持中、英、日、韩等语言。",
-      "en": "Recognized on-device by Apple Vision, supporting Chinese, English, Japanese, Korean, and more.",
-      "ja": "Apple Vision がデバイス上で認識します。中国語・英語・日本語・韓国語などに対応しています。",
-      "ctx": "caption"
-    },
-    "settings.search.translation_section": {
-      "zh-Hans": "翻译",
-      "en": "Translation",
-      "ja": "翻訳",
-      "ctx": "section header (noun)"
-    },
-    "settings.search.translate_to": {
-      "zh-Hans": "翻译成",
-      "en": "Translate To",
-      "ja": "翻訳先",
-      "ctx": "picker label"
-    },
-    "settings.search.follow_system": {
-      "zh-Hans": "跟随系统（%@）",
-      "en": "Match System (%@)",
-      "ja": "システムに合わせる（%@）",
-      "ctx": "picker option, %@ = system language name"
-    },
-    "settings.search.translation_caption": {
-      "zh-Hans": "圈选文字或图片后的翻译目标；与圈选工具条保持同步。整屏翻译需要 macOS 15 或更高版本。",
-      "en": "Target language for translating selected text or images; stays in sync with the selection toolbar. Full-screen translation requires macOS 15 or later.",
-      "ja": "選択したテキストや画像の翻訳先の言語です。選択ツールバーと同期します。全画面翻訳には macOS 15 以降が必要です。",
-      "ctx": "caption"
-    },
-    "settings.perm.screen_section": {
-      "zh-Hans": "屏幕录制",
-      "en": "Screen Recording",
-      "ja": "画面収録",
-      "ctx": "section header"
-    },
-    "settings.perm.screen_title": {
-      "zh-Hans": "屏幕录制",
-      "en": "Screen Recording",
-      "ja": "画面収録",
-      "ctx": "permission row title"
-    },
-    "settings.perm.screen_detail": {
-      "zh-Hans": "用于圈选、截图和录屏，画面仅在需要时于本机读取，不会自动上传。",
-      "en": "Used for circling, screenshots, and recording. Captured locally only when you trigger it.",
-      "ja": "囲み検索・撮影・収録に使用します。必要なときだけローカルで読み取り、自動送信はしません。",
-      "ctx": "screen recording permission description"
-    },
-    "settings.perm.screen_restart_hint": {
-      "zh-Hans": "允许后需要重新启动 Ringgo 才会生效。",
-      "en": "After allowing, restart Ringgo for it to take effect.",
-      "ja": "許可した後、有効にするには Ringgo を再起動してください。",
-      "ctx": "hint row"
-    },
-    "settings.perm.ax_section": {
-      "zh-Hans": "辅助功能",
-      "en": "Accessibility",
-      "ja": "アクセシビリティ",
-      "ctx": "section header"
-    },
-    "settings.perm.ax_title": {
-      "zh-Hans": "辅助功能",
-      "en": "Accessibility",
-      "ja": "アクセシビリティ",
-      "ctx": "permission row title"
-    },
-    "settings.perm.ax_detail": {
-      "zh-Hans": "仅「双击 Shift 唤起」需要；主热键与蓄力唤起不需要。",
-      "en": "Needed only for “Double-Tap Shift”; the main shortcut and press-and-hold don’t require it.",
-      "ja": "「Shift ダブルタップで呼び出し」にのみ必要です。メインのショートカットや長押しでは不要です。",
-      "ctx": "permission row detail"
-    },
-    "settings.about.dev_build": {
-      "zh-Hans": "开发构建",
-      "en": "Development Build",
-      "ja": "開発ビルド",
-      "ctx": "version fallback"
-    },
-    "settings.about.version": {
-      "zh-Hans": "版本 %@",
-      "en": "Version %@",
-      "ja": "バージョン %@",
-      "ctx": "%@ = version string"
-    },
-    "settings.about.show_welcome": {
-      "zh-Hans": "查看欢迎引导",
-      "en": "Show Welcome Guide",
-      "ja": "ようこそガイドを表示",
-      "ctx": "button"
-    },
-    "welcome.title": {
-      "zh-Hans": "欢迎使用 Ringgo",
-      "en": "Welcome to Ringgo",
-      "ja": "Ringgo へようこそ",
-      "ctx": "window title + hero heading"
-    },
-    "welcome.subtitle": {
-      "zh-Hans": "圈选屏幕上的任何内容，立即搜索。",
-      "en": "Circle anything on your screen to search instantly.",
-      "ja": "画面上のあらゆるものをかこって、すぐに検索。",
-      "ctx": "hero subtitle"
-    },
-    "welcome.feature.circle.title": {
-      "zh-Hans": "随手一圈",
-      "en": "Circle Anything",
-      "ja": "さっとひとかこみ",
-      "ctx": "feature row title"
-    },
-    "welcome.feature.circle.detail": {
-      "zh-Hans": "画个圈、划一下或轻点，选中屏幕上的文字与图片。",
-      "en": "Draw a circle, swipe, or tap to select text and images on screen.",
-      "ja": "丸を描く・なぞる・タップして、画面上のテキストや画像を選択します。",
-      "ctx": "feature row detail"
-    },
-    "welcome.feature.search.title": {
-      "zh-Hans": "即刻搜索",
-      "en": "Instant Search",
-      "ja": "すぐに検索",
-      "ctx": "feature row title"
-    },
-    "welcome.feature.search.detail": {
-      "zh-Hans": "结果在悬浮面板里展开，不打断手头的工作。",
-      "en": "Results open in a floating panel without interrupting your work.",
-      "ja": "検索結果はフローティングパネルに表示され、作業を中断しません。",
-      "ctx": "feature row detail"
-    },
-    "welcome.feature.more.title": {
-      "zh-Hans": "翻译与更多",
-      "en": "Translate and More",
-      "ja": "翻訳やその他の機能",
-      "ctx": "feature row title"
-    },
-    "welcome.feature.more.detail": {
-      "zh-Hans": "选中即译、内容可视化与图片编辑，都在圈选里完成。",
-      "en": "Translate on the spot, visualize content, and edit images—all from a selection.",
-      "ja": "その場での翻訳、内容の可視化、画像編集まで、すべて選択から行えます。",
-      "ctx": "feature row detail"
-    },
-    "welcome.continue": {
-      "zh-Hans": "继续",
-      "en": "Continue",
-      "ja": "続ける",
-      "ctx": "button"
-    },
-    "welcome.setup.title": {
-      "zh-Hans": "完成设置",
-      "en": "Finish Setup",
-      "ja": "セットアップを完了",
-      "ctx": "step heading"
-    },
-    "welcome.setup.subtitle": {
-      "zh-Hans": "授权屏幕录制，再确认两项常用偏好。",
-      "en": "Allow screen recording, then confirm two common preferences.",
-      "ja": "画面収録を許可し、よく使う 2 つの設定を確認します。",
-      "ctx": "step subtitle"
-    },
-    "welcome.back": {
-      "zh-Hans": "返回",
-      "en": "Back",
-      "ja": "戻る",
-      "ctx": "button"
-    },
-    "welcome.get_started": {
-      "zh-Hans": "开始使用",
-      "en": "Get Started",
-      "ja": "使ってみる",
-      "ctx": "button"
-    },
-    "welcome.perm.title": {
-      "zh-Hans": "屏幕录制权限",
-      "en": "Screen Recording Permission",
-      "ja": "画面収録の許可",
-      "ctx": "card title"
-    },
-    "welcome.perm.detail": {
-      "zh-Hans": "只在你主动唤起时截一帧；只有按下「开始录制」才会录屏。都不会自动上传。",
-      "en": "Captures a single frame only when you activate it; the screen is only recorded after you press Record. Nothing is uploaded automatically.",
-      "ja": "自分で呼び出したときにのみ 1 フレームをキャプチャし、画面収録は「収録開始」を押したときだけ行います。自動でアップロードすることはありません。",
-      "ctx": "card detail"
-    },
-    "welcome.perm.authorize": {
-      "zh-Hans": "授权…",
-      "en": "Allow…",
-      "ja": "許可する…",
-      "ctx": "button"
-    },
-    "welcome.perm.restart_hint": {
-      "zh-Hans": "在系统设置中允许后，需要重新启动 Ringgo 才会生效。",
-      "en": "After allowing in System Settings, restart Ringgo for it to take effect.",
-      "ja": "システム設定で許可した後、有効にするには Ringgo を再起動してください。",
-      "ctx": "hint row"
-    },
-    "welcome.open_system_settings": {
-      "zh-Hans": "打开系统设置…",
-      "en": "Open System Settings…",
-      "ja": "システム設定を開く…",
-      "ctx": "button (with ellipsis)"
-    },
-    "welcome.restart": {
-      "zh-Hans": "重新启动",
-      "en": "Restart",
-      "ja": "再起動",
-      "ctx": "button (short)"
-    },
-    "welcome.hotkey.title": {
-      "zh-Hans": "唤起热键",
-      "en": "Activation Shortcut",
-      "ja": "呼び出しショートカット",
-      "ctx": "row title"
-    },
-    "welcome.hotkey.caption": {
-      "zh-Hans": "稍后可在「设置 → 通用」中修改。",
-      "en": "You can change this later in Settings → General.",
-      "ja": "後で「設定 → 一般」で変更できます。",
-      "ctx": "row caption"
-    },
-    "welcome.launch_at_login": {
-      "zh-Hans": "登录时自动启动 Ringgo",
-      "en": "Automatically Launch Ringgo at Login",
-      "ja": "ログイン時に Ringgo を自動起動",
-      "ctx": "toggle"
-    },
-    "hotkey.label": {
-      "zh-Hans": "圈选热键",
-      "en": "Selection Shortcut",
-      "ja": "選択ショートカット",
-      "ctx": "labeled content + a11y label"
-    },
-    "hotkey.help_recording": {
-      "zh-Hans": "按 Esc 取消录制",
-      "en": "Press Esc to cancel recording",
-      "ja": "Esc キーで記録をキャンセル",
-      "ctx": "button help while recording"
-    },
-    "hotkey.help_idle": {
-      "zh-Hans": "点按以更改快捷键",
-      "en": "Click to change the shortcut",
-      "ja": "クリックしてショートカットを変更",
-      "ctx": "button help idle"
-    },
-    "hotkey.recording": {
-      "zh-Hans": "正在录制",
-      "en": "Recording",
-      "ja": "記録中",
-      "ctx": "a11y value while recording"
-    },
-    "hotkey.hint_recording": {
-      "zh-Hans": "按下新的组合键",
-      "en": "Press the new key combination",
-      "ja": "新しいキーの組み合わせを押してください",
-      "ctx": "a11y hint while recording"
-    },
-    "hotkey.hint_idle": {
-      "zh-Hans": "按下以录制新快捷键",
-      "en": "Press to record a new shortcut",
-      "ja": "押して新しいショートカットを記録",
-      "ctx": "a11y hint idle"
-    },
-    "hotkey.reset_help": {
-      "zh-Hans": "还原为 ⌘⇧S",
-      "en": "Reset to ⌘⇧S",
-      "ja": "⌘⇧S にリセット",
-      "ctx": "reset button help; keep ⌘⇧S symbols"
-    },
-    "hotkey.enter_new": {
-      "zh-Hans": "输入新快捷键…",
-      "en": "Enter a new shortcut…",
-      "ja": "新しいショートカットを入力…",
-      "ctx": "recorder placeholder"
-    },
-    "hotkey.helper_recording": {
-      "zh-Hans": "按下新的组合键；Esc 取消。",
-      "en": "Press the new key combination; Esc to cancel.",
-      "ja": "新しいキーの組み合わせを押してください。Esc でキャンセル。",
-      "ctx": "helper text"
-    },
-    "hotkey.helper_idle": {
-      "zh-Hans": "在任意应用里按下，直接圈选屏幕上的文字或图片。",
-      "en": "Press in any app to circle text or images on screen.",
-      "ja": "どのアプリでも押すだけで画面上の文字や画像を囲めます。",
-      "ctx": "circle hotkey caption"
-    },
-    "hotkey.need_modifier": {
-      "zh-Hans": "全局热键需包含至少一个修饰键（⌘⌥⌃⇧）。",
-      "en": "A global shortcut must include at least one modifier key (⌘⌥⌃⇧).",
-      "ja": "グローバルショートカットには修飾キー（⌘⌥⌃⇧）を 1 つ以上含める必要があります。",
-      "ctx": "validation"
-    },
-    "key.space": {
-      "zh-Hans": "空格",
-      "en": "Space",
-      "ja": "スペース",
-      "ctx": "keycap name for space"
-    },
-    "key.generic": {
-      "zh-Hans": "键%d",
-      "en": "Key %d",
-      "ja": "キー %d",
-      "ctx": "keycap name for unknown key code, %d = code"
-    },
-    "bottombar.search_placeholder": {
-      "zh-Hans": "搜索屏幕内容,或直接提问…",
-      "en": "Search the screen, or ask a question…",
-      "ja": "画面を検索、または質問を入力…",
-      "ctx": "search field placeholder"
-    },
-    "bottombar.dictation_help": {
-      "zh-Hans": "听写(需在系统设置开启)",
-      "en": "Dictation (enable in System Settings)",
-      "ja": "音声入力（システム設定で有効化）",
-      "ctx": "mic button help"
-    },
-    "bottombar.dictation_a11y": {
-      "zh-Hans": "开始听写",
-      "en": "Start Dictation",
-      "ja": "音声入力を開始",
-      "ctx": "mic button a11y label"
-    },
-    "bottombar.translate_help": {
-      "zh-Hans": "翻译整屏(%@);悬停可切换目标语言",
-      "en": "Translate the whole screen (%@); hover to switch the target language",
-      "ja": "全画面を翻訳（%@）。カーソルを合わせると翻訳先を切り替えられます",
-      "ctx": "translate button help, %@ = target language name"
-    },
-    "bottombar.translate_a11y": {
-      "zh-Hans": "翻译整屏为%@",
-      "en": "Translate the whole screen to %@",
-      "ja": "全画面を %@ に翻訳",
-      "ctx": "translate button a11y label, %@ = target language name"
-    },
-    "minitoolbar.a11y": {
-      "zh-Hans": "选区工具条",
-      "en": "Selection toolbar",
-      "ja": "選択ツールバー",
-      "ctx": "a11y label for the mini toolbar"
-    },
-    "minitoolbar.switch_to_image": {
-      "zh-Hans": "改选图片",
-      "en": "Select as Image",
-      "ja": "画像として選択",
-      "ctx": "chip: switch selection type text→image"
-    },
-    "minitoolbar.switch_to_text": {
-      "zh-Hans": "改选文字",
-      "en": "Select as Text",
-      "ja": "テキストとして選択",
-      "ctx": "chip: switch selection type image→text"
-    },
-    "minitoolbar.no_text": {
-      "zh-Hans": "未识别到文字",
-      "en": "No text detected",
-      "ja": "テキストが見つかりません",
-      "ctx": "caption + a11y value when no text under selection"
-    },
-    "minitoolbar.submit_edit_a11y": {
-      "zh-Hans": "提交编辑指令",
-      "en": "Submit edit instruction",
-      "ja": "編集内容を送信",
-      "ctx": "a11y label for edit submit button"
-    },
-    "minitoolbar.button_active": {
-      "zh-Hans": "%@(进行中,点按退出)",
-      "en": "%@ (active, tap to exit)",
-      "ja": "%@（実行中。タップで終了）",
-      "ctx": "a11y label of a highlighted action button, %@ = button title"
-    },
-    "barcode.copy": {
-      "zh-Hans": "复制",
-      "en": "Copy",
-      "ja": "コピー",
-      "ctx": "F9 barcode text card: copy decoded payload"
-    },
-    "barcode.copied": {
-      "zh-Hans": "已复制",
-      "en": "Copied",
-      "ja": "コピー済み",
-      "ctx": "F9 barcode text card: after copy (2s)"
-    },
-    "barcode.card_a11y": {
-      "zh-Hans": "二维码:%@",
-      "en": "QR code: %@",
-      "ja": "QRコード:%@",
-      "ctx": "F9 barcode result card a11y label, %@ = host or decoded text"
-    },
-    "confirmopen.confirm": {
-      "zh-Hans": "确认打开",
-      "en": "Confirm Open",
-      "ja": "開くを確定",
-      "ctx": "armed state label"
-    },
-    "confirmopen.help_armed": {
-      "zh-Hans": "再点一次:打开并退出圈选",
-      "en": "Tap again: open and exit Circle to Search",
-      "ja": "もう一度タップ：開いてかこって検索を終了",
-      "ctx": "button help when armed"
-    },
-    "confirmopen.a11y_armed": {
-      "zh-Hans": "确认在浏览器中打开",
-      "en": "Confirm opening in browser",
-      "ja": "ブラウザで開くを確定",
-      "ctx": "a11y label when armed"
-    },
-    "confirmopen.a11y_idle": {
-      "zh-Hans": "在浏览器中打开",
-      "en": "Open in browser",
-      "ja": "ブラウザで開く",
-      "ctx": "a11y label idle"
-    },
-    "result.lens_bound_reason": {
-      "zh-Hans": "Lens 结果与本面板会话绑定,外部浏览器打开会失效",
-      "en": "Lens results are tied to this panel’s session and won’t work in an external browser",
-      "ja": "Lens の結果はこのパネルのセッションに紐づいており、外部ブラウザでは開けません",
-      "ctx": "disabled reason for open-in-browser"
-    },
-    "result.page_not_loaded": {
-      "zh-Hans": "页面尚未加载",
-      "en": "Page hasn’t loaded yet",
-      "ja": "ページがまだ読み込まれていません",
-      "ctx": "disabled reason for open-in-browser"
-    },
-    "result.drag_hint": {
-      "zh-Hans": "拖动可移动面板",
-      "en": "Drag to move the panel",
-      "ja": "ドラッグしてパネルを移動",
-      "ctx": "a11y hint on drag strip"
-    },
-    "result.add_to_search": {
-      "zh-Hans": "添加到搜索",
-      "en": "Add to search",
-      "ja": "検索に追加",
-      "ctx": "search pill placeholder in image-search mode"
-    },
-    "result.login_google": {
-      "zh-Hans": "登录 Google",
-      "en": "Sign in to Google",
-      "ja": "Google にログイン",
-      "ctx": "error card button"
-    },
-    "result.blocked_403": {
-      "zh-Hans": "Google 拒绝了匿名访问(403)。在面板里登录一次 Google 后即可正常识图。",
-      "en": "Google refused anonymous access (403). Sign in to Google once in the panel to search images normally.",
-      "ja": "Google が匿名アクセスを拒否しました（403）。パネルで一度 Google にログインすると画像検索が使えるようになります。",
-      "ctx": "lens blocked message"
-    },
-    "result.image_search_network_failed": {
-      "zh-Hans": "图像搜索网络连接失败：%@",
-      "en": "Image search network connection failed: %@",
-      "ja": "画像検索のネットワーク接続に失敗しました：%@",
-      "ctx": "%@ = error description"
-    },
-    "detail.back": {
-      "zh-Hans": "后退",
-      "en": "Back",
-      "ja": "戻る",
-      "ctx": "a11y label for detail panel browser back button (‹)"
-    },
-    "detail.forward": {
-      "zh-Hans": "前进",
-      "en": "Forward",
-      "ja": "進む",
-      "ctx": "a11y label for detail panel browser forward button (›)"
-    },
-    "detail.close": {
-      "zh-Hans": "关闭详情",
-      "en": "Close details",
-      "ja": "詳細を閉じる",
-      "ctx": "a11y label for detail panel close button (×)"
-    },
-    "translate.no_translatable": {
-      "zh-Hans": "所选内容没有可翻译的文字",
-      "en": "The selection contains no translatable text",
-      "ja": "選択範囲に翻訳できるテキストがありません",
-      "ctx": "failure message"
-    },
-    "translate.already_target": {
-      "zh-Hans": "内容看起来已经是%@,换个目标语言试试",
-      "en": "This already looks like %@; try a different target language",
-      "ja": "この内容はすでに%@のようです。別の翻訳先を試してください",
-      "ctx": "%@ = language name"
-    },
-    "translate.unsupported": {
-      "zh-Hans": "暂不支持 %1$@ → %2$@ 的翻译",
-      "en": "Translation from %1$@ → %2$@ isn’t supported yet",
-      "ja": "%1$@ → %2$@ の翻訳には現在対応していません",
-      "ctx": "%1$@ = source lang, %2$@ = target lang"
-    },
-    "translate.download_incomplete": {
-      "zh-Hans": "模型下载未完成",
-      "en": "Model download didn’t finish",
-      "ja": "モデルのダウンロードが完了しませんでした",
-      "ctx": "failure message"
-    },
-    "translate.download_window_title": {
-      "zh-Hans": "下载翻译模型",
-      "en": "Download Translation Model",
-      "ja": "翻訳モデルをダウンロード",
-      "ctx": "window title"
-    },
-    "translate.requesting_download": {
-      "zh-Hans": "正在请求下载…",
-      "en": "Requesting download…",
-      "ja": "ダウンロードをリクエスト中…",
-      "ctx": "download window status"
-    },
-    "translate.preparing_model": {
-      "zh-Hans": "正在准备 %@ 翻译模型",
-      "en": "Preparing the %@ translation model",
-      "ja": "%@ の翻訳モデルを準備中",
-      "ctx": "%@ = 'source → target' description"
-    },
-    "translate.plumbing_error": {
-      "zh-Hans": "翻译结果缺少行标识,无法回贴原文位置",
-      "en": "Translation results are missing line identifiers and can’t be mapped back to the source",
-      "ja": "翻訳結果に行の識別子がなく、元の位置に戻せません",
-      "ctx": "internal error"
-    },
-    "translate.translating": {
-      "zh-Hans": "翻译中…",
-      "en": "Translating…",
-      "ja": "翻訳中…",
-      "ctx": "progress capsule"
-    },
-    "translate.translating_progress": {
-      "zh-Hans": "翻译中 %1$d/%2$d",
-      "en": "Translating %1$d/%2$d",
-      "ja": "翻訳中 %1$d/%2$d",
-      "ctx": "progress, %1$d done, %2$d total"
-    },
-    "translate.needs_download": {
-      "zh-Hans": "需要先下载 %@ 翻译模型",
-      "en": "The %@ translation model needs to be downloaded first",
-      "ja": "先に %@ の翻訳モデルをダウンロードする必要があります",
-      "ctx": "%@ = 'source → target' description"
-    },
-    "translate.download_button": {
-      "zh-Hans": "下载",
-      "en": "Download",
-      "ja": "ダウンロード",
-      "ctx": "button"
-    },
-    "prompt.translate_text": {
-      "zh-Hans": "将下面的文字翻译成%1$@:\n\n%2$@",
-      "en": "Translate the following text into %1$@:\n\n%2$@",
-      "ja": "次のテキストを%1$@に翻訳してください:\n\n%2$@",
-      "ctx": "Gemini prompt; %1$@ = target language name, %2$@ = selected text"
-    },
-    "prompt.visualize_text": {
-      "zh-Hans": "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n%@",
-      "en": "Visualize the following content: if it suits data or structure, create a visualization (infographic, flowchart, comparison table, etc.); if a picture fits better, use nano banana to generate an image:\n\n%@",
-      "ja": "次の内容を可視化してください。データや構造に適していれば可視化図（インフォグラフィック・フローチャート・比較表など）を、絵の方が適していれば nano banana で画像を生成してください:\n\n%@",
-      "ctx": "Gemini prompt; %@ = selected text"
-    },
-    "prompt.translate_image": {
-      "zh-Hans": "请把这张图片里的所有文字翻译成%@,按原文的结构和顺序输出译文。",
-      "en": "Translate all the text in this image into %@, preserving the original structure and reading order.",
-      "ja": "この画像内のすべてのテキストを%@に翻訳し、元の構成と順序を保って出力してください。",
-      "ctx": "Gemini prompt; %@ = target language name"
-    },
-    "prompt.visualize_image": {
-      "zh-Hans": "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。",
-      "en": "Visualize the content of this image: if it suits data or structure, create a visualization (infographic, flowchart, comparison table, etc.); if a picture fits better, use nano banana to generate a new image.",
-      "ja": "この画像の内容を可視化してください。データや構造に適していれば可視化図（インフォグラフィック・フローチャート・比較表など）を、絵の方が適していれば nano banana で新しい画像を生成して表現してください。",
-      "ctx": "Gemini prompt"
-    },
-    "prompt.edit_image": {
-      "zh-Hans": "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:%@",
-      "en": "Use nano banana to edit this image and generate the edited image directly. Editing request: %@",
-      "ja": "nano banana でこの画像を編集し、編集後の画像を直接生成してください。編集内容: %@",
-      "ctx": "Gemini prompt; %@ = user instruction"
-    },
-    "chip.translate": {
-      "zh-Hans": "翻译 · %@",
-      "en": "Translate · %@",
-      "ja": "翻訳 · %@",
-      "ctx": "mode chip; %@ = target language name"
-    },
-    "chip.edit": {
-      "zh-Hans": "编辑 · Nano Banana",
-      "en": "Edit · Nano Banana",
-      "ja": "編集 · Nano Banana",
-      "ctx": "mode chip; keep 'Nano Banana'"
-    },
     "error.image_search_failed": {
       "zh-Hans": "图像搜索失败,请重试。",
       "en": "Image search failed. Please try again.",
       "ja": "画像検索に失敗しました。もう一度お試しください。",
       "ctx": "error card message"
     },
-    "alert.hotkey_failed_title": {
-      "zh-Hans": "热键注册失败",
-      "en": "Failed to Register Shortcut",
-      "ja": "ショートカットの登録に失敗しました",
-      "ctx": "alert title"
+    "error.shot_encode_failed": {
+      "zh-Hans": "图像编码失败。",
+      "en": "Image encoding failed.",
+      "ja": "画像のエンコードに失敗しました。",
+      "ctx": "F20 rare failure when CGImageDestination cannot encode the shot"
     },
-    "alert.capture_failed_title": {
-      "zh-Hans": "无法截取屏幕",
-      "en": "Can’t Capture the Screen",
-      "ja": "画面をキャプチャできません",
-      "ctx": "alert title"
-    },
-    "alert.capture_no_permission_body": {
-      "zh-Hans": "请在「系统设置 → 隐私与安全性 → 屏幕录制」中允许 Ringgo。\n若已允许,需要重新启动 Ringgo 才会生效。",
-      "en": "Please allow Ringgo in System Settings → Privacy & Security → Screen Recording.\nIf you already allowed it, restart Ringgo for it to take effect.",
-      "ja": "「システム設定 → プライバシーとセキュリティ → 画面収録」で Ringgo を許可してください。\nすでに許可している場合は、有効にするために Ringgo を再起動してください。",
-      "ctx": "alert body"
-    },
-    "alert.open_system_settings": {
-      "zh-Hans": "打开系统设置",
-      "en": "Open System Settings",
-      "ja": "システム設定を開く",
-      "ctx": "alert button (no ellipsis)"
-    },
-    "alert.relaunch_failed_title": {
-      "zh-Hans": "无法重新启动 Ringgo",
-      "en": "Can’t Restart Ringgo",
-      "ja": "Ringgo を再起動できません",
-      "ctx": "alert title"
-    },
-    "alert.relaunch_failed_body": {
-      "zh-Hans": "系统没有启动新的 Ringgo 实例，请手动退出后重新打开应用。",
-      "en": "The system didn’t launch a new Ringgo instance. Please quit manually and reopen the app.",
-      "ja": "システムが新しい Ringgo を起動しませんでした。手動で終了してからアプリを開き直してください。",
-      "ctx": "alert body"
-    },
-    "settings.launch.requires_approval": {
-      "zh-Hans": "已申请，请在「系统设置 → 通用 → 登录项」中允许 Ringgo。",
-      "en": "Requested. Please allow Ringgo in System Settings → General → Login Items.",
-      "ja": "申請しました。「システム設定 → 一般 → ログイン項目」で Ringgo を許可してください。",
-      "ctx": "login item pending approval"
-    },
-    "settings.launch.enable_failed": {
-      "zh-Hans": "无法开启「登录时启动」:%@",
-      "en": "Couldn’t turn on Launch at Login: %@",
-      "ja": "「ログイン時に起動」をオンにできませんでした: %@",
-      "ctx": "%@ = error description"
-    },
-    "settings.launch.disable_failed": {
-      "zh-Hans": "无法关闭「登录时启动」:%@",
-      "en": "Couldn’t turn off Launch at Login: %@",
-      "ja": "「ログイン時に起動」をオフにできませんでした: %@",
-      "ctx": "%@ = error description"
-    },
-    "capture.err.no_permission": {
-      "zh-Hans": "没有屏幕录制权限。",
-      "en": "No Screen Recording permission.",
-      "ja": "画面収録の権限がありません。",
-      "ctx": "error description"
-    },
-    "capture.err.no_display": {
-      "zh-Hans": "找不到可用的显示器。",
-      "en": "No available display found.",
-      "ja": "利用できるディスプレイが見つかりません。",
-      "ctx": "error description"
-    },
-    "capture.err.failed": {
-      "zh-Hans": "截屏失败。",
-      "en": "Screen capture failed.",
-      "ja": "画面のキャプチャに失敗しました。",
-      "ctx": "error description (detail appended after)"
-    },
-    "hotkey.err.register": {
-      "zh-Hans": "热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",
-      "en": "Failed to register the shortcut (OSStatus %d). It may already be used by another app; please change it in Settings.",
-      "ja": "ショートカットの登録に失敗しました（OSStatus %d）。他のアプリが使用している可能性があります。設定で変更してください。",
-      "ctx": "%d = status"
+    "hotkey.enter_new": {
+      "zh-Hans": "输入新快捷键…",
+      "en": "Enter a new shortcut…",
+      "ja": "新しいショートカットを入力…",
+      "ctx": "recorder placeholder"
     },
     "hotkey.err.handler": {
       "zh-Hans": "热键事件回调安装失败(OSStatus %d)。",
@@ -1545,11 +655,95 @@
       "ja": "「Shift ダブルタップ」にはアクセシビリティ権限が必要です。「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で Ringgo を許可してください。",
       "ctx": "error"
     },
-    "multitouch.err.init_failed": {
-      "zh-Hans": "三指触控初始化失败。",
-      "en": "Three-finger touch initialization failed.",
-      "ja": "3 本指タッチの初期化に失敗しました。",
-      "ctx": "error"
+    "hotkey.err.register": {
+      "zh-Hans": "热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",
+      "en": "Failed to register the shortcut (OSStatus %d). It may already be used by another app; please change it in Settings.",
+      "ja": "ショートカットの登録に失敗しました（OSStatus %d）。他のアプリが使用している可能性があります。設定で変更してください。",
+      "ctx": "%d = status"
+    },
+    "hotkey.err.register_record": {
+      "zh-Hans": "录制热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",
+      "en": "Couldn't register the recording shortcut (OSStatus %d). Another app may be using it — pick a different one in Settings.",
+      "ja": "収録ショートカットを登録できませんでした（OSStatus %d）。ほかのアプリが使っている可能性があります。設定で別の組み合わせを選んでください。",
+      "ctx": "F25 record hotkey registration failure"
+    },
+    "hotkey.err.register_shot": {
+      "zh-Hans": "截图热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",
+      "en": "Failed to register the screenshot hotkey (OSStatus %d). It may be taken by another app — pick a different shortcut in Settings.",
+      "ja": "スクリーンショットのホットキーを登録できませんでした(OSStatus %d)。他のアプリが使用中の可能性があります。設定でショートカットを変更してください。",
+      "ctx": "F20 alert body when Carbon registration fails for the shot hotkey"
+    },
+    "hotkey.help_idle": {
+      "zh-Hans": "点按以更改快捷键",
+      "en": "Click to change the shortcut",
+      "ja": "クリックしてショートカットを変更",
+      "ctx": "button help idle"
+    },
+    "hotkey.help_recording": {
+      "zh-Hans": "按 Esc 取消录制",
+      "en": "Press Esc to cancel recording",
+      "ja": "Esc キーで記録をキャンセル",
+      "ctx": "button help while recording"
+    },
+    "hotkey.helper_idle": {
+      "zh-Hans": "在任意应用里按下，直接圈选屏幕上的文字或图片。",
+      "en": "Press in any app to circle text or images on screen.",
+      "ja": "どのアプリでも押すだけで画面上の文字や画像を囲めます。",
+      "ctx": "circle hotkey caption"
+    },
+    "hotkey.helper_recording": {
+      "zh-Hans": "按下新的组合键；Esc 取消。",
+      "en": "Press the new key combination; Esc to cancel.",
+      "ja": "新しいキーの組み合わせを押してください。Esc でキャンセル。",
+      "ctx": "helper text"
+    },
+    "hotkey.hint_idle": {
+      "zh-Hans": "按下以录制新快捷键",
+      "en": "Press to record a new shortcut",
+      "ja": "押して新しいショートカットを記録",
+      "ctx": "a11y hint idle"
+    },
+    "hotkey.hint_recording": {
+      "zh-Hans": "按下新的组合键",
+      "en": "Press the new key combination",
+      "ja": "新しいキーの組み合わせを押してください",
+      "ctx": "a11y hint while recording"
+    },
+    "hotkey.label": {
+      "zh-Hans": "圈选热键",
+      "en": "Selection Shortcut",
+      "ja": "選択ショートカット",
+      "ctx": "labeled content + a11y label"
+    },
+    "hotkey.need_modifier": {
+      "zh-Hans": "全局热键需包含至少一个修饰键（⌘⌥⌃⇧）。",
+      "en": "A global shortcut must include at least one modifier key (⌘⌥⌃⇧).",
+      "ja": "グローバルショートカットには修飾キー（⌘⌥⌃⇧）を 1 つ以上含める必要があります。",
+      "ctx": "validation"
+    },
+    "hotkey.recording": {
+      "zh-Hans": "正在录制",
+      "en": "Recording",
+      "ja": "記録中",
+      "ctx": "a11y value while recording"
+    },
+    "hotkey.reset_help": {
+      "zh-Hans": "还原为 ⌘⇧S",
+      "en": "Reset to ⌘⇧S",
+      "ja": "⌘⇧S にリセット",
+      "ctx": "reset button help; keep ⌘⇧S symbols"
+    },
+    "key.generic": {
+      "zh-Hans": "键%d",
+      "en": "Key %d",
+      "ja": "キー %d",
+      "ctx": "keycap name for unknown key code, %d = code"
+    },
+    "key.space": {
+      "zh-Hans": "空格",
+      "en": "Space",
+      "ja": "スペース",
+      "ctx": "keycap name for space"
     },
     "lens.err.encoding_failed": {
       "zh-Hans": "图片编码失败。",
@@ -1557,23 +751,521 @@
       "ja": "画像のエンコードに失敗しました。",
       "ctx": "error description"
     },
-    "common.on": {
-      "zh-Hans": "开",
-      "en": "On",
-      "ja": "オン",
-      "ctx": "generic toggle a11y value"
+    "lookup.a11y.panel": {
+      "zh-Hans": "划词结果",
+      "en": "Look Up results",
+      "ja": "選択テキストの結果",
+      "ctx": "selection lookup (⌥S) / translation engines"
     },
-    "common.off": {
-      "zh-Hans": "关",
-      "en": "Off",
-      "ja": "オフ",
-      "ctx": "generic toggle a11y value"
+    "lookup.a11y.title_help": {
+      "zh-Hans": "单击折叠或展开,双击让这张卡填满窗口",
+      "en": "Click to collapse or expand; double-click to fill the window with this card",
+      "ja": "クリックで折りたたみ/展開、ダブルクリックでこのカードをウインドウいっぱいに表示",
+      "ctx": "selection lookup (⌥S) / translation engines"
     },
-    "hotkey.err.register_record": {
-      "zh-Hans": "录制热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",
-      "en": "Couldn't register the recording shortcut (OSStatus %d). Another app may be using it — pick a different one in Settings.",
-      "ja": "収録ショートカットを登録できませんでした（OSStatus %d）。ほかのアプリが使っている可能性があります。設定で別の組み合わせを選んでください。",
-      "ctx": "F25 record hotkey registration failure"
+    "lookup.a11y.translation": {
+      "zh-Hans": "译文",
+      "en": "Translation",
+      "ja": "訳文",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.auto_detect": {
+      "zh-Hans": "自动检测",
+      "en": "Detected",
+      "ja": "自動検出",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.ax.body": {
+      "zh-Hans": "按下划词热键时,Ringgo 要通过「辅助功能」读取你在当前 App 里选中的文字。读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n在「系统设置 › 隐私与安全性 › 辅助功能」(macOS 27 叫「设备控制和数据访问」)里打开 Ringgo,再按一次热键即可。如果列表里已经打开了却还是不行,把 Ringgo 从列表里删掉再重新加一次。",
+      "en": "When you press the Look Up shortcut, Ringgo uses Accessibility to read the text selected in the current app. If that doesn't work, it simulates ⌘C once and immediately restores your clipboard exactly as it was. Text is read only at the moment you press the shortcut and is never logged or uploaded.\n\nTurn on Ringgo in System Settings › Privacy & Security › Accessibility (called “Device Control & Data Access” on macOS 27), then press the shortcut again. If it's already on and still doesn't work, remove Ringgo from the list and add it again.",
+      "ja": "選択テキスト検索のショートカットを押すと、Ringgo はアクセシビリティ機能で現在のアプリで選択されているテキストを読み取ります。読み取れない場合は ⌘C を一度だけ送信し、直後にクリップボードを元どおりに戻します。読み取りはショートカットを押した瞬間だけで、記録やアップロードはしません。\n\n「システム設定 › プライバシーとセキュリティ › アクセシビリティ」(macOS 27 では「デバイスの制御とデータへのアクセス」)で Ringgo をオンにしてから、もう一度ショートカットを押してください。すでにオンなのに動かない場合は、一覧から Ringgo を削除して追加し直してください。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.ax.cancel": {
+      "zh-Hans": "取消",
+      "en": "Cancel",
+      "ja": "キャンセル",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.ax.circle": {
+      "zh-Hans": "这次先圈选",
+      "en": "Use Circle to Search This Time",
+      "ja": "今回はかこって検索を使う",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.ax.grant": {
+      "zh-Hans": "打开辅助功能设置",
+      "en": "Open Accessibility Settings",
+      "ja": "アクセシビリティ設定を開く",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.ax.title": {
+      "zh-Hans": "划词需要「辅助功能」权限",
+      "en": "Look Up needs Accessibility access",
+      "ja": "選択テキストの読み取りにはアクセシビリティの許可が必要です",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.close_help": {
+      "zh-Hans": "关闭（Esc）",
+      "en": "Close (Esc)",
+      "ja": "閉じる（Esc）",
+      "ctx": "close button tooltip"
+    },
+    "lookup.copied": {
+      "zh-Hans": "已复制",
+      "en": "Copied",
+      "ja": "コピーしました",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.copy_help": {
+      "zh-Hans": "复制结果（⌘C）",
+      "en": "Copy Result (⌘C)",
+      "ja": "結果をコピー（⌘C）",
+      "ctx": "copy button tooltip"
+    },
+    "lookup.download_model": {
+      "zh-Hans": "下载语言包",
+      "en": "Download Pack",
+      "ja": "言語パックを入手",
+      "ctx": "Apple Translate download button"
+    },
+    "lookup.downloading_model": {
+      "zh-Hans": "正在下载语言包…",
+      "en": "Downloading language pack…",
+      "ja": "言語パックをダウンロード中…",
+      "ctx": "Apple Translate download status"
+    },
+    "lookup.engine.ai_mode": {
+      "zh-Hans": "Google AI 模式",
+      "en": "Google AI Mode",
+      "ja": "Google AI モード",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.engine.apple": {
+      "zh-Hans": "Apple 本机翻译",
+      "en": "Apple (on-device)",
+      "ja": "Apple(デバイス上)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.engine.google": {
+      "zh-Hans": "Google 翻译",
+      "en": "Google Translate",
+      "ja": "Google 翻訳",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.engine.llm": {
+      "zh-Hans": "大模型（OpenAI 兼容）",
+      "en": "LLM (OpenAI-Compatible)",
+      "ja": "LLM（OpenAI 互換）",
+      "ctx": "LLM engine display name"
+    },
+    "lookup.err.auth": {
+      "zh-Hans": "API Key 无效或没有权限",
+      "en": "The API key is invalid or not authorized",
+      "ja": "API キーが無効か、権限がありません",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.empty": {
+      "zh-Hans": "翻译服务没有返回译文",
+      "en": "The translation service returned no translation",
+      "ja": "翻訳サービスから訳文が返されませんでした",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.hotkey_register": {
+      "zh-Hans": "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",
+      "en": "Couldn't register the Look Up shortcut (OSStatus %d). Another app may be using it — choose a different shortcut in Settings.",
+      "ja": "選択テキスト検索のショートカットを登録できませんでした(OSStatus %d)。ほかのアプリが使用している可能性があります。設定で別のショートカットにしてください。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.http": {
+      "zh-Hans": "翻译服务返回错误(HTTP %d)",
+      "en": "The translation service returned an error (HTTP %d)",
+      "ja": "翻訳サービスがエラーを返しました(HTTP %d)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.malformed": {
+      "zh-Hans": "无法解析翻译服务的返回结果",
+      "en": "Couldn't read the translation service's response",
+      "ja": "翻訳サービスの応答を解析できませんでした",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.missing_config": {
+      "zh-Hans": "翻译引擎缺少配置:%@",
+      "en": "The translation engine is missing a setting: %@",
+      "ja": "翻訳エンジンの設定が不足しています:%@",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.missing_key": {
+      "zh-Hans": "%@ 需要 API Key,请到「设置 → 划词与翻译」填写。",
+      "en": "%@ needs an API key. Add it in Settings → Selection & Translation.",
+      "ja": "%@ には API キーが必要です。「設定 → 選択テキストと翻訳」で入力してください。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.model_missing": {
+      "zh-Hans": "需要先下载 %@ 的翻译模型",
+      "en": "The %@ translation model needs to be downloaded first",
+      "ja": "先に %@ の翻訳モデルをダウンロードする必要があります",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.quota": {
+      "zh-Hans": "请求过多或额度已用完",
+      "en": "Too many requests or quota exceeded",
+      "ja": "リクエストが多すぎるか、利用枠を超えました",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.unsupported": {
+      "zh-Hans": "暂不支持 %@ 的翻译",
+      "en": "Translation for %@ isn't supported yet",
+      "ja": "%@ の翻訳にはまだ対応していません",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.loading_ai_translate": {
+      "zh-Hans": "正在请 Google AI 模式翻译…",
+      "en": "Asking Google AI Mode to translate…",
+      "ja": "Google AI モードに翻訳を依頼しています…",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.loading_search": {
+      "zh-Hans": "正在打开 Google…",
+      "en": "Opening Google…",
+      "ja": "Google を開いています…",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.order.search_first": {
+      "zh-Hans": "搜索在上，结果在下",
+      "en": "Search on Top",
+      "ja": "検索を上、結果を下",
+      "ctx": "card order option"
+    },
+    "lookup.order.translation_first": {
+      "zh-Hans": "结果在上，搜索在下",
+      "en": "Result on Top",
+      "ja": "結果を上、検索を下",
+      "ctx": "card order option"
+    },
+    "lookup.pin_help": {
+      "zh-Hans": "固定窗口（⌘P）",
+      "en": "Pin Window (⌘P)",
+      "ja": "ウインドウを固定（⌘P）",
+      "ctx": "pin window button tooltip"
+    },
+    "lookup.prompt.ai_translate": {
+      "zh-Hans": "将下面的文字翻译成%1$@,只输出译文:\n\n%2$@",
+      "en": "Translate the following text into %1$@. Output only the translation:\n\n%2$@",
+      "ja": "次のテキストを%1$@に翻訳し、訳文だけを出力してください:\n\n%2$@",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.replace_help": {
+      "zh-Hans": "替换为结果",
+      "en": "Replace Selection",
+      "ja": "選択テキストを置換",
+      "ctx": "replace button tooltip"
+    },
+    "lookup.running_tool": {
+      "zh-Hans": "正在%@…",
+      "en": "Running %@…",
+      "ja": "%@を実行中…",
+      "ctx": "loading indicator for one-shot prompt tool"
+    },
+    "lookup.search_kind.ai_mode": {
+      "zh-Hans": "Google AI 模式",
+      "en": "Google AI Mode",
+      "ja": "Google AI モード",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.search_kind.none": {
+      "zh-Hans": "不附带搜索",
+      "en": "Result Box Only",
+      "ja": "結果ボックスのみ",
+      "ctx": "searchCard option: no search card"
+    },
+    "lookup.search_kind.search": {
+      "zh-Hans": "附带 Google 搜索",
+      "en": "Include Google Search",
+      "ja": "Google 検索を併記",
+      "ctx": "searchCard option: regular Google search"
+    },
+    "lookup.settings.add_language": {
+      "zh-Hans": "添加语言…",
+      "en": "Add Language…",
+      "ja": "言語を追加…",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.ai_mode_caption": {
+      "zh-Hans": "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。",
+      "en": "The top card shows only Google AI Mode's answer (about half the window). If the page layout isn't recognized, the whole page is shown.",
+      "ja": "上のカードに Google AI モードの回答だけを表示します(ウインドウの約半分)。ページ構成を認識できないときはページ全体を表示します。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.apple_caption": {
+      "zh-Hans": "本机离线翻译。首次使用某种语言时，按卡片提示下载系统语言包即可。",
+      "en": "Offline on-device translation. Download language packs from the card the first time you use them.",
+      "ja": "オフラインで翻訳します。初めて使う言語はカードの案内に従って言語パックをダウンロードしてください。",
+      "ctx": "Apple engine caption"
+    },
+    "lookup.settings.apple_unavailable": {
+      "zh-Hans": "Apple 本机翻译需要 macOS 15 或更高版本，当前将自动改用 Google 翻译。",
+      "en": "Apple Translate requires macOS 15 or later. Google Translate will be used instead.",
+      "ja": "Apple 翻訳には macOS 15 以降が必要です。現在は Google 翻訳を使用します。",
+      "ctx": "Apple engine unavailable caption"
+    },
+    "lookup.settings.ax_label": {
+      "zh-Hans": "辅助功能权限",
+      "en": "Accessibility",
+      "ja": "アクセシビリティ",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.card_order": {
+      "zh-Hans": "排列顺序",
+      "en": "Card Order",
+      "ja": "並び順",
+      "ctx": "card order picker"
+    },
+    "lookup.settings.cards_caption": {
+      "zh-Hans": "⌘C 复制结果，⌘P 固定窗口，Esc 关闭。",
+      "en": "⌘C to copy, ⌘P to pin, Esc to close.",
+      "ja": "⌘C でコピー、⌘P で固定、Esc で閉じます。",
+      "ctx": "lookup result box shortcuts caption"
+    },
+    "lookup.settings.conflict_capture": {
+      "zh-Hans": "和圈选热键撞了,换一个。",
+      "en": "That's already the Circle to Search shortcut — pick another.",
+      "ja": "かこって検索のショートカットと重なっています。別の組み合わせにしてください。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.conflict_shot": {
+      "zh-Hans": "和截图热键撞了,换一个。",
+      "en": "That's already the screenshot shortcut — pick another.",
+      "ja": "スクリーンショットのショートカットと重なっています。別の組み合わせにしてください。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.copy_fallback": {
+      "zh-Hans": "无法直接取词时自动复制读取",
+      "en": "Use Temporary Copy When Needed",
+      "ja": "取得できないときに一時コピーで読み取る",
+      "ctx": "copy fallback toggle"
+    },
+    "lookup.settings.copy_fallback_caption": {
+      "zh-Hans": "在 Chrome 等应用中通过临时复制获取选中文字，读取后立即还原剪贴板。",
+      "en": "For apps like Chrome that don't expose selection directly. Your clipboard is restored immediately.",
+      "ja": "Chrome など直接取得できないアプリで一時的にコピーし、直後にクリップボードを元に戻します。",
+      "ctx": "copy fallback caption"
+    },
+    "lookup.settings.deepl_caption": {
+      "zh-Hans": "以 :fx 结尾自动使用免费版，其余使用专业版。",
+      "en": "Keys ending in :fx use DeepL Free; all others use Pro.",
+      "ja": "末尾が :fx のキーは Free 版、それ以外は Pro 版を自動で使用します。",
+      "ctx": "DeepL caption"
+    },
+    "lookup.settings.default_target": {
+      "zh-Hans": "默认的目标语言",
+      "en": "Default Target Language",
+      "ja": "デフォルトの翻訳先言語",
+      "ctx": "picker for default target language"
+    },
+    "lookup.settings.engine": {
+      "zh-Hans": "引擎",
+      "en": "Engine",
+      "ja": "エンジン",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.google_caption": {
+      "zh-Hans": "留空使用免费翻译；填写后使用 Google Cloud 官方接口。",
+      "en": "Leave blank for free translation, or enter a key for Google Cloud Translation.",
+      "ja": "空欄のままなら無料翻訳、入力すると Google Cloud 公式 API を使います。",
+      "ctx": "Google engine caption"
+    },
+    "lookup.settings.google_key": {
+      "zh-Hans": "API Key（可选）",
+      "en": "API Key (Optional)",
+      "ja": "API キー（任意）",
+      "ctx": "Google API key label"
+    },
+    "lookup.settings.hotkey_caption": {
+      "zh-Hans": "选中文字后按下，直接弹出结果框；未选中文字时进入圈选。",
+      "en": "Press with text selected to open the result box; otherwise starts circling.",
+      "ja": "文字を選んで押すと結果ボックスを開きます。未選択のときは囲み検索になります。",
+      "ctx": "lookup hotkey caption"
+    },
+    "lookup.settings.hotkey_enabled": {
+      "zh-Hans": "启用划词热键",
+      "en": "Enable Look Up shortcut",
+      "ja": "選択テキスト検索のショートカットを有効にする",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.hotkey_label": {
+      "zh-Hans": "划词热键",
+      "en": "Look Up shortcut",
+      "ja": "選択テキスト検索",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.hotkey_reset": {
+      "zh-Hans": "还原为 ⌥S",
+      "en": "Reset to ⌥S",
+      "ja": "⌥S に戻す",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.llm_caption": {
+      "zh-Hans": "兼容 OpenAI 接口（如 OpenAI、DeepSeek、Ollama）。可用 {text} 和 {target_language}；填好后「解释 / 总结 / 润色」等一次性工具也会直接用它出字。",
+      "en": "Works with OpenAI-compatible APIs (OpenAI, DeepSeek, Ollama). Supports {text} and {target_language}; also powers one-shot tools like Explain and Summarize.",
+      "ja": "OpenAI 互換 API（OpenAI・DeepSeek・Ollama など）に対応。{text} と {target_language} が使え、解説・要約・推敲などの結果ボックスにも使われます。",
+      "ctx": "LLM engine caption"
+    },
+    "lookup.settings.llm_key": {
+      "zh-Hans": "API Key（本地模型可留空）",
+      "en": "API Key (Optional for Local Models)",
+      "ja": "API キー（ローカルモデルは空欄可）",
+      "ctx": "LLM key label"
+    },
+    "lookup.settings.llm_model": {
+      "zh-Hans": "模型",
+      "en": "Model",
+      "ja": "モデル",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.llm_prompt": {
+      "zh-Hans": "翻译指令",
+      "en": "Translation Prompt",
+      "ja": "翻訳プロンプト",
+      "ctx": "LLM translation prompt header"
+    },
+    "lookup.settings.move_up": {
+      "zh-Hans": "上移",
+      "en": "Move Up",
+      "ja": "上へ移動",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.primary": {
+      "zh-Hans": "首选",
+      "en": "Primary",
+      "ja": "優先",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.read_caption": {
+      "zh-Hans": "选中的文字是这些语言时不翻译,只显示搜索;其他语言会在上方多一张翻译卡。",
+      "en": "Text in these languages isn't translated — you just get the search card. Other languages get a translation card on top.",
+      "ja": "これらの言語のテキストは翻訳せず、検索カードだけを表示します。ほかの言語では上に翻訳カードが加わります。",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.read_languages": {
+      "zh-Hans": "我能读的语言",
+      "en": "Languages I read",
+      "ja": "読める言語",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.remove": {
+      "zh-Hans": "移除",
+      "en": "Remove",
+      "ja": "削除",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.reset_prompt": {
+      "zh-Hans": "恢复默认",
+      "en": "Restore Default",
+      "ja": "デフォルトに戻す",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.search_card": {
+      "zh-Hans": "底部搜索",
+      "en": "Bottom Search",
+      "ja": "下部の検索",
+      "ctx": "picker for optional bottom Google search card"
+    },
+    "lookup.settings.section.cards": {
+      "zh-Hans": "结果框",
+      "en": "Result Box",
+      "ja": "結果ボックス",
+      "ctx": "lookup result box section"
+    },
+    "lookup.settings.section.engine": {
+      "zh-Hans": "翻译引擎",
+      "en": "Translation Engine",
+      "ja": "翻訳エンジン",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.section.languages": {
+      "zh-Hans": "语言",
+      "en": "Languages",
+      "ja": "言語",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.section.trigger": {
+      "zh-Hans": "划词",
+      "en": "Look Up",
+      "ja": "選択テキスト",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.target": {
+      "zh-Hans": "翻译成",
+      "en": "Translate into",
+      "ja": "翻訳先",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.target_follow": {
+      "zh-Hans": "我能读的第一种语言(%@)",
+      "en": "First language I read (%@)",
+      "ja": "最初の「読める言語」(%@)",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.settings.translate_languages": {
+      "zh-Hans": "需要翻译的语言",
+      "en": "Languages to Translate",
+      "ja": "翻訳する言語",
+      "ctx": "header for whitelist of languages to auto-translate"
+    },
+    "lookup.settings.translate_languages_caption": {
+      "zh-Hans": "选中这些语言的文字时，自动显示翻译结果。",
+      "en": "Automatically shows a translation when you select text in these languages.",
+      "ja": "これらの言語の文字を選択したときに自動で翻訳結果を表示します。",
+      "ctx": "caption under languages to translate"
+    },
+    "lookup.settings.translate_languages_empty": {
+      "zh-Hans": "未添加语言；划词时不会自动翻译，可随时在结果框里手动点「翻译」。",
+      "en": "No languages added. You can still click Translate manually in the result box.",
+      "ja": "言語が未設定です。結果ボックスの「翻訳」からいつでも手動で翻訳できます。",
+      "ctx": "empty state for translate languages"
+    },
+    "lookup.toggle_search_help": {
+      "zh-Hans": "显示或隐藏 Google 搜索",
+      "en": "Show or Hide Google Search",
+      "ja": "Google 検索を表示／非表示",
+      "ctx": "tool strip search toggle tooltip"
+    },
+    "lookup.translating": {
+      "zh-Hans": "正在用 %@ 翻译…",
+      "en": "Translating with %@…",
+      "ja": "%@ で翻訳中…",
+      "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "menu.capture_now": {
+      "zh-Hans": "圈选屏幕",
+      "en": "Circle Screen",
+      "ja": "画面を囲んで検索",
+      "ctx": "Menu bar primary action"
+    },
+    "menu.lookup_selection": {
+      "zh-Hans": "划词翻译",
+      "en": "Translate Selection",
+      "ja": "選択テキストを翻訳",
+      "ctx": "menu bar action for translating selected text"
+    },
+    "menu.needs_screen_permission": {
+      "zh-Hans": "需要屏幕录制权限…",
+      "en": "Screen Recording Required…",
+      "ja": "画面収録の許可が必要です…",
+      "ctx": "menu bar warning item"
+    },
+    "menu.open_screenshots_folder": {
+      "zh-Hans": "打开截图文件夹…",
+      "en": "Open Screenshots Folder…",
+      "ja": "スクリーンショットフォルダを開く…",
+      "ctx": "Menu bar open folder"
+    },
+    "menu.quit": {
+      "zh-Hans": "退出 Ringgo",
+      "en": "Quit Ringgo",
+      "ja": "Ringgo を終了",
+      "ctx": "menu bar item"
     },
     "menu.record": {
       "zh-Hans": "录制屏幕…",
@@ -1587,11 +1279,166 @@
       "ja": "収録を停止",
       "ctx": "F25 menu bar item while recording"
     },
+    "menu.settings": {
+      "zh-Hans": "设置…",
+      "en": "Settings…",
+      "ja": "設定…",
+      "ctx": "menu bar item"
+    },
+    "menu.shot_fullscreen": {
+      "zh-Hans": "截取全屏",
+      "en": "Capture Full Screen",
+      "ja": "全画面を撮影",
+      "ctx": "F20 menu bar item: capture current screen directly"
+    },
+    "menu.shot_now": {
+      "zh-Hans": "快速截图",
+      "en": "Quick Screenshot",
+      "ja": "クイックスクリーンショット",
+      "ctx": "Menu bar shot action"
+    },
+    "menu.welcome_guide": {
+      "zh-Hans": "欢迎引导…",
+      "en": "Welcome Guide…",
+      "ja": "ようこそガイド…",
+      "ctx": "menu bar item"
+    },
+    "minitoolbar.a11y": {
+      "zh-Hans": "选区工具条",
+      "en": "Selection toolbar",
+      "ja": "選択ツールバー",
+      "ctx": "a11y label for the mini toolbar"
+    },
+    "minitoolbar.button_active": {
+      "zh-Hans": "%@（进行中，点按退出）",
+      "en": "%@ (active — click to exit)",
+      "ja": "%@（実行中・クリックで終了）"
+    },
+    "minitoolbar.more_tools": {
+      "zh-Hans": "更多工具",
+      "en": "More Tools",
+      "ja": "その他のツール",
+      "ctx": "Mini toolbar overflow menu"
+    },
+    "minitoolbar.no_text": {
+      "zh-Hans": "未识别到文字",
+      "en": "No text detected",
+      "ja": "テキストが見つかりません",
+      "ctx": "caption + a11y value when no text under selection"
+    },
+    "minitoolbar.shoot": {
+      "zh-Hans": "截图",
+      "en": "Capture",
+      "ja": "撮影",
+      "ctx": "F24 mini-toolbar button: turn current selection into a full screenshot product (clipboard+tray+save), overlay stays"
+    },
+    "minitoolbar.shoot_help": {
+      "zh-Hans": "在标注编辑器中打开",
+      "en": "Open in annotation editor",
+      "ja": "注釈エディタで開く"
+    },
+    "minitoolbar.submit_edit_a11y": {
+      "zh-Hans": "提交编辑指令",
+      "en": "Submit edit instruction",
+      "ja": "編集内容を送信",
+      "ctx": "a11y label for edit submit button"
+    },
+    "minitoolbar.switch_to_image": {
+      "zh-Hans": "改选图片",
+      "en": "Select as Image",
+      "ja": "画像として選択",
+      "ctx": "chip: switch selection type text→image"
+    },
+    "minitoolbar.switch_to_image_help": {
+      "zh-Hans": "还原原始框选范围，改为搜图",
+      "en": "Restore your original selection and search as an image",
+      "ja": "元の選択範囲を復元して画像検索に切り替え"
+    },
+    "minitoolbar.switch_to_text": {
+      "zh-Hans": "改选文字",
+      "en": "Select as Text",
+      "ja": "テキストとして選択",
+      "ctx": "chip: switch selection type image→text"
+    },
+    "minitoolbar.switch_to_text_help": {
+      "zh-Hans": "识别框内文字并切换为文字选区",
+      "en": "Recognize text in this box and switch to text selection",
+      "ja": "枠内の文字を認識してテキスト選択に切り替え"
+    },
+    "multitouch.err.init_failed": {
+      "zh-Hans": "三指触控初始化失败。",
+      "en": "Three-finger touch initialization failed.",
+      "ja": "3 本指タッチの初期化に失敗しました。",
+      "ctx": "error"
+    },
+    "overlay.copied_image": {
+      "zh-Hans": "已复制图片",
+      "en": "Image copied",
+      "ja": "画像をコピーしました"
+    },
+    "overlay.copied_text": {
+      "zh-Hans": "已复制文字",
+      "en": "Text copied",
+      "ja": "テキストをコピーしました"
+    },
+    "pin.annotate": {
+      "zh-Hans": "标注",
+      "en": "Annotate",
+      "ja": "注釈",
+      "ctx": "F23 pin context menu"
+    },
+    "pin.close": {
+      "zh-Hans": "关闭钉图",
+      "en": "Close Pin",
+      "ja": "ピンを閉じる",
+      "ctx": "F23 pin window × / context menu"
+    },
+    "pin.copy": {
+      "zh-Hans": "复制",
+      "en": "Copy",
+      "ja": "コピー",
+      "ctx": "F23 pin context menu"
+    },
+    "pin.save": {
+      "zh-Hans": "保存文件",
+      "en": "Save File",
+      "ja": "ファイルに保存",
+      "ctx": "F23 pin context menu"
+    },
+    "prompt.edit_image": {
+      "zh-Hans": "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:%@",
+      "en": "Use nano banana to edit this image and generate the edited image directly. Editing request: %@",
+      "ja": "nano banana でこの画像を編集し、編集後の画像を直接生成してください。編集内容: %@",
+      "ctx": "Gemini prompt; %@ = user instruction"
+    },
+    "prompt.translate_image": {
+      "zh-Hans": "请把这张图片里的所有文字翻译成%@,按原文的结构和顺序输出译文。",
+      "en": "Translate all the text in this image into %@, preserving the original structure and reading order.",
+      "ja": "この画像内のすべてのテキストを%@に翻訳し、元の構成と順序を保って出力してください。",
+      "ctx": "Gemini prompt; %@ = target language name"
+    },
+    "prompt.translate_text": {
+      "zh-Hans": "将下面的文字翻译成%1$@:\n\n%2$@",
+      "en": "Translate the following text into %1$@:\n\n%2$@",
+      "ja": "次のテキストを%1$@に翻訳してください:\n\n%2$@",
+      "ctx": "Gemini prompt; %1$@ = target language name, %2$@ = selected text"
+    },
+    "prompt.visualize_image": {
+      "zh-Hans": "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。",
+      "en": "Visualize the content of this image: if it suits data or structure, create a visualization (infographic, flowchart, comparison table, etc.); if a picture fits better, use nano banana to generate a new image.",
+      "ja": "この画像の内容を可視化してください。データや構造に適していれば可視化図（インフォグラフィック・フローチャート・比較表など）を、絵の方が適していれば nano banana で新しい画像を生成して表現してください。",
+      "ctx": "Gemini prompt"
+    },
+    "prompt.visualize_text": {
+      "zh-Hans": "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n%@",
+      "en": "Visualize the following content: if it suits data or structure, create a visualization (infographic, flowchart, comparison table, etc.); if a picture fits better, use nano banana to generate an image:\n\n%@",
+      "ja": "次の内容を可視化してください。データや構造に適していれば可視化図（インフォグラフィック・フローチャート・比較表など）を、絵の方が適していれば nano banana で画像を生成してください:\n\n%@",
+      "ctx": "Gemini prompt; %@ = selected text"
+    },
     "record.cancel": {
-      "zh-Hans": "取消(Esc)",
+      "zh-Hans": "取消（Esc）",
       "en": "Cancel (Esc)",
-      "ja": "キャンセル（Esc）",
-      "ctx": "F25 control bar × tooltip"
+      "ja": "キャンセル（Esc）"
     },
     "record.cursor": {
       "zh-Hans": "显示光标",
@@ -1678,10 +1525,9 @@
       "ctx": "F25 format segment (short)"
     },
     "record.format.live_help": {
-      "zh-Hans": "实况照片:建议录 3 秒左右,关键帧取正中间",
-      "en": "Live Photo: about 3 seconds works best; the key photo is taken from the middle",
-      "ja": "Live Photo：3 秒前後がおすすめ。キー写真は中央のフレームです",
-      "ctx": "F25 Live segment tooltip"
+      "zh-Hans": "实况照片：建议录 3 秒左右，关键帧取正中间",
+      "en": "Live Photo: about 3 seconds works best; key frame is taken from the middle",
+      "ja": "Live Photo：3 秒ほどが最適です。中央のフレームがキー写真になります"
     },
     "record.format.video": {
       "zh-Hans": "视频",
@@ -1750,10 +1596,9 @@
       "ctx": "F25 control bar primary button"
     },
     "record.start_help": {
-      "zh-Hans": "开始录制(⏎)",
+      "zh-Hans": "开始录制（⏎）",
       "en": "Start recording (⏎)",
-      "ja": "収録を開始（⏎）",
-      "ctx": "F25 control bar tooltip"
+      "ja": "収録を開始（⏎）"
     },
     "record.status_tooltip": {
       "zh-Hans": "正在录制 · 点一下停止",
@@ -1773,17 +1618,306 @@
       "ja": "収録を停止（収録ショートカットをもう一度押しても停止できます）",
       "ctx": "F25 control bar tooltip"
     },
+    "record.stop_help_dynamic": {
+      "zh-Hans": "停止录制（也可按 %@ 或点状态栏）",
+      "en": "Stop recording (or press %@ / click menu bar)",
+      "ja": "録画を停止（%@ またはメニューバーでも停止可能）",
+      "ctx": "Recording stop dynamic tooltip"
+    },
     "record.system_audio": {
       "zh-Hans": "系统声音",
       "en": "System Audio",
       "ja": "システムオーディオ",
       "ctx": "F25 control bar toggle"
     },
+    "result.add_to_search": {
+      "zh-Hans": "添加到搜索",
+      "en": "Add to search",
+      "ja": "検索に追加",
+      "ctx": "search pill placeholder in image-search mode"
+    },
+    "result.blocked_403": {
+      "zh-Hans": "Google 拒绝了匿名访问(403)。在面板里登录一次 Google 后即可正常识图。",
+      "en": "Google refused anonymous access (403). Sign in to Google once in the panel to search images normally.",
+      "ja": "Google が匿名アクセスを拒否しました（403）。パネルで一度 Google にログインすると画像検索が使えるようになります。",
+      "ctx": "lens blocked message"
+    },
+    "result.clear_mode_chip": {
+      "zh-Hans": "退出当前工具模式",
+      "en": "Exit tool mode",
+      "ja": "ツールモードを終了",
+      "ctx": "Clear mode chip button"
+    },
+    "result.collapse_a11y": {
+      "zh-Hans": "收起面板",
+      "en": "Hide Panel",
+      "ja": "パネルを閉じる",
+      "ctx": "Result sheet collapse a11y"
+    },
+    "result.collapse_help": {
+      "zh-Hans": "收起面板（保留圈选）",
+      "en": "Hide Panel (Keep Selection)",
+      "ja": "パネルを閉じる（選択を保持）",
+      "ctx": "Result sheet collapse tooltip"
+    },
+    "result.drag_hint": {
+      "zh-Hans": "拖动可移动面板",
+      "en": "Drag to move the panel",
+      "ja": "ドラッグしてパネルを移動",
+      "ctx": "a11y hint on drag strip"
+    },
+    "result.image_search_network_failed": {
+      "zh-Hans": "图像搜索网络连接失败：%@",
+      "en": "Image search network connection failed: %@",
+      "ja": "画像検索のネットワーク接続に失敗しました：%@",
+      "ctx": "%@ = error description"
+    },
+    "result.lens_bound_reason": {
+      "zh-Hans": "Lens 结果与本面板会话绑定,外部浏览器打开会失效",
+      "en": "Lens results are tied to this panel’s session and won’t work in an external browser",
+      "ja": "Lens の結果はこのパネルのセッションに紐づいており、外部ブラウザでは開けません",
+      "ctx": "disabled reason for open-in-browser"
+    },
+    "result.login_google": {
+      "zh-Hans": "登录 Google",
+      "en": "Sign in to Google",
+      "ja": "Google にログイン",
+      "ctx": "error card button"
+    },
+    "result.page_not_loaded": {
+      "zh-Hans": "页面尚未加载",
+      "en": "Page hasn’t loaded yet",
+      "ja": "ページがまだ読み込まれていません",
+      "ctx": "disabled reason for open-in-browser"
+    },
+    "selection_ask.placeholder_image": {
+      "zh-Hans": "对这张图提问…",
+      "en": "Ask about this image…",
+      "ja": "この画像について質問…",
+      "ctx": "contextual AI Mode ask bar placeholder for image selection"
+    },
+    "selection_ask.placeholder_text": {
+      "zh-Hans": "对这段文字提问…",
+      "en": "Ask about this text…",
+      "ja": "この文章について質問…",
+      "ctx": "contextual AI Mode ask bar placeholder for text selection"
+    },
+    "selection_ask.submit_a11y": {
+      "zh-Hans": "发送提问",
+      "en": "Send Question",
+      "ja": "質問を送信",
+      "ctx": "contextual AI Mode ask bar submit accessibility label"
+    },
+    "selection_ask.submit_help": {
+      "zh-Hans": "发送提问（⏎）",
+      "en": "Send question (⏎)",
+      "ja": "質問を送信（⏎）"
+    },
+    "settings.about.dev_build": {
+      "zh-Hans": "开发构建",
+      "en": "Development Build",
+      "ja": "開発ビルド",
+      "ctx": "version fallback"
+    },
+    "settings.about.show_welcome": {
+      "zh-Hans": "查看欢迎引导",
+      "en": "Show Welcome Guide",
+      "ja": "ようこそガイドを表示",
+      "ctx": "button"
+    },
+    "settings.about.version": {
+      "zh-Hans": "版本 %@",
+      "en": "Version %@",
+      "ja": "バージョン %@",
+      "ctx": "%@ = version string"
+    },
+    "settings.charge.caption": {
+      "zh-Hans": "按住 ⌘⇧ 约 0.25 秒即可唤起，提前松开取消。",
+      "en": "Hold ⌘⇧ for about 0.25s to open; release early to cancel.",
+      "ja": "⌘⇧ を約 0.25 秒長押しすると起動し、途中で離すとキャンセルされます。",
+      "ctx": "charge trigger caption"
+    },
+    "settings.charge.toggle": {
+      "zh-Hans": "长按 ⌘⇧ 唤起",
+      "en": "Hold ⌘⇧ to Trigger",
+      "ja": "⌘⇧ 長押しで起動",
+      "ctx": "charge trigger toggle"
+    },
+    "settings.double_shift.caption": {
+      "zh-Hans": "需要「辅助功能」权限，开启时再申请。",
+      "en": "Requires Accessibility permission, requested when enabled.",
+      "ja": "アクセシビリティ権限が必要です（有効時に確認されます）。",
+      "ctx": "double shift caption"
+    },
+    "settings.double_shift.no_ax": {
+      "zh-Hans": "尚未授予辅助功能权限",
+      "en": "Accessibility permission not granted yet",
+      "ja": "アクセシビリティ権限が未許可です",
+      "ctx": "warning row"
+    },
+    "settings.double_shift.toggle": {
+      "zh-Hans": "双击 Shift 唤起",
+      "en": "Double-Tap Shift",
+      "ja": "Shift ダブルタップで呼び出し",
+      "ctx": "toggle"
+    },
+    "settings.general.section.capture": {
+      "zh-Hans": "圈选",
+      "en": "Circle to Search",
+      "ja": "かこって検索",
+      "ctx": "section header above main hotkey"
+    },
+    "settings.general.section.hotkeys": {
+      "zh-Hans": "快捷键",
+      "en": "Shortcuts",
+      "ja": "ショートカット",
+      "ctx": "General settings section"
+    },
+    "settings.general.section.launch": {
+      "zh-Hans": "启动",
+      "en": "Launch",
+      "ja": "起動",
+      "ctx": "section header"
+    },
+    "settings.general.section.more_triggers": {
+      "zh-Hans": "其他唤起方式",
+      "en": "Other Triggers",
+      "ja": "その他の起動方法",
+      "ctx": "General settings section"
+    },
+    "settings.hotkey_conflict_lookup": {
+      "zh-Hans": "与划词热键重复，请更换。",
+      "en": "Already used by Selection Translate — pick another.",
+      "ja": "選択テキスト翻訳のショートカットと重複しています。"
+    },
     "settings.hotkey_conflict_record": {
-      "zh-Hans": "和录制热键撞了,换一个。",
-      "en": "That's already the recording shortcut — pick another.",
-      "ja": "収録ショートカットと重なっています。別の組み合わせにしてください。",
-      "ctx": "hotkey recorder conflict"
+      "zh-Hans": "与录屏热键重复，请更换。",
+      "en": "Already used by Screen Recording — pick another.",
+      "ja": "画面収録のショートカットと重複しています。"
+    },
+    "settings.launch.disable_failed": {
+      "zh-Hans": "无法关闭「登录时启动」:%@",
+      "en": "Couldn’t turn off Launch at Login: %@",
+      "ja": "「ログイン時に起動」をオフにできませんでした: %@",
+      "ctx": "%@ = error description"
+    },
+    "settings.launch.enable_failed": {
+      "zh-Hans": "无法开启「登录时启动」:%@",
+      "en": "Couldn’t turn on Launch at Login: %@",
+      "ja": "「ログイン時に起動」をオンにできませんでした: %@",
+      "ctx": "%@ = error description"
+    },
+    "settings.launch.requires_approval": {
+      "zh-Hans": "已申请，请在「系统设置 → 通用 → 登录项」中允许 Ringgo。",
+      "en": "Requested. Please allow Ringgo in System Settings → General → Login Items.",
+      "ja": "申請しました。「システム設定 → 一般 → ログイン項目」で Ringgo を許可してください。",
+      "ctx": "login item pending approval"
+    },
+    "settings.launch_at_login.caption": {
+      "zh-Hans": "开机自动启动，常驻菜单栏。",
+      "en": "Open automatically when you log in.",
+      "ja": "ログイン時に自動で起動し、メニューバーに常駐します。",
+      "ctx": "launch at login caption"
+    },
+    "settings.launch_at_login.toggle": {
+      "zh-Hans": "登录时启动 Ringgo",
+      "en": "Launch Ringgo at Login",
+      "ja": "ログイン時に Ringgo を起動",
+      "ctx": "toggle"
+    },
+    "settings.multitouch.caption": {
+      "zh-Hans": "在触控板上三指轻点两下唤起，可能与系统三指手势冲突。",
+      "en": "Double-tap the trackpad with three fingers; may conflict with system gestures.",
+      "ja": "トラックパッドを3本指で2回タップして起動します。システムジェスチャと競合する場合があります。",
+      "ctx": "multitouch caption"
+    },
+    "settings.multitouch.connected": {
+      "zh-Hans": "已连接 %d 个触控板",
+      "en": "%d trackpad(s) connected",
+      "ja": "%d 台のトラックパッドに接続済み",
+      "ctx": "status row, %d = count"
+    },
+    "settings.multitouch.sleeping": {
+      "zh-Hans": "睡眠中，唤醒后自动重连",
+      "en": "Sleeping; will reconnect automatically on wake",
+      "ja": "スリープ中です。復帰時に自動的に再接続します",
+      "ctx": "status row"
+    },
+    "settings.multitouch.toggle": {
+      "zh-Hans": "三指轻点两下触控板（实验性）",
+      "en": "Three-Finger Double Tap (Experimental)",
+      "ja": "トラックパッド3本指ダブルタップ（実験的）",
+      "ctx": "multitouch toggle"
+    },
+    "settings.perm.ax_detail": {
+      "zh-Hans": "仅「双击 Shift 唤起」需要；主热键与蓄力唤起不需要。",
+      "en": "Needed only for “Double-Tap Shift”; the main shortcut and press-and-hold don’t require it.",
+      "ja": "「Shift ダブルタップで呼び出し」にのみ必要です。メインのショートカットや長押しでは不要です。",
+      "ctx": "permission row detail"
+    },
+    "settings.perm.ax_detail_unified": {
+      "zh-Hans": "用于划词翻译和双击 Shift 唤起；使用圈选热键不需要此权限。",
+      "en": "Used for Translate Selection and Double-Shift trigger. Not needed for the circle shortcut.",
+      "ja": "選択テキストの翻訳と Shift ダブル押し起動に使います。囲み検索には不要です。",
+      "ctx": "accessibility permission description"
+    },
+    "settings.perm.ax_section": {
+      "zh-Hans": "辅助功能",
+      "en": "Accessibility",
+      "ja": "アクセシビリティ",
+      "ctx": "section header"
+    },
+    "settings.perm.ax_title": {
+      "zh-Hans": "辅助功能",
+      "en": "Accessibility",
+      "ja": "アクセシビリティ",
+      "ctx": "permission row title"
+    },
+    "settings.perm.mic_detail": {
+      "zh-Hans": "用于语音提问和录屏收音，只在你按下麦克风时启用。",
+      "en": "Used for voice questions and recording audio. Only active when you start the mic.",
+      "ja": "音声質問と画面収録のマイク録音に使用します。ボタンを押したときだけ有効になります。"
+    },
+    "settings.perm.mic_title": {
+      "zh-Hans": "麦克风",
+      "en": "Microphone",
+      "ja": "マイク"
+    },
+    "settings.perm.screen_detail": {
+      "zh-Hans": "用于圈选、截图和录屏，画面仅在需要时于本机读取，不会自动上传。",
+      "en": "Used for circling, screenshots, and recording. Captured locally only when you trigger it.",
+      "ja": "囲み検索・撮影・収録に使用します。必要なときだけローカルで読み取り、自動送信はしません。",
+      "ctx": "screen recording permission description"
+    },
+    "settings.perm.screen_restart_hint": {
+      "zh-Hans": "允许后需要重新启动 Ringgo 才会生效。",
+      "en": "After allowing, restart Ringgo for it to take effect.",
+      "ja": "許可した後、有効にするには Ringgo を再起動してください。",
+      "ctx": "hint row"
+    },
+    "settings.perm.screen_section": {
+      "zh-Hans": "屏幕录制",
+      "en": "Screen Recording",
+      "ja": "画面収録",
+      "ctx": "section header"
+    },
+    "settings.perm.screen_title": {
+      "zh-Hans": "屏幕录制",
+      "en": "Screen Recording",
+      "ja": "画面収録",
+      "ctx": "permission row title"
+    },
+    "settings.pointer_shake.caption": {
+      "zh-Hans": "指着目标快速晃动鼠标即可就地圈选，不影响系统自带的「晃动指针定位」。",
+      "en": "Wiggle the pointer over anything to start circling in place.",
+      "ja": "対象の上でポインタを素早く振るとその場で囲み検索を開きます。",
+      "ctx": "pointer shake caption"
+    },
+    "settings.pointer_shake.toggle": {
+      "zh-Hans": "晃动指针唤起",
+      "en": "Wiggle Pointer to Search",
+      "ja": "ポインタを振って呼び出し",
+      "ctx": "toggle"
     },
     "settings.record.codec_caption": {
       "zh-Hans": "H.264 兼容性最好；HEVC 文件更小，支持 5K 原分辨率录制。",
@@ -1792,16 +1926,14 @@
       "ctx": "video codec caption"
     },
     "settings.record.codec_h264": {
-      "zh-Hans": "H.264(兼容)",
+      "zh-Hans": "H.264（兼容）",
       "en": "H.264 (Compatible)",
-      "ja": "H.264（互換性）",
-      "ctx": "F25 codec segment"
+      "ja": "H.264（互換性重視）"
     },
     "settings.record.codec_hevc": {
-      "zh-Hans": "HEVC(更小)",
+      "zh-Hans": "HEVC（更小）",
       "en": "HEVC (Smaller)",
-      "ja": "HEVC（小さい）",
-      "ctx": "F25 codec segment"
+      "ja": "HEVC（高圧縮）"
     },
     "settings.record.codec_label": {
       "zh-Hans": "编码",
@@ -1828,16 +1960,14 @@
       "ctx": "F25 settings"
     },
     "settings.record.gif_scale_retina": {
-      "zh-Hans": "高清(2x)",
-      "en": "Sharp (2x)",
-      "ja": "高精細（2x）",
-      "ctx": "F25 GIF scale segment"
+      "zh-Hans": "高清（2x）",
+      "en": "Retina (2x)",
+      "ja": "高画質（2x）"
     },
     "settings.record.gif_scale_standard": {
-      "zh-Hans": "标准(1x)",
+      "zh-Hans": "标准（1x）",
       "en": "Standard (1x)",
-      "ja": "標準（1x）",
-      "ctx": "F25 GIF scale segment"
+      "ja": "標準（1x）"
     },
     "settings.record.hotkey_caption": {
       "zh-Hans": "框选区域后开始录制，再按一次停止。",
@@ -1917,83 +2047,119 @@
       "ja": "画面収録",
       "ctx": "Recording settings section"
     },
-    "settings.tab.recording": {
-      "zh-Hans": "录屏",
-      "en": "Recording",
-      "ja": "画面収録",
-      "ctx": "settings sidebar item 5"
+    "settings.reduce_effects.caption": {
+      "zh-Hans": "关闭光晕与涟漪动画，面板改为淡入淡出。",
+      "en": "Disables shimmer and ripple effects and uses simple fades.",
+      "ja": "光彩や波紋アニメーションをオフにし、フェード表示にします。",
+      "ctx": "reduce effects caption"
     },
-    "tray.open_photos": {
-      "zh-Hans": "在「照片」中查看",
-      "en": "View in Photos",
-      "ja": "「写真」で表示",
-      "ctx": "F25 tray action for Live Photo saved only to Photos"
+    "settings.reduce_effects.toggle": {
+      "zh-Hans": "减弱动态效果",
+      "en": "Reduce Motion Effects",
+      "ja": "動きを減らす",
+      "ctx": "toggle"
     },
-    "tray.preview": {
-      "zh-Hans": "预览",
-      "en": "Preview",
-      "ja": "プレビュー",
-      "ctx": "F25 tray action / context menu for recordings"
+    "settings.right_click_exit.caption": {
+      "zh-Hans": "圈选、截图或录屏时，点右键直接退出（与 Esc 相同）。",
+      "en": "Right-click anywhere on the overlay to exit, just like Esc.",
+      "ja": "囲み検索・撮影・収録の画面を右クリックすると Esc と同じく終了します。",
+      "ctx": "right-click exit caption"
     },
-    "menu.lookup_selection": {
-      "zh-Hans": "划词翻译",
-      "en": "Translate Selection",
-      "ja": "選択テキストを翻訳",
-      "ctx": "menu bar action for translating selected text"
+    "settings.right_click_exit.toggle": {
+      "zh-Hans": "右键退出",
+      "en": "Right-Click to Exit",
+      "ja": "右クリックで終了",
+      "ctx": "toggle"
     },
-    "menu.open_screenshots_folder": {
-      "zh-Hans": "打开截图文件夹…",
-      "en": "Open Screenshots Folder…",
-      "ja": "スクリーンショットフォルダを開く…",
-      "ctx": "Menu bar open folder"
+    "settings.search.default_engine": {
+      "zh-Hans": "默认引擎",
+      "en": "Default Engine",
+      "ja": "デフォルトの検索エンジン",
+      "ctx": "labeled content"
     },
-    "settings.tab.general_hotkeys": {
-      "zh-Hans": "通用",
-      "en": "General",
-      "ja": "一般",
-      "ctx": "settings sidebar item 1"
+    "settings.search.engine_caption": {
+      "zh-Hans": "目前支持 Google，更多引擎仍在计划中。",
+      "en": "Google is supported today; more engines are planned.",
+      "ja": "現在は Google に対応しています。今後さらに対応予定です。",
+      "ctx": "caption"
     },
-    "settings.tab.tools": {
-      "zh-Hans": "工具",
-      "en": "Tools",
-      "ja": "ツール",
-      "ctx": "settings sidebar item 3"
+    "settings.search.follow_system": {
+      "zh-Hans": "跟随系统（%@）",
+      "en": "Match System (%@)",
+      "ja": "システムに合わせる（%@）",
+      "ctx": "picker option, %@ = system language name"
     },
-    "settings.tab.selection_translate": {
-      "zh-Hans": "划词与翻译",
-      "en": "Selection & Translate",
-      "ja": "選択・翻訳",
-      "ctx": "Settings tab 3"
+    "settings.search.ocr_auto": {
+      "zh-Hans": "自动检测",
+      "en": "Automatic",
+      "ja": "自動検出",
+      "ctx": "labeled content value"
     },
-    "settings.tab.screenshot_tray": {
-      "zh-Hans": "截图",
-      "en": "Screenshots",
-      "ja": "スクリーンショット",
-      "ctx": "settings sidebar item 4"
+    "settings.search.ocr_caption": {
+      "zh-Hans": "由 Apple Vision 在本机识别，支持中、英、日、韩等语言。",
+      "en": "Recognized on-device by Apple Vision, supporting Chinese, English, Japanese, Korean, and more.",
+      "ja": "Apple Vision がデバイス上で認識します。中国語・英語・日本語・韓国語などに対応しています。",
+      "ctx": "caption"
     },
-    "settings.tab.appearance_permissions": {
-      "zh-Hans": "外观与权限",
-      "en": "Appearance & Access",
-      "ja": "外観・権限",
-      "ctx": "Settings tab 6"
+    "settings.search.ocr_language": {
+      "zh-Hans": "OCR 语言",
+      "en": "OCR Language",
+      "ja": "OCR の言語",
+      "ctx": "labeled content"
     },
-    "settings.general.section.hotkeys": {
-      "zh-Hans": "快捷键",
-      "en": "Shortcuts",
-      "ja": "ショートカット",
-      "ctx": "General settings section"
+    "settings.search.ocr_section": {
+      "zh-Hans": "文字识别",
+      "en": "Text Recognition",
+      "ja": "テキスト認識",
+      "ctx": "section header"
     },
-    "settings.shot.section.editor": {
-      "zh-Hans": "标注编辑器",
-      "en": "Annotation Editor",
-      "ja": "注釈エディタ",
-      "ctx": "Settings editor section"
+    "settings.search.translate_to": {
+      "zh-Hans": "翻译成",
+      "en": "Translate To",
+      "ja": "翻訳先",
+      "ctx": "picker label"
     },
-    "settings.shot.editor_panel_toggle": {
-      "zh-Hans": "打开编辑器时默认展开右侧面板",
-      "en": "Show Side Panel When Opening Editor",
-      "ja": "エディタ起動時にサイドパネルを開く",
-      "ctx": "editor side panel toggle"
+    "settings.search.translation_caption": {
+      "zh-Hans": "圈选文字或图片后的翻译目标；与圈选工具条保持同步。整屏翻译需要 macOS 15 或更高版本。",
+      "en": "Target language for translating selected text or images; stays in sync with the selection toolbar. Full-screen translation requires macOS 15 or later.",
+      "ja": "選択したテキストや画像の翻訳先の言語です。選択ツールバーと同期します。全画面翻訳には macOS 15 以降が必要です。",
+      "ctx": "caption"
+    },
+    "settings.search.translation_section": {
+      "zh-Hans": "翻译",
+      "en": "Translation",
+      "ja": "翻訳",
+      "ctx": "section header (noun)"
+    },
+    "settings.shot.copy_caption": {
+      "zh-Hans": "拍完自动写入剪贴板，方便直接粘贴。",
+      "en": "Ready to paste right after capture.",
+      "ja": "撮影後すぐに貼り付けられます。",
+      "ctx": "copy screenshot caption"
+    },
+    "settings.shot.copy_toggle": {
+      "zh-Hans": "截图后复制到剪贴板",
+      "en": "Copy Screenshots to Clipboard",
+      "ja": "撮影後にクリップボードへコピー",
+      "ctx": "copy screenshot toggle"
+    },
+    "settings.shot.dir_choose": {
+      "zh-Hans": "选择…",
+      "en": "Choose…",
+      "ja": "選択…",
+      "ctx": "button: pick save directory"
+    },
+    "settings.shot.dir_reset": {
+      "zh-Hans": "还原默认",
+      "en": "Use Default",
+      "ja": "デフォルトに戻す",
+      "ctx": "button: reset save directory"
+    },
+    "settings.shot.dir_tcc_caption": {
+      "zh-Hans": "保存到桌面、文稿或下载文件夹时，首次需要系统授权。",
+      "en": "macOS will ask for permission the first time you save to Desktop, Documents, or Downloads.",
+      "ja": "デスクトップ・書類・ダウンロードへ保存する場合、初回のみ許可が必要です。",
+      "ctx": "TCC folder notice"
     },
     "settings.shot.editor_panel_caption": {
       "zh-Hans": "在标注编辑器右侧同步显示搜索与工具面板，可随时折叠。",
@@ -2001,59 +2167,225 @@
       "ja": "注釈エディタの右側に検索とツールを表示します。いつでも折りたためます。",
       "ctx": "editor side panel caption"
     },
-    "settings.perm.ax_detail_unified": {
-      "zh-Hans": "用于划词翻译和双击 Shift 唤起；使用圈选热键不需要此权限。",
-      "en": "Used for Translate Selection and Double-Shift trigger. Not needed for the circle shortcut.",
-      "ja": "選択テキストの翻訳と Shift ダブル押し起動に使います。囲み検索には不要です。",
-      "ctx": "accessibility permission description"
+    "settings.shot.editor_panel_toggle": {
+      "zh-Hans": "打开编辑器时默认展开右侧面板",
+      "en": "Show Side Panel When Opening Editor",
+      "ja": "エディタ起動時にサイドパネルを開く",
+      "ctx": "editor side panel toggle"
     },
-    "settings.tools.kind_label": {
-      "zh-Hans": "类型",
-      "en": "Applies To",
-      "ja": "対象",
-      "ctx": "tools settings target picker"
+    "settings.shot.format_caption": {
+      "zh-Hans": "窗口截图固定保存为 PNG，以保留透明圆角。",
+      "en": "Window captures always use PNG to keep transparent corners.",
+      "ja": "ウインドウ撮影は透過角丸を保つため常に PNG で保存されます。",
+      "ctx": "shot format caption"
     },
-    "settings.tools.kind_text": {
-      "zh-Hans": "文字",
-      "en": "Text",
-      "ja": "テキスト",
-      "ctx": "tools target text"
+    "settings.shot.format_label": {
+      "zh-Hans": "图片格式",
+      "en": "Image Format",
+      "ja": "画像形式",
+      "ctx": "picker label"
     },
-    "settings.tools.kind_image": {
-      "zh-Hans": "图片",
-      "en": "Image",
-      "ja": "画像",
-      "ctx": "tools target image"
+    "settings.shot.hotkey_caption": {
+      "zh-Hans": "拖选区域、点击窗口，或按 ⏎ 截全屏。",
+      "en": "Drag for a region, click a window, or press ⏎ for full screen.",
+      "ja": "ドラッグで範囲、クリックでウインドウ、⏎ で全画面を撮影します。",
+      "ctx": "quick screenshot hotkey caption"
     },
-    "settings.tools.caption_text": {
-      "zh-Hans": "选中文字后可用。支持 {selection}（选中文字）和 {target_language}（目标语言）。",
-      "en": "Available for text selections. Supports {selection} and {target_language}.",
-      "ja": "テキスト選択時に使えます。{selection}（選択文字）と {target_language}（翻訳先言語）に対応。",
-      "ctx": "tools text caption"
+    "settings.shot.hotkey_conflict": {
+      "zh-Hans": "与圈选热键重复，请更换。",
+      "en": "Already used by Circle to Search — pick another.",
+      "ja": "囲んで検索のショートカットと重複しています。"
     },
-    "settings.tools.caption_image": {
-      "zh-Hans": "选中图片或在标注编辑器中可用。",
-      "en": "Available for image selections and in the annotation editor.",
-      "ja": "画像の選択時や注釈エディタで使えます。",
-      "ctx": "tools image caption"
+    "settings.shot.hotkey_conflict_reverse": {
+      "zh-Hans": "与截图热键重复，请更换。",
+      "en": "Already used by Quick Screenshot — pick another.",
+      "ja": "スクリーンショットのショートカットと重複しています。"
     },
-    "settings.tools.section_builtin": {
-      "zh-Hans": "内置工具",
-      "en": "Built-in Tools",
-      "ja": "組み込みツール",
-      "ctx": "Tools built-in section"
+    "settings.shot.hotkey_label": {
+      "zh-Hans": "截图热键",
+      "en": "Screenshot Hotkey",
+      "ja": "スクリーンショットのホットキー",
+      "ctx": "hotkey recorder label"
     },
-    "settings.tools.section_custom": {
-      "zh-Hans": "自定义工具",
-      "en": "Custom Tools",
-      "ja": "カスタムツール",
-      "ctx": "custom tools section header"
+    "settings.shot.hotkey_reset": {
+      "zh-Hans": "还原为 ⌘⇧X",
+      "en": "Reset to ⌘⇧X",
+      "ja": "⌘⇧X に戻す",
+      "ctx": "reset button tooltip"
     },
-    "settings.tools.empty_custom": {
-      "zh-Hans": "暂无自定义工具。可新建常用指令（如解释、总结、润色），或复制内置工具修改。",
-      "en": "No custom tools yet. Create your own prompts or duplicate a built-in tool.",
-      "ja": "カスタムツールはまだありません。新規作成するか、組み込みツールを複製して編集できます。",
-      "ctx": "empty custom tools caption"
+    "settings.shot.save_toggle": {
+      "zh-Hans": "自动保存截图",
+      "en": "Save Screenshots Automatically",
+      "ja": "スクリーンショットを自動保存",
+      "ctx": "auto save toggle"
+    },
+    "settings.shot.section.editor": {
+      "zh-Hans": "标注编辑器",
+      "en": "Annotation Editor",
+      "ja": "注釈エディタ",
+      "ctx": "Settings editor section"
+    },
+    "settings.shot.section.output": {
+      "zh-Hans": "保存与剪贴板",
+      "en": "Saving & Clipboard",
+      "ja": "保存とクリップボード",
+      "ctx": "Screenshot settings section"
+    },
+    "settings.shot.section.tray": {
+      "zh-Hans": "截图预览",
+      "en": "Capture Preview",
+      "ja": "プレビュー",
+      "ctx": "Screenshot tray section"
+    },
+    "settings.shot.section.trigger": {
+      "zh-Hans": "截图",
+      "en": "Screenshot",
+      "ja": "スクリーンショット",
+      "ctx": "settings section header"
+    },
+    "settings.shot.shadow_toggle": {
+      "zh-Hans": "窗口截图带阴影",
+      "en": "Window captures include shadow",
+      "ja": "ウインドウ撮影に影を付ける",
+      "ctx": "toggle"
+    },
+    "settings.shot.sound_toggle": {
+      "zh-Hans": "快门声",
+      "en": "Shutter sound",
+      "ja": "シャッター音",
+      "ctx": "toggle"
+    },
+    "settings.shot.template_caption": {
+      "zh-Hans": "支持 {date}（日期）和 {time}（时间），重名时自动编号。",
+      "en": "Use {date} and {time}; duplicates are numbered automatically.",
+      "ja": "{date}（日付）と {time}（時刻）が使えます。重複時は自動で連番になります。",
+      "ctx": "filename template caption"
+    },
+    "settings.shot.template_label": {
+      "zh-Hans": "文件名模板",
+      "en": "Filename Template",
+      "ja": "ファイル名テンプレート",
+      "ctx": "text field label"
+    },
+    "settings.shot.tray_bottom_left": {
+      "zh-Hans": "左下角",
+      "en": "Bottom Left",
+      "ja": "左下",
+      "ctx": "picker option"
+    },
+    "settings.shot.tray_bottom_right": {
+      "zh-Hans": "右下角",
+      "en": "Bottom Right",
+      "ja": "右下",
+      "ctx": "picker option"
+    },
+    "settings.shot.tray_corner_label": {
+      "zh-Hans": "出现位置",
+      "en": "Position",
+      "ja": "表示位置",
+      "ctx": "tray corner picker"
+    },
+    "settings.shot.tray_dismiss_caption": {
+      "zh-Hans": "自动收起不会删除图片；鼠标悬停时暂停计时。",
+      "en": "Hiding the preview keeps your saved files and clipboard intact.",
+      "ja": "隠れても保存済みファイルやクリップボードは残ります。",
+      "ctx": "tray auto dismiss caption"
+    },
+    "settings.shot.tray_dismiss_seconds": {
+      "zh-Hans": "收起延时",
+      "en": "Dismiss After",
+      "ja": "たたむまでの時間",
+      "ctx": "picker label"
+    },
+    "settings.shot.tray_dismiss_toggle": {
+      "zh-Hans": "自动收起预览",
+      "en": "Auto-Hide Preview",
+      "ja": "プレビューを自動で隠す",
+      "ctx": "tray auto dismiss toggle"
+    },
+    "settings.shot.tray_minutes": {
+      "zh-Hans": "%d 分钟",
+      "en": "%d min",
+      "ja": "%d 分",
+      "ctx": "picker option: minutes (auto-dismiss long durations)"
+    },
+    "settings.shot.tray_seconds": {
+      "zh-Hans": "%d 秒",
+      "en": "%d s",
+      "ja": "%d 秒",
+      "ctx": "picker option: seconds"
+    },
+    "settings.tab.about": {
+      "zh-Hans": "关于",
+      "en": "About",
+      "ja": "情報",
+      "ctx": "settings tab"
+    },
+    "settings.tab.appearance": {
+      "zh-Hans": "外观",
+      "en": "Appearance",
+      "ja": "外観",
+      "ctx": "settings tab + appearance section header"
+    },
+    "settings.tab.appearance_permissions": {
+      "zh-Hans": "外观与权限",
+      "en": "Appearance & Access",
+      "ja": "外観・権限",
+      "ctx": "Settings tab 6"
+    },
+    "settings.tab.general": {
+      "zh-Hans": "通用",
+      "en": "General",
+      "ja": "一般",
+      "ctx": "settings tab"
+    },
+    "settings.tab.general_hotkeys": {
+      "zh-Hans": "通用",
+      "en": "General",
+      "ja": "一般",
+      "ctx": "settings sidebar item 1"
+    },
+    "settings.tab.permissions": {
+      "zh-Hans": "权限",
+      "en": "Permissions",
+      "ja": "権限",
+      "ctx": "settings tab"
+    },
+    "settings.tab.recording": {
+      "zh-Hans": "录屏",
+      "en": "Recording",
+      "ja": "画面収録",
+      "ctx": "settings sidebar item 5"
+    },
+    "settings.tab.screenshot": {
+      "zh-Hans": "截图",
+      "en": "Screenshot",
+      "ja": "スクリーンショット",
+      "ctx": "settings tab (F20)"
+    },
+    "settings.tab.screenshot_tray": {
+      "zh-Hans": "截图",
+      "en": "Screenshots",
+      "ja": "スクリーンショット",
+      "ctx": "settings sidebar item 4"
+    },
+    "settings.tab.search": {
+      "zh-Hans": "搜索",
+      "en": "Search",
+      "ja": "検索",
+      "ctx": "settings tab + search section header"
+    },
+    "settings.tab.selection_translate": {
+      "zh-Hans": "划词与翻译",
+      "en": "Selection & Translate",
+      "ja": "選択・翻訳",
+      "ctx": "Settings tab 3"
+    },
+    "settings.tab.tools": {
+      "zh-Hans": "工具",
+      "en": "Tools",
+      "ja": "ツール",
+      "ctx": "settings sidebar item 3"
     },
     "settings.tools.add_custom": {
       "zh-Hans": "新建自定义工具…",
@@ -2067,23 +2399,17 @@
       "ja": "組み込み",
       "ctx": "Tools built-in badge"
     },
-    "settings.tools.model_help": {
-      "zh-Hans": "模型选择",
-      "en": "Model",
-      "ja": "モデル",
-      "ctx": "model picker tooltip"
+    "settings.tools.caption_image": {
+      "zh-Hans": "选中图片或在标注编辑器中可用。",
+      "en": "Available for image selections and in the annotation editor.",
+      "ja": "画像の選択時や注釈エディタで使えます。",
+      "ctx": "tools image caption"
     },
-    "settings.tools.pin_help": {
-      "zh-Hans": "常驻工具条（关闭后收进 ⋯ 菜单）",
-      "en": "Pin to toolbar (otherwise shown in the ⋯ menu)",
-      "ja": "ツールバーに固定（オフ時は ⋯ メニューへ格納）",
-      "ctx": "pin tool tooltip"
-    },
-    "settings.tools.duplicate": {
-      "zh-Hans": "复制为自定义工具",
-      "en": "Duplicate as Custom Tool",
-      "ja": "カスタムツールとして複製",
-      "ctx": "Tools duplicate menu item"
+    "settings.tools.caption_text": {
+      "zh-Hans": "选中文字后可用。支持 {selection}（选中文字）和 {target_language}（目标语言）。",
+      "en": "Available for text selections. Supports {selection} and {target_language}.",
+      "ja": "テキスト選択時に使えます。{selection}（選択文字）と {target_language}（翻訳先言語）に対応。",
+      "ctx": "tools text caption"
     },
     "settings.tools.delete": {
       "zh-Hans": "删除",
@@ -2091,11 +2417,11 @@
       "ja": "削除",
       "ctx": "Tools delete menu item"
     },
-    "settings.tools.new_title": {
-      "zh-Hans": "新建自定义工具",
-      "en": "New Custom Tool",
-      "ja": "カスタムツールを作成",
-      "ctx": "Tool editor new title"
+    "settings.tools.duplicate": {
+      "zh-Hans": "复制为自定义工具",
+      "en": "Duplicate as Custom Tool",
+      "ja": "カスタムツールとして複製",
+      "ctx": "Tools duplicate menu item"
     },
     "settings.tools.edit_title": {
       "zh-Hans": "编辑自定义工具",
@@ -2103,11 +2429,11 @@
       "ja": "カスタムツールを編集",
       "ctx": "Tool editor edit title"
     },
-    "settings.tools.name_label": {
-      "zh-Hans": "名称",
-      "en": "Name",
-      "ja": "名前",
-      "ctx": "Tool editor name"
+    "settings.tools.empty_custom": {
+      "zh-Hans": "暂无自定义工具。可新建常用指令（如解释、总结、润色），或复制内置工具修改。",
+      "en": "No custom tools yet. Create your own prompts or duplicate a built-in tool.",
+      "ja": "カスタムツールはまだありません。新規作成するか、組み込みツールを複製して編集できます。",
+      "ctx": "empty custom tools caption"
     },
     "settings.tools.icon_label": {
       "zh-Hans": "图标",
@@ -2115,11 +2441,68 @@
       "ja": "アイコン",
       "ctx": "Tool editor icon"
     },
+    "settings.tools.kind_image": {
+      "zh-Hans": "图片",
+      "en": "Image",
+      "ja": "画像",
+      "ctx": "tools target image"
+    },
+    "settings.tools.kind_label": {
+      "zh-Hans": "类型",
+      "en": "Applies To",
+      "ja": "対象",
+      "ctx": "tools settings target picker"
+    },
+    "settings.tools.kind_text": {
+      "zh-Hans": "文字",
+      "en": "Text",
+      "ja": "テキスト",
+      "ctx": "tools target text"
+    },
+    "settings.tools.model_help": {
+      "zh-Hans": "AI Mode 模型",
+      "en": "AI Mode model",
+      "ja": "AI Mode モデル"
+    },
     "settings.tools.model_label": {
       "zh-Hans": "AI Mode 模型",
       "en": "AI Mode Model",
       "ja": "AI Mode モデル",
       "ctx": "Tool editor model"
+    },
+    "settings.tools.name_label": {
+      "zh-Hans": "名称",
+      "en": "Name",
+      "ja": "名前",
+      "ctx": "Tool editor name"
+    },
+    "settings.tools.new_title": {
+      "zh-Hans": "新建自定义工具",
+      "en": "New Custom Tool",
+      "ja": "カスタムツールを作成",
+      "ctx": "Tool editor new title"
+    },
+    "settings.tools.output_style_label": {
+      "zh-Hans": "结果样式",
+      "en": "Result Style",
+      "ja": "表示形式",
+      "ctx": "tool output style picker"
+    },
+    "settings.tools.pin_active_help": {
+      "zh-Hans": "已常驻工具条（点击收进 ⋯ 菜单）",
+      "en": "Pinned to the toolbar (click to move to ⋯ menu)",
+      "ja": "ツールバーに固定中（クリックで ⋯ メニューへ移動）"
+    },
+    "settings.tools.pin_help": {
+      "zh-Hans": "常驻工具条（关闭后收进 ⋯ 菜单）",
+      "en": "Pin to toolbar (otherwise shown in the ⋯ menu)",
+      "ja": "ツールバーに固定（オフ時は ⋯ メニューへ格納）",
+      "ctx": "pin tool tooltip"
+    },
+    "settings.tools.pin_inactive_help": {
+      "zh-Hans": "已收进 ⋯ 菜单（点击常驻工具条）",
+      "en": "In the ⋯ menu (click to pin to the toolbar)",
+      "ja": "⋯ メニューに収納中（クリックでツールバーに固定）"
     },
     "settings.tools.pin_toggle": {
       "zh-Hans": "常驻工具条",
@@ -2127,11 +2510,11 @@
       "ja": "ツールバーに固定",
       "ctx": "pin tool toggle"
     },
-    "settings.tools.prompt_label": {
-      "zh-Hans": "指令内容",
-      "en": "Instruction",
-      "ja": "指示内容",
-      "ctx": "prompt editor label"
+    "settings.tools.prompt_hint_image": {
+      "zh-Hans": "可用变量：{target_language}（目标语言）；图片会随指令一起发送。",
+      "en": "Variables: {target_language} (target language). The selected image is attached automatically.",
+      "ja": "利用可能な変数：{target_language}（翻訳先言語）。選択した画像は自動で添付されます。",
+      "ctx": "prompt hint for image tools"
     },
     "settings.tools.prompt_hint_text": {
       "zh-Hans": "可用变量：{selection}（选中文字）、{target_language}（目标语言）。",
@@ -2139,17 +2522,75 @@
       "ja": "利用可能な変数：{selection}（選択文字）、{target_language}（翻訳先言語）。",
       "ctx": "prompt hint for text tools"
     },
-    "settings.tools.prompt_hint_image": {
-      "zh-Hans": "可用变量：{target_language}（目标语言）；图片会随指令一起发送。",
-      "en": "Variables: {target_language} (target language). The selected image is attached automatically.",
-      "ja": "利用可能な変数：{target_language}（翻訳先言語）。選択した画像は自動で添付されます。",
-      "ctx": "prompt hint for image tools"
+    "settings.tools.prompt_label": {
+      "zh-Hans": "指令内容",
+      "en": "Instruction",
+      "ja": "指示内容",
+      "ctx": "prompt editor label"
+    },
+    "settings.tools.section_builtin": {
+      "zh-Hans": "内置工具",
+      "en": "Built-in Tools",
+      "ja": "組み込みツール",
+      "ctx": "Tools built-in section"
+    },
+    "settings.tools.section_custom": {
+      "zh-Hans": "自定义工具",
+      "en": "Custom Tools",
+      "ja": "カスタムツール",
+      "ctx": "custom tools section header"
+    },
+    "settings.tools.uses_custom_llm": {
+      "zh-Hans": "使用你填的模型",
+      "en": "Uses your model",
+      "ja": "設定済みモデルを使用"
+    },
+    "settings.tools.uses_custom_llm_help": {
+      "zh-Hans": "已在「划词与翻译」配置大模型接口，运行此工具时会直接使用你填写的模型",
+      "en": "A custom LLM API is configured under Selection & Translation and will be used for this tool.",
+      "ja": "「選択と翻訳」でカスタムモデルが設定されているため、そのモデルが使用されます。"
+    },
+    "settings.window_title": {
+      "zh-Hans": "Ringgo 设置",
+      "en": "Ringgo Settings",
+      "ja": "Ringgo 設定",
+      "ctx": "settings window title"
+    },
+    "shot.hint": {
+      "zh-Hans": "拖拽截取区域 · 点击截取窗口 · ⏎ 全屏 · Esc 取消",
+      "en": "Drag for area · Click for window · ⏎ full screen · Esc to cancel",
+      "ja": "ドラッグで範囲 · クリックでウインドウ · ⏎ で全画面 · Esc でキャンセル",
+      "ctx": "F20 bottom hint pill in screenshot overlay"
+    },
+    "tools.builtin.explain": {
+      "zh-Hans": "解释",
+      "en": "Explain",
+      "ja": "解説",
+      "ctx": "built-in text explain tool"
+    },
+    "tools.builtin.polish": {
+      "zh-Hans": "润色",
+      "en": "Polish",
+      "ja": "推敲",
+      "ctx": "built-in text polish tool"
+    },
+    "tools.builtin.summarize": {
+      "zh-Hans": "总结",
+      "en": "Summarize",
+      "ja": "要約",
+      "ctx": "built-in text summarize tool"
     },
     "tools.copy_suffix": {
       "zh-Hans": "（副本）",
       "en": " Copy",
       "ja": "（コピー）",
       "ctx": "Duplicated tool name suffix"
+    },
+    "tools.model.carbon": {
+      "zh-Hans": "4 Carbon（复杂任务）",
+      "en": "4 Carbon (Complex)",
+      "ja": "4 Carbon（高度な処理）",
+      "ctx": "AI Mode model carbon"
     },
     "tools.model.default": {
       "zh-Hans": "默认（4 Hydrogen）",
@@ -2169,689 +2610,11 @@
       "ja": "4 Neon（詳細分析）",
       "ctx": "AI Mode model neon"
     },
-    "tools.model.carbon": {
-      "zh-Hans": "4 Carbon（复杂任务）",
-      "en": "4 Carbon (Complex)",
-      "ja": "4 Carbon（高度な処理）",
-      "ctx": "AI Mode model carbon"
-    },
-    "tools.template.translate_text": {
-      "zh-Hans": "将下面的文字翻译成{target_language}，只输出译文：\n\n{selection}",
-      "en": "Translate the following text into {target_language}. Output only the translation:\n\n{selection}",
-      "ja": "次の文章を{target_language}に翻訳し、訳文のみ出力してください：\n\n{selection}",
-      "ctx": "built-in translate text prompt"
-    },
-    "tools.template.visualize_text": {
-      "zh-Hans": "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n{selection}",
-      "en": "Visualize the following content: generate a chart/diagram if suited for data or structure, or an image with nano banana if visual:\n\n{selection}",
-      "ja": "次の内容を視覚化してください。データや構造なら図表を、情景ならnano bananaで画像を生成してください:\n\n{selection}",
-      "ctx": "Built-in text visualize template"
-    },
-    "tools.template.translate_image": {
-      "zh-Hans": "请把这张图片里的所有文字翻译成{target_language},按原文的结构和顺序输出译文。",
-      "en": "Translate all text in this image to {target_language}, preserving the original structure and order.",
-      "ja": "この画像内のすべてのテキストを元の構成・順序を保って{target_language}に翻訳してください。",
-      "ctx": "Built-in image translate template"
-    },
-    "tools.template.visualize_image": {
-      "zh-Hans": "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。",
-      "en": "Visualize the content of this image as a clear chart/diagram or a newly generated visual with nano banana.",
-      "ja": "この画像の内容を図表やnano bananaによる新しいビジュアルで分かりやすく視覚化してください。",
-      "ctx": "Built-in image visualize template"
-    },
-    "tools.template.edit_image": {
-      "zh-Hans": "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:{selection}",
-      "en": "Edit this image using nano banana and generate the edited image directly. Instructions: {selection}",
-      "ja": "nano bananaを使ってこの画像を編集し、結果を直接生成してください。指示: {selection}",
-      "ctx": "Built-in image edit template"
-    },
-    "editor.panel.toggle": {
-      "zh-Hans": "搜索与 AI 面板",
-      "en": "Search & AI Panel",
-      "ja": "検索・AIパネル",
-      "ctx": "Editor toolbar toggle"
-    },
-    "editor.panel.collapse": {
-      "zh-Hans": "收起搜索面板",
-      "en": "Hide Search Panel",
-      "ja": "検索パネルを隠す",
-      "ctx": "Editor panel collapse tooltip"
-    },
-    "editor.panel.expand": {
-      "zh-Hans": "展开搜索与 AI 面板",
-      "en": "Show Search & AI Panel",
-      "ja": "検索・AIパネルを表示",
-      "ctx": "Editor panel expand tooltip"
-    },
-    "editor.panel.visual_search": {
-      "zh-Hans": "识图",
-      "en": "Lens",
-      "ja": "画像検索",
-      "ctx": "Editor panel Lens chip"
-    },
-    "editor.panel.idle_title": {
-      "zh-Hans": "对当前画布搜图、翻译或提问",
-      "en": "Search, translate, or ask about this image",
-      "ja": "この画像を検索・翻訳・AIに質問",
-      "ctx": "Editor panel idle title"
-    },
-    "editor.panel.idle_caption": {
-      "zh-Hans": "点上方「识图」「翻译」「可视化」或直接输入问题时，会自动带上你刚画的红框与标注。点击前不会上传图片。",
-      "en": "Using Lens, Translate, Visualize, or asking a question sends the flattened image with your annotations. Nothing is uploaded until you click.",
-      "ja": "上のツールや質問を使うと、注釈を含めた現在の画像を送信します。操作するまでアップロードされません。",
-      "ctx": "Editor panel idle caption"
-    },
-    "editor.panel.start_visual_search": {
-      "zh-Hans": "用 Google Lens 识图",
-      "en": "Search with Google Lens",
-      "ja": "Google Lensで検索",
-      "ctx": "Editor panel idle primary button"
-    },
-    "editor.save_as_help": {
-      "zh-Hans": "另存为…（⌘⇧E）",
-      "en": "Save As… (⌘⇧E)",
-      "ja": "別名で保存… (⌘⇧E)",
-      "ctx": "Editor Save As tooltip"
-    },
-    "common.back": {
-      "zh-Hans": "返回",
-      "en": "Back",
-      "ja": "戻る",
-      "ctx": "Back button"
-    },
-    "result.collapse_help": {
-      "zh-Hans": "收起面板（保留圈选）",
-      "en": "Hide Panel (Keep Selection)",
-      "ja": "パネルを閉じる（選択を保持）",
-      "ctx": "Result sheet collapse tooltip"
-    },
-    "result.collapse_a11y": {
-      "zh-Hans": "收起面板",
-      "en": "Hide Panel",
-      "ja": "パネルを閉じる",
-      "ctx": "Result sheet collapse a11y"
-    },
-    "result.clear_mode_chip": {
-      "zh-Hans": "退出当前工具模式",
-      "en": "Exit tool mode",
-      "ja": "ツールモードを終了",
-      "ctx": "Clear mode chip button"
-    },
-    "bottombar.set_default_lang": {
-      "zh-Hans": "将「%@」设为默认",
-      "en": "Set \"%@\" as Default",
-      "ja": "「%@」をデフォルトにする",
-      "ctx": "Bottom toolbar promote session lang to global default"
-    },
-    "minitoolbar.more_tools": {
-      "zh-Hans": "更多工具",
-      "en": "More Tools",
-      "ja": "その他のツール",
-      "ctx": "Mini toolbar overflow menu"
-    },
-    "record.stop_help_dynamic": {
-      "zh-Hans": "停止录制（也可按 %@ 或点状态栏）",
-      "en": "Stop recording (or press %@ / click menu bar)",
-      "ja": "録画を停止（%@ またはメニューバーでも停止可能）",
-      "ctx": "Recording stop dynamic tooltip"
-    },
-    "barcode.send_email": {
-      "zh-Hans": "发邮件",
-      "en": "Mail",
-      "ja": "メール",
-      "ctx": "QR mailto action"
-    },
-    "barcode.call": {
-      "zh-Hans": "呼叫",
-      "en": "Call",
-      "ja": "通話",
-      "ctx": "QR tel action"
-    },
-    "barcode.wifi_password_ready": {
-      "zh-Hans": "Wi-Fi 密码",
-      "en": "Wi-Fi Password",
-      "ja": "Wi-Fi パスワード",
-      "ctx": "QR wifi subtitle"
-    },
-    "barcode.wifi_open": {
-      "zh-Hans": "开放网络",
-      "en": "Open Network",
-      "ja": "オープンネットワーク",
-      "ctx": "QR open wifi subtitle"
-    },
-    "barcode.copy_password": {
-      "zh-Hans": "复制密码",
-      "en": "Copy Password",
-      "ja": "パスワードをコピー",
-      "ctx": "QR wifi copy button"
-    },
-    "barcode.contact_card": {
-      "zh-Hans": "联系人名片",
-      "en": "Contact Card",
-      "ja": "連絡先カード",
-      "ctx": "QR contact fallback title"
-    },
-    "lookup.a11y.title_help": {
-      "zh-Hans": "单击折叠或展开,双击让这张卡填满窗口",
-      "en": "Click to collapse or expand; double-click to fill the window with this card",
-      "ja": "クリックで折りたたみ/展開、ダブルクリックでこのカードをウインドウいっぱいに表示",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.a11y.translation": {
-      "zh-Hans": "译文",
-      "en": "Translation",
-      "ja": "訳文",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.loading_search": {
-      "zh-Hans": "正在打开 Google…",
-      "en": "Opening Google…",
-      "ja": "Google を開いています…",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.prompt.ai_translate": {
-      "zh-Hans": "将下面的文字翻译成%1$@,只输出译文:\n\n%2$@",
-      "en": "Translate the following text into %1$@. Output only the translation:\n\n%2$@",
-      "ja": "次のテキストを%1$@に翻訳し、訳文だけを出力してください:\n\n%2$@",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.loading_ai_translate": {
-      "zh-Hans": "正在请 Google AI 模式翻译…",
-      "en": "Asking Google AI Mode to translate…",
-      "ja": "Google AI モードに翻訳を依頼しています…",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.copy_help": {
-      "zh-Hans": "复制结果（⌘C）",
-      "en": "Copy Result (⌘C)",
-      "ja": "結果をコピー（⌘C）",
-      "ctx": "copy button tooltip"
-    },
-    "lookup.replace_help": {
-      "zh-Hans": "替换为结果",
-      "en": "Replace Selection",
-      "ja": "選択テキストを置換",
-      "ctx": "replace button tooltip"
-    },
-    "lookup.translating": {
-      "zh-Hans": "正在用 %@ 翻译…",
-      "en": "Translating with %@…",
-      "ja": "%@ で翻訳中…",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.auto_detect": {
-      "zh-Hans": "自动检测",
-      "en": "Detected",
-      "ja": "自動検出",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.downloading_model": {
-      "zh-Hans": "正在下载语言包…",
-      "en": "Downloading language pack…",
-      "ja": "言語パックをダウンロード中…",
-      "ctx": "Apple Translate download status"
-    },
-    "lookup.download_model": {
-      "zh-Hans": "下载语言包",
-      "en": "Download Pack",
-      "ja": "言語パックを入手",
-      "ctx": "Apple Translate download button"
-    },
-    "lookup.copied": {
-      "zh-Hans": "已复制",
-      "en": "Copied",
-      "ja": "コピーしました",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.ax.title": {
-      "zh-Hans": "划词需要「辅助功能」权限",
-      "en": "Look Up needs Accessibility access",
-      "ja": "選択テキストの読み取りにはアクセシビリティの許可が必要です",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.ax.body": {
-      "zh-Hans": "按下划词热键时,Ringgo 要通过「辅助功能」读取你在当前 App 里选中的文字。读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n在「系统设置 › 隐私与安全性 › 辅助功能」(macOS 27 叫「设备控制和数据访问」)里打开 Ringgo,再按一次热键即可。如果列表里已经打开了却还是不行,把 Ringgo 从列表里删掉再重新加一次。",
-      "en": "When you press the Look Up shortcut, Ringgo uses Accessibility to read the text selected in the current app. If that doesn't work, it simulates ⌘C once and immediately restores your clipboard exactly as it was. Text is read only at the moment you press the shortcut and is never logged or uploaded.\n\nTurn on Ringgo in System Settings › Privacy & Security › Accessibility (called “Device Control & Data Access” on macOS 27), then press the shortcut again. If it's already on and still doesn't work, remove Ringgo from the list and add it again.",
-      "ja": "選択テキスト検索のショートカットを押すと、Ringgo はアクセシビリティ機能で現在のアプリで選択されているテキストを読み取ります。読み取れない場合は ⌘C を一度だけ送信し、直後にクリップボードを元どおりに戻します。読み取りはショートカットを押した瞬間だけで、記録やアップロードはしません。\n\n「システム設定 › プライバシーとセキュリティ › アクセシビリティ」(macOS 27 では「デバイスの制御とデータへのアクセス」)で Ringgo をオンにしてから、もう一度ショートカットを押してください。すでにオンなのに動かない場合は、一覧から Ringgo を削除して追加し直してください。",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.ax.grant": {
-      "zh-Hans": "打开辅助功能设置",
-      "en": "Open Accessibility Settings",
-      "ja": "アクセシビリティ設定を開く",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.ax.circle": {
-      "zh-Hans": "这次先圈选",
-      "en": "Use Circle to Search This Time",
-      "ja": "今回はかこって検索を使う",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.ax.cancel": {
-      "zh-Hans": "取消",
-      "en": "Cancel",
-      "ja": "キャンセル",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.pin_help": {
-      "zh-Hans": "固定窗口（⌘P）",
-      "en": "Pin Window (⌘P)",
-      "ja": "ウインドウを固定（⌘P）",
-      "ctx": "pin window button tooltip"
-    },
-    "lookup.close_help": {
-      "zh-Hans": "关闭（Esc）",
-      "en": "Close (Esc)",
-      "ja": "閉じる（Esc）",
-      "ctx": "close button tooltip"
-    },
-    "lookup.a11y.panel": {
-      "zh-Hans": "划词结果",
-      "en": "Look Up results",
-      "ja": "選択テキストの結果",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.engine.apple": {
-      "zh-Hans": "Apple 本机翻译",
-      "en": "Apple (on-device)",
-      "ja": "Apple(デバイス上)",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.engine.google": {
-      "zh-Hans": "Google 翻译",
-      "en": "Google Translate",
-      "ja": "Google 翻訳",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.engine.llm": {
-      "zh-Hans": "大模型（OpenAI 兼容）",
-      "en": "LLM (OpenAI-Compatible)",
-      "ja": "LLM（OpenAI 互換）",
-      "ctx": "LLM engine display name"
-    },
-    "lookup.engine.ai_mode": {
-      "zh-Hans": "Google AI 模式",
-      "en": "Google AI Mode",
-      "ja": "Google AI モード",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.err.missing_key": {
-      "zh-Hans": "%@ 需要 API Key,请到「设置 → 划词与翻译」填写。",
-      "en": "%@ needs an API key. Add it in Settings → Selection & Translation.",
-      "ja": "%@ には API キーが必要です。「設定 → 選択テキストと翻訳」で入力してください。",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.err.missing_config": {
-      "zh-Hans": "翻译引擎缺少配置:%@",
-      "en": "The translation engine is missing a setting: %@",
-      "ja": "翻訳エンジンの設定が不足しています:%@",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.err.auth": {
-      "zh-Hans": "API Key 无效或没有权限",
-      "en": "The API key is invalid or not authorized",
-      "ja": "API キーが無効か、権限がありません",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.err.quota": {
-      "zh-Hans": "请求过多或额度已用完",
-      "en": "Too many requests or quota exceeded",
-      "ja": "リクエストが多すぎるか、利用枠を超えました",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.err.http": {
-      "zh-Hans": "翻译服务返回错误(HTTP %d)",
-      "en": "The translation service returned an error (HTTP %d)",
-      "ja": "翻訳サービスがエラーを返しました(HTTP %d)",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.err.malformed": {
-      "zh-Hans": "无法解析翻译服务的返回结果",
-      "en": "Couldn't read the translation service's response",
-      "ja": "翻訳サービスの応答を解析できませんでした",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.err.empty": {
-      "zh-Hans": "翻译服务没有返回译文",
-      "en": "The translation service returned no translation",
-      "ja": "翻訳サービスから訳文が返されませんでした",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.err.model_missing": {
-      "zh-Hans": "需要先下载 %@ 的翻译模型",
-      "en": "The %@ translation model needs to be downloaded first",
-      "ja": "先に %@ の翻訳モデルをダウンロードする必要があります",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.err.unsupported": {
-      "zh-Hans": "暂不支持 %@ 的翻译",
-      "en": "Translation for %@ isn't supported yet",
-      "ja": "%@ の翻訳にはまだ対応していません",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.search_kind.ai_mode": {
-      "zh-Hans": "Google AI 模式",
-      "en": "Google AI Mode",
-      "ja": "Google AI モード",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.search_kind.search": {
-      "zh-Hans": "附带 Google 搜索",
-      "en": "Include Google Search",
-      "ja": "Google 検索を併記",
-      "ctx": "searchCard option: regular Google search"
-    },
-    "lookup.order.translation_first": {
-      "zh-Hans": "结果在上，搜索在下",
-      "en": "Result on Top",
-      "ja": "結果を上、検索を下",
-      "ctx": "card order option"
-    },
-    "lookup.order.search_first": {
-      "zh-Hans": "搜索在上，结果在下",
-      "en": "Search on Top",
-      "ja": "検索を上、結果を下",
-      "ctx": "card order option"
-    },
-    "lookup.settings.section.trigger": {
-      "zh-Hans": "划词",
-      "en": "Look Up",
-      "ja": "選択テキスト",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.hotkey_enabled": {
-      "zh-Hans": "启用划词热键",
-      "en": "Enable Look Up shortcut",
-      "ja": "選択テキスト検索のショートカットを有効にする",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.hotkey_label": {
-      "zh-Hans": "划词热键",
-      "en": "Look Up shortcut",
-      "ja": "選択テキスト検索",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.hotkey_caption": {
-      "zh-Hans": "选中文字后按下，直接弹出结果框；未选中文字时进入圈选。",
-      "en": "Press with text selected to open the result box; otherwise starts circling.",
-      "ja": "文字を選んで押すと結果ボックスを開きます。未選択のときは囲み検索になります。",
-      "ctx": "lookup hotkey caption"
-    },
-    "lookup.settings.hotkey_reset": {
-      "zh-Hans": "还原为 ⌥S",
-      "en": "Reset to ⌥S",
-      "ja": "⌥S に戻す",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.conflict_capture": {
-      "zh-Hans": "和圈选热键撞了,换一个。",
-      "en": "That's already the Circle to Search shortcut — pick another.",
-      "ja": "かこって検索のショートカットと重なっています。別の組み合わせにしてください。",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.conflict_shot": {
-      "zh-Hans": "和截图热键撞了,换一个。",
-      "en": "That's already the screenshot shortcut — pick another.",
-      "ja": "スクリーンショットのショートカットと重なっています。別の組み合わせにしてください。",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.copy_fallback": {
-      "zh-Hans": "无法直接取词时自动复制读取",
-      "en": "Use Temporary Copy When Needed",
-      "ja": "取得できないときに一時コピーで読み取る",
-      "ctx": "copy fallback toggle"
-    },
-    "lookup.settings.copy_fallback_caption": {
-      "zh-Hans": "在 Chrome 等应用中通过临时复制获取选中文字，读取后立即还原剪贴板。",
-      "en": "For apps like Chrome that don't expose selection directly. Your clipboard is restored immediately.",
-      "ja": "Chrome など直接取得できないアプリで一時的にコピーし、直後にクリップボードを元に戻します。",
-      "ctx": "copy fallback caption"
-    },
-    "lookup.settings.ax_label": {
-      "zh-Hans": "辅助功能权限",
-      "en": "Accessibility",
-      "ja": "アクセシビリティ",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.section.languages": {
-      "zh-Hans": "语言",
-      "en": "Languages",
-      "ja": "言語",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.read_languages": {
-      "zh-Hans": "我能读的语言",
-      "en": "Languages I read",
-      "ja": "読める言語",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.primary": {
-      "zh-Hans": "首选",
-      "en": "Primary",
-      "ja": "優先",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.move_up": {
-      "zh-Hans": "上移",
-      "en": "Move Up",
-      "ja": "上へ移動",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.remove": {
-      "zh-Hans": "移除",
-      "en": "Remove",
-      "ja": "削除",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.add_language": {
-      "zh-Hans": "添加语言…",
-      "en": "Add Language…",
-      "ja": "言語を追加…",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.read_caption": {
-      "zh-Hans": "选中的文字是这些语言时不翻译,只显示搜索;其他语言会在上方多一张翻译卡。",
-      "en": "Text in these languages isn't translated — you just get the search card. Other languages get a translation card on top.",
-      "ja": "これらの言語のテキストは翻訳せず、検索カードだけを表示します。ほかの言語では上に翻訳カードが加わります。",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.target": {
-      "zh-Hans": "翻译成",
-      "en": "Translate into",
-      "ja": "翻訳先",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.target_follow": {
-      "zh-Hans": "我能读的第一种语言(%@)",
-      "en": "First language I read (%@)",
-      "ja": "最初の「読める言語」(%@)",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.section.engine": {
-      "zh-Hans": "翻译引擎",
-      "en": "Translation Engine",
-      "ja": "翻訳エンジン",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.engine": {
-      "zh-Hans": "引擎",
-      "en": "Engine",
-      "ja": "エンジン",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.apple_caption": {
-      "zh-Hans": "本机离线翻译。首次使用某种语言时，按卡片提示下载系统语言包即可。",
-      "en": "Offline on-device translation. Download language packs from the card the first time you use them.",
-      "ja": "オフラインで翻訳します。初めて使う言語はカードの案内に従って言語パックをダウンロードしてください。",
-      "ctx": "Apple engine caption"
-    },
-    "lookup.settings.apple_unavailable": {
-      "zh-Hans": "Apple 本机翻译需要 macOS 15 或更高版本，当前将自动改用 Google 翻译。",
-      "en": "Apple Translate requires macOS 15 or later. Google Translate will be used instead.",
-      "ja": "Apple 翻訳には macOS 15 以降が必要です。現在は Google 翻訳を使用します。",
-      "ctx": "Apple engine unavailable caption"
-    },
-    "lookup.settings.google_key": {
-      "zh-Hans": "API Key（可选）",
-      "en": "API Key (Optional)",
-      "ja": "API キー（任意）",
-      "ctx": "Google API key label"
-    },
-    "lookup.settings.google_caption": {
-      "zh-Hans": "留空使用免费翻译；填写后使用 Google Cloud 官方接口。",
-      "en": "Leave blank for free translation, or enter a key for Google Cloud Translation.",
-      "ja": "空欄のままなら無料翻訳、入力すると Google Cloud 公式 API を使います。",
-      "ctx": "Google engine caption"
-    },
-    "lookup.settings.deepl_caption": {
-      "zh-Hans": "以 :fx 结尾自动使用免费版，其余使用专业版。",
-      "en": "Keys ending in :fx use DeepL Free; all others use Pro.",
-      "ja": "末尾が :fx のキーは Free 版、それ以外は Pro 版を自動で使用します。",
-      "ctx": "DeepL caption"
-    },
-    "lookup.settings.llm_key": {
-      "zh-Hans": "API Key（本地模型可留空）",
-      "en": "API Key (Optional for Local Models)",
-      "ja": "API キー（ローカルモデルは空欄可）",
-      "ctx": "LLM key label"
-    },
-    "lookup.settings.llm_model": {
-      "zh-Hans": "模型",
-      "en": "Model",
-      "ja": "モデル",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.llm_prompt": {
-      "zh-Hans": "翻译指令",
-      "en": "Translation Prompt",
-      "ja": "翻訳プロンプト",
-      "ctx": "LLM translation prompt header"
-    },
-    "lookup.settings.reset_prompt": {
-      "zh-Hans": "恢复默认",
-      "en": "Restore Default",
-      "ja": "デフォルトに戻す",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.llm_caption": {
-      "zh-Hans": "兼容 OpenAI 接口（如 OpenAI、DeepSeek、Ollama）。可用 {text} 和 {target_language}；填好后「解释 / 总结 / 润色」等一次性工具也会直接用它出字。",
-      "en": "Works with OpenAI-compatible APIs (OpenAI, DeepSeek, Ollama). Supports {text} and {target_language}; also powers one-shot tools like Explain and Summarize.",
-      "ja": "OpenAI 互換 API（OpenAI・DeepSeek・Ollama など）に対応。{text} と {target_language} が使え、解説・要約・推敲などの結果ボックスにも使われます。",
-      "ctx": "LLM engine caption"
-    },
-    "lookup.settings.ai_mode_caption": {
-      "zh-Hans": "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。",
-      "en": "The top card shows only Google AI Mode's answer (about half the window). If the page layout isn't recognized, the whole page is shown.",
-      "ja": "上のカードに Google AI モードの回答だけを表示します(ウインドウの約半分)。ページ構成を認識できないときはページ全体を表示します。",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "lookup.settings.section.cards": {
-      "zh-Hans": "结果框",
-      "en": "Result Box",
-      "ja": "結果ボックス",
-      "ctx": "lookup result box section"
-    },
-    "lookup.settings.search_card": {
-      "zh-Hans": "底部搜索",
-      "en": "Bottom Search",
-      "ja": "下部の検索",
-      "ctx": "picker for optional bottom Google search card"
-    },
-    "lookup.settings.card_order": {
-      "zh-Hans": "排列顺序",
-      "en": "Card Order",
-      "ja": "並び順",
-      "ctx": "card order picker"
-    },
-    "lookup.settings.cards_caption": {
-      "zh-Hans": "⌘C 复制结果，⌘P 固定窗口，Esc 关闭。",
-      "en": "⌘C to copy, ⌘P to pin, Esc to close.",
-      "ja": "⌘C でコピー、⌘P で固定、Esc で閉じます。",
-      "ctx": "lookup result box shortcuts caption"
-    },
-    "lookup.err.hotkey_register": {
-      "zh-Hans": "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。",
-      "en": "Couldn't register the Look Up shortcut (OSStatus %d). Another app may be using it — choose a different shortcut in Settings.",
-      "ja": "選択テキスト検索のショートカットを登録できませんでした(OSStatus %d)。ほかのアプリが使用している可能性があります。設定で別のショートカットにしてください。",
-      "ctx": "selection lookup (⌥S) / translation engines"
-    },
-    "settings.hotkey_conflict_lookup": {
-      "zh-Hans": "和划词热键撞了,换一个。",
-      "en": "Conflicts with the selection hotkey. Pick another.",
-      "ja": "選択翻訳のショートカットと重複しています。別のキーを選んでください。",
-      "ctx": "Settings hotkey conflict with selection lookup"
-    },
-    "settings.right_click_exit.toggle": {
-      "zh-Hans": "右键退出",
-      "en": "Right-Click to Exit",
-      "ja": "右クリックで終了",
-      "ctx": "toggle"
-    },
-    "settings.right_click_exit.caption": {
-      "zh-Hans": "圈选、截图或录屏时，点右键直接退出（与 Esc 相同）。",
-      "en": "Right-click anywhere on the overlay to exit, just like Esc.",
-      "ja": "囲み検索・撮影・収録の画面を右クリックすると Esc と同じく終了します。",
-      "ctx": "right-click exit caption"
-    },
-    "settings.pointer_shake.toggle": {
-      "zh-Hans": "晃动指针唤起",
-      "en": "Wiggle Pointer to Search",
-      "ja": "ポインタを振って呼び出し",
-      "ctx": "toggle"
-    },
-    "settings.pointer_shake.caption": {
-      "zh-Hans": "指着目标快速晃动鼠标即可就地圈选，不影响系统自带的「晃动指针定位」。",
-      "en": "Wiggle the pointer over anything to start circling in place.",
-      "ja": "対象の上でポインタを素早く振るとその場で囲み検索を開きます。",
-      "ctx": "pointer shake caption"
-    },
-    "lookup.settings.default_target": {
-      "zh-Hans": "默认的目标语言",
-      "en": "Default Target Language",
-      "ja": "デフォルトの翻訳先言語",
-      "ctx": "picker for default target language"
-    },
-    "lookup.settings.translate_languages": {
-      "zh-Hans": "需要翻译的语言",
-      "en": "Languages to Translate",
-      "ja": "翻訳する言語",
-      "ctx": "header for whitelist of languages to auto-translate"
-    },
-    "lookup.settings.translate_languages_empty": {
-      "zh-Hans": "未添加语言；划词时不会自动翻译，可随时在结果框里手动点「翻译」。",
-      "en": "No languages added. You can still click Translate manually in the result box.",
-      "ja": "言語が未設定です。結果ボックスの「翻訳」からいつでも手動で翻訳できます。",
-      "ctx": "empty state for translate languages"
-    },
-    "lookup.settings.translate_languages_caption": {
-      "zh-Hans": "选中这些语言的文字时，自动显示翻译结果。",
-      "en": "Automatically shows a translation when you select text in these languages.",
-      "ja": "これらの言語の文字を選択したときに自動で翻訳結果を表示します。",
-      "ctx": "caption under languages to translate"
-    },
-    "lookup.search_kind.none": {
-      "zh-Hans": "不附带搜索",
-      "en": "Result Box Only",
-      "ja": "結果ボックスのみ",
-      "ctx": "searchCard option: no search card"
-    },
-    "lookup.toggle_search_help": {
-      "zh-Hans": "显示或隐藏 Google 搜索",
-      "en": "Show or Hide Google Search",
-      "ja": "Google 検索を表示／非表示",
-      "ctx": "tool strip search toggle tooltip"
-    },
-    "lookup.running_tool": {
-      "zh-Hans": "正在%@…",
-      "en": "Running %@…",
-      "ja": "%@を実行中…",
-      "ctx": "loading indicator for one-shot prompt tool"
-    },
-    "settings.tools.output_style_label": {
-      "zh-Hans": "结果样式",
-      "en": "Result Style",
-      "ja": "表示形式",
-      "ctx": "tool output style picker"
+    "tools.output.ai_mode": {
+      "zh-Hans": "AI Mode 讨论",
+      "en": "AI Mode Discussion",
+      "ja": "AI モードで対話",
+      "ctx": "ToolOutputStyle.aiMode label"
     },
     "tools.output.one_shot": {
       "zh-Hans": "一次性结果框",
@@ -2859,29 +2622,51 @@
       "ja": "結果ボックス（一括出力）",
       "ctx": "ToolOutputStyle.oneShot label"
     },
-    "tools.output.ai_mode": {
-      "zh-Hans": "AI Mode 讨论",
-      "en": "AI Mode Discussion",
-      "ja": "AI モードで対話",
-      "ctx": "ToolOutputStyle.aiMode label"
+    "tools.subtitle.edit_image": {
+      "zh-Hans": "用一句话指令直接修改图片",
+      "en": "Edit the image with a short instruction",
+      "ja": "短い指示で画像を直接編集"
     },
-    "tools.builtin.explain": {
-      "zh-Hans": "解释",
-      "en": "Explain",
-      "ja": "解説",
-      "ctx": "built-in text explain tool"
+    "tools.subtitle.explain_text": {
+      "zh-Hans": "直奔要点，简明解释选中内容",
+      "en": "Explain the selected text clearly and concisely",
+      "ja": "選択した内容の要点を簡潔に解説"
     },
-    "tools.builtin.summarize": {
-      "zh-Hans": "总结",
-      "en": "Summarize",
-      "ja": "要約",
-      "ctx": "built-in text summarize tool"
+    "tools.subtitle.polish_text": {
+      "zh-Hans": "保持原意，让表达更自然清晰",
+      "en": "Polish the wording while keeping the original meaning",
+      "ja": "元の意味を保ったまま自然な表現に整える"
     },
-    "tools.builtin.polish": {
-      "zh-Hans": "润色",
-      "en": "Polish",
-      "ja": "推敲",
-      "ctx": "built-in text polish tool"
+    "tools.subtitle.summarize_text": {
+      "zh-Hans": "用 3–5 条概括核心内容",
+      "en": "Summarize the key points in 3–5 bullets",
+      "ja": "重要なポイントを 3〜5 項目で要約"
+    },
+    "tools.subtitle.translate_image": {
+      "zh-Hans": "按原结构翻译图片中的文字",
+      "en": "Translate the text in this image while keeping its layout",
+      "ja": "画像内の文字を元の構成のまま翻訳"
+    },
+    "tools.subtitle.translate_text": {
+      "zh-Hans": "将选中文字译为默认目标语言",
+      "en": "Translate selected text into your default target language",
+      "ja": "選択したテキストをデフォルトの翻訳先言語に翻訳"
+    },
+    "tools.subtitle.visualize_image": {
+      "zh-Hans": "将图片内容重绘为图表或新画面",
+      "en": "Re-visualize this image as a chart or fresh illustration",
+      "ja": "画像の内容を図表や新しいビジュアルに再構成"
+    },
+    "tools.subtitle.visualize_text": {
+      "zh-Hans": "生成图表、流程图或配图",
+      "en": "Turn the text into a chart, diagram, or illustration",
+      "ja": "図表・フローチャート・イラストを生成"
+    },
+    "tools.template.edit_image": {
+      "zh-Hans": "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:{selection}",
+      "en": "Edit this image using nano banana and generate the edited image directly. Instructions: {selection}",
+      "ja": "nano bananaを使ってこの画像を編集し、結果を直接生成してください。指示: {selection}",
+      "ctx": "Built-in image edit template"
     },
     "tools.template.explain_text": {
       "zh-Hans": "用{target_language}简明解释下面的内容，直奔要点，不要寒暄：\n\n{selection}",
@@ -2889,41 +2674,339 @@
       "ja": "次の内容を{target_language}で簡潔に解説してください。前置きは不要です：\n\n{selection}",
       "ctx": "built-in explain text prompt"
     },
-    "tools.template.summarize_text": {
-      "zh-Hans": "用{target_language}提炼下面内容的核心要点（3–5 条以内）：\n\n{selection}",
-      "en": "Summarize the key points of the following in {target_language} (3–5 bullet points max):\n\n{selection}",
-      "ja": "次の内容の要点を{target_language}で 3〜5 個にまとめてください：\n\n{selection}",
-      "ctx": "built-in summarize text prompt"
-    },
     "tools.template.polish_text": {
       "zh-Hans": "润色下面的文字，让表达更自然清晰，保持原意并只输出修改后的正文：\n\n{selection}",
       "en": "Polish the following text so it reads naturally and clearly while keeping its meaning. Output only the revised text:\n\n{selection}",
       "ja": "次の文章を元の意味を保ったまま自然で読みやすく推敲し、修正後の本文のみ出力してください：\n\n{selection}",
       "ctx": "built-in polish text prompt"
     },
-    "selection_ask.placeholder_image": {
-      "zh-Hans": "对这张图提问…",
-      "en": "Ask about this image…",
-      "ja": "この画像について質問…",
-      "ctx": "contextual AI Mode ask bar placeholder for image selection"
+    "tools.template.summarize_text": {
+      "zh-Hans": "用{target_language}提炼下面内容的核心要点（3–5 条以内）：\n\n{selection}",
+      "en": "Summarize the key points of the following in {target_language} (3–5 bullet points max):\n\n{selection}",
+      "ja": "次の内容の要点を{target_language}で 3〜5 個にまとめてください：\n\n{selection}",
+      "ctx": "built-in summarize text prompt"
     },
-    "selection_ask.placeholder_text": {
-      "zh-Hans": "对这段文字提问…",
-      "en": "Ask about this text…",
-      "ja": "この文章について質問…",
-      "ctx": "contextual AI Mode ask bar placeholder for text selection"
+    "tools.template.translate_image": {
+      "zh-Hans": "请把这张图片里的所有文字翻译成{target_language},按原文的结构和顺序输出译文。",
+      "en": "Translate all text in this image to {target_language}, preserving the original structure and order.",
+      "ja": "この画像内のすべてのテキストを元の構成・順序を保って{target_language}に翻訳してください。",
+      "ctx": "Built-in image translate template"
     },
-    "selection_ask.submit_help": {
-      "zh-Hans": "向 AI Mode 提问（⏎）",
-      "en": "Ask in AI Mode (⏎)",
-      "ja": "AI モードで質問（⏎）",
-      "ctx": "contextual AI Mode ask bar submit tooltip"
+    "tools.template.translate_text": {
+      "zh-Hans": "将下面的文字翻译成{target_language}，只输出译文：\n\n{selection}",
+      "en": "Translate the following text into {target_language}. Output only the translation:\n\n{selection}",
+      "ja": "次の文章を{target_language}に翻訳し、訳文のみ出力してください：\n\n{selection}",
+      "ctx": "built-in translate text prompt"
     },
-    "selection_ask.submit_a11y": {
-      "zh-Hans": "发送提问",
-      "en": "Send Question",
-      "ja": "質問を送信",
-      "ctx": "contextual AI Mode ask bar submit accessibility label"
+    "tools.template.visualize_image": {
+      "zh-Hans": "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。",
+      "en": "Visualize the content of this image as a clear chart/diagram or a newly generated visual with nano banana.",
+      "ja": "この画像の内容を図表やnano bananaによる新しいビジュアルで分かりやすく視覚化してください。",
+      "ctx": "Built-in image visualize template"
+    },
+    "tools.template.visualize_text": {
+      "zh-Hans": "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n{selection}",
+      "en": "Visualize the following content: generate a chart/diagram if suited for data or structure, or an image with nano banana if visual:\n\n{selection}",
+      "ja": "次の内容を視覚化してください。データや構造なら図表を、情景ならnano bananaで画像を生成してください:\n\n{selection}",
+      "ctx": "Built-in text visualize template"
+    },
+    "translate.already_target": {
+      "zh-Hans": "内容看起来已经是%@,换个目标语言试试",
+      "en": "This already looks like %@; try a different target language",
+      "ja": "この内容はすでに%@のようです。別の翻訳先を試してください",
+      "ctx": "%@ = language name"
+    },
+    "translate.download_button": {
+      "zh-Hans": "下载",
+      "en": "Download",
+      "ja": "ダウンロード",
+      "ctx": "button"
+    },
+    "translate.download_incomplete": {
+      "zh-Hans": "模型下载未完成",
+      "en": "Model download didn’t finish",
+      "ja": "モデルのダウンロードが完了しませんでした",
+      "ctx": "failure message"
+    },
+    "translate.download_window_title": {
+      "zh-Hans": "下载翻译模型",
+      "en": "Download Translation Model",
+      "ja": "翻訳モデルをダウンロード",
+      "ctx": "window title"
+    },
+    "translate.needs_download": {
+      "zh-Hans": "需要先下载 %@ 翻译模型",
+      "en": "The %@ translation model needs to be downloaded first",
+      "ja": "先に %@ の翻訳モデルをダウンロードする必要があります",
+      "ctx": "%@ = 'source → target' description"
+    },
+    "translate.no_translatable": {
+      "zh-Hans": "所选内容没有可翻译的文字",
+      "en": "The selection contains no translatable text",
+      "ja": "選択範囲に翻訳できるテキストがありません",
+      "ctx": "failure message"
+    },
+    "translate.plumbing_error": {
+      "zh-Hans": "翻译结果缺少行标识,无法回贴原文位置",
+      "en": "Translation results are missing line identifiers and can’t be mapped back to the source",
+      "ja": "翻訳結果に行の識別子がなく、元の位置に戻せません",
+      "ctx": "internal error"
+    },
+    "translate.preparing_model": {
+      "zh-Hans": "正在准备 %@ 翻译模型",
+      "en": "Preparing the %@ translation model",
+      "ja": "%@ の翻訳モデルを準備中",
+      "ctx": "%@ = 'source → target' description"
+    },
+    "translate.requesting_download": {
+      "zh-Hans": "正在请求下载…",
+      "en": "Requesting download…",
+      "ja": "ダウンロードをリクエスト中…",
+      "ctx": "download window status"
+    },
+    "translate.translating": {
+      "zh-Hans": "翻译中…",
+      "en": "Translating…",
+      "ja": "翻訳中…",
+      "ctx": "progress capsule"
+    },
+    "translate.translating_progress": {
+      "zh-Hans": "翻译中 %1$d/%2$d",
+      "en": "Translating %1$d/%2$d",
+      "ja": "翻訳中 %1$d/%2$d",
+      "ctx": "progress, %1$d done, %2$d total"
+    },
+    "translate.unsupported": {
+      "zh-Hans": "暂不支持 %1$@ → %2$@ 的翻译",
+      "en": "Translation from %1$@ → %2$@ isn’t supported yet",
+      "ja": "%1$@ → %2$@ の翻訳には現在対応していません",
+      "ctx": "%1$@ = source lang, %2$@ = target lang"
+    },
+    "tray.annotate": {
+      "zh-Hans": "标注",
+      "en": "Annotate",
+      "ja": "注釈",
+      "ctx": "F22 tray card ✏️ tooltip: open annotation editor"
+    },
+    "tray.collapse": {
+      "zh-Hans": "收起",
+      "en": "Collapse",
+      "ja": "たたむ",
+      "ctx": "F21 tray expanded-list collapse button"
+    },
+    "tray.expand": {
+      "zh-Hans": "展开全部",
+      "en": "Show All",
+      "ja": "すべて表示",
+      "ctx": "F21 tray +n badge tooltip"
+    },
+    "tray.menu.close_all": {
+      "zh-Hans": "全部关闭",
+      "en": "Close All",
+      "ja": "すべて閉じる",
+      "ctx": "F21 tray card context menu; does not delete saved files"
+    },
+    "tray.menu.close_one": {
+      "zh-Hans": "关闭这个缩略图",
+      "en": "Close This Thumbnail",
+      "ja": "このサムネイルを閉じる",
+      "ctx": "F21 tray card context menu; does not delete saved files"
+    },
+    "tray.menu.copy_all": {
+      "zh-Hans": "复制全部 %d 个文件",
+      "en": "Copy All %d Files",
+      "ja": "%d 個のファイルをすべてコピー",
+      "ctx": "F21 tray card context menu; %d = item count"
+    },
+    "tray.menu.copy_one": {
+      "zh-Hans": "复制这个文件",
+      "en": "Copy This File",
+      "ja": "このファイルをコピー",
+      "ctx": "F21 tray card context menu"
+    },
+    "tray.menu.reveal_all": {
+      "zh-Hans": "在 Finder 中显示全部",
+      "en": "Reveal All in Finder",
+      "ja": "すべて Finder に表示",
+      "ctx": "F21 tray card context menu"
+    },
+    "tray.open_photos": {
+      "zh-Hans": "在「照片」中查看",
+      "en": "View in Photos",
+      "ja": "「写真」で表示",
+      "ctx": "F25 tray action for Live Photo saved only to Photos"
+    },
+    "tray.pin": {
+      "zh-Hans": "钉在屏幕上",
+      "en": "Pin to Screen",
+      "ja": "画面にピン留め",
+      "ctx": "F23 tray card 📌 tooltip"
+    },
+    "tray.preview": {
+      "zh-Hans": "预览",
+      "en": "Preview",
+      "ja": "プレビュー",
+      "ctx": "F25 tray action / context menu for recordings"
+    },
+    "tray.remove": {
+      "zh-Hans": "移除(文件不动)",
+      "en": "Remove (file stays)",
+      "ja": "取り除く(ファイルはそのまま)",
+      "ctx": "F21 tray card × tooltip"
+    },
+    "tray.reveal": {
+      "zh-Hans": "在 Finder 中显示",
+      "en": "Reveal in Finder",
+      "ja": "Finder に表示",
+      "ctx": "F21 tray card action tooltip (already saved)"
+    },
+    "tray.save": {
+      "zh-Hans": "保存",
+      "en": "Save",
+      "ja": "保存",
+      "ctx": "F21 tray card action tooltip (not yet saved)"
+    },
+    "voice.ask_a11y": {
+      "zh-Hans": "语音提问",
+      "en": "Voice input",
+      "ja": "音声で質問"
+    },
+    "voice.ask_help": {
+      "zh-Hans": "语音提问（AI Mode）",
+      "en": "Voice input (AI Mode)",
+      "ja": "音声で質問（AI Mode）"
+    },
+    "welcome.back": {
+      "zh-Hans": "返回",
+      "en": "Back",
+      "ja": "戻る",
+      "ctx": "button"
+    },
+    "welcome.continue": {
+      "zh-Hans": "继续",
+      "en": "Continue",
+      "ja": "続ける",
+      "ctx": "button"
+    },
+    "welcome.feature.circle.detail": {
+      "zh-Hans": "画个圈、划一下或轻点，选中屏幕上的文字与图片。",
+      "en": "Draw a circle, swipe, or tap to select text and images on screen.",
+      "ja": "丸を描く・なぞる・タップして、画面上のテキストや画像を選択します。",
+      "ctx": "feature row detail"
+    },
+    "welcome.feature.circle.title": {
+      "zh-Hans": "随手一圈",
+      "en": "Circle Anything",
+      "ja": "さっとひとかこみ",
+      "ctx": "feature row title"
+    },
+    "welcome.feature.more.detail": {
+      "zh-Hans": "选中即译、内容可视化与图片编辑，都在圈选里完成。",
+      "en": "Translate on the spot, visualize content, and edit images—all from a selection.",
+      "ja": "その場での翻訳、内容の可視化、画像編集まで、すべて選択から行えます。",
+      "ctx": "feature row detail"
+    },
+    "welcome.feature.more.title": {
+      "zh-Hans": "翻译与更多",
+      "en": "Translate and More",
+      "ja": "翻訳やその他の機能",
+      "ctx": "feature row title"
+    },
+    "welcome.feature.search.detail": {
+      "zh-Hans": "结果在悬浮面板里展开，不打断手头的工作。",
+      "en": "Results open in a floating panel without interrupting your work.",
+      "ja": "検索結果はフローティングパネルに表示され、作業を中断しません。",
+      "ctx": "feature row detail"
+    },
+    "welcome.feature.search.title": {
+      "zh-Hans": "即刻搜索",
+      "en": "Instant Search",
+      "ja": "すぐに検索",
+      "ctx": "feature row title"
+    },
+    "welcome.get_started": {
+      "zh-Hans": "开始使用",
+      "en": "Get Started",
+      "ja": "使ってみる",
+      "ctx": "button"
+    },
+    "welcome.hotkey.caption": {
+      "zh-Hans": "稍后可在「设置 → 通用」中修改。",
+      "en": "You can change this later in Settings → General.",
+      "ja": "後で「設定 → 一般」で変更できます。",
+      "ctx": "row caption"
+    },
+    "welcome.hotkey.title": {
+      "zh-Hans": "唤起热键",
+      "en": "Activation Shortcut",
+      "ja": "呼び出しショートカット",
+      "ctx": "row title"
+    },
+    "welcome.launch_at_login": {
+      "zh-Hans": "登录时自动启动 Ringgo",
+      "en": "Automatically Launch Ringgo at Login",
+      "ja": "ログイン時に Ringgo を自動起動",
+      "ctx": "toggle"
+    },
+    "welcome.open_system_settings": {
+      "zh-Hans": "打开系统设置…",
+      "en": "Open System Settings…",
+      "ja": "システム設定を開く…",
+      "ctx": "button (with ellipsis)"
+    },
+    "welcome.perm.authorize": {
+      "zh-Hans": "授权…",
+      "en": "Allow…",
+      "ja": "許可する…",
+      "ctx": "button"
+    },
+    "welcome.perm.detail": {
+      "zh-Hans": "只在你主动唤起时截一帧；只有按下「开始录制」才会录屏。都不会自动上传。",
+      "en": "Captures a single frame only when you activate it; the screen is only recorded after you press Record. Nothing is uploaded automatically.",
+      "ja": "自分で呼び出したときにのみ 1 フレームをキャプチャし、画面収録は「収録開始」を押したときだけ行います。自動でアップロードすることはありません。",
+      "ctx": "card detail"
+    },
+    "welcome.perm.restart_hint": {
+      "zh-Hans": "在系统设置中允许后，需要重新启动 Ringgo 才会生效。",
+      "en": "After allowing in System Settings, restart Ringgo for it to take effect.",
+      "ja": "システム設定で許可した後、有効にするには Ringgo を再起動してください。",
+      "ctx": "hint row"
+    },
+    "welcome.perm.title": {
+      "zh-Hans": "屏幕录制权限",
+      "en": "Screen Recording Permission",
+      "ja": "画面収録の許可",
+      "ctx": "card title"
+    },
+    "welcome.restart": {
+      "zh-Hans": "重新启动",
+      "en": "Restart",
+      "ja": "再起動",
+      "ctx": "button (short)"
+    },
+    "welcome.setup.subtitle": {
+      "zh-Hans": "授权屏幕录制，再确认两项常用偏好。",
+      "en": "Allow screen recording, then confirm two common preferences.",
+      "ja": "画面収録を許可し、よく使う 2 つの設定を確認します。",
+      "ctx": "step subtitle"
+    },
+    "welcome.setup.title": {
+      "zh-Hans": "完成设置",
+      "en": "Finish Setup",
+      "ja": "セットアップを完了",
+      "ctx": "step heading"
+    },
+    "welcome.subtitle": {
+      "zh-Hans": "圈选屏幕上的任何内容，立即搜索。",
+      "en": "Circle anything on your screen to search instantly.",
+      "ja": "画面上のあらゆるものをかこって、すぐに検索。",
+      "ctx": "hero subtitle"
+    },
+    "welcome.title": {
+      "zh-Hans": "欢迎使用 Ringgo",
+      "en": "Welcome to Ringgo",
+      "ja": "Ringgo へようこそ",
+      "ctx": "window title + hero heading"
     }
   },
   "infoplist": {

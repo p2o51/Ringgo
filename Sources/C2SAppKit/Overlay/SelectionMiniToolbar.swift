@@ -172,6 +172,7 @@ struct SelectionMiniToolbar: View {
                 if onShoot != nil { divider }
                 if let onShoot {
                     toolbarButton(icon: "camera", title: L10n.t("minitoolbar.shoot", "截图"),
+                                  help: L10n.t("minitoolbar.shoot_help", "在标注编辑器中打开"),
                                   action: onShoot)
                 }
             case .image:
@@ -218,6 +219,7 @@ struct SelectionMiniToolbar: View {
                     if onShoot != nil { divider }
                     if let onShoot {
                         toolbarButton(icon: "camera", title: L10n.t("minitoolbar.shoot", "截图"),
+                                      help: L10n.t("minitoolbar.shoot_help", "在标注编辑器中打开"),
                                       action: onShoot)
                     }
                 }
@@ -239,38 +241,34 @@ struct SelectionMiniToolbar: View {
     // MARK: - 「改选」chip(切换选区类型;编辑输入展开时让位隐藏)
 
     @ViewBuilder private var switchChip: some View {
-        let config: (icon: String, title: String, action: () -> Void)? = {
+        let config: (icon: String, title: String, help: String, action: () -> Void)? = {
             switch kind {
             case .text:
                 guard let onSwitchToImage else { return nil }
-                return ("photo", L10n.t("minitoolbar.switch_to_image", "改选图片"), onSwitchToImage)
+                return ("photo",
+                        L10n.t("minitoolbar.switch_to_image", "改选图片"),
+                        L10n.t("minitoolbar.switch_to_image_help", "还原原始框选范围，改为搜图"),
+                        onSwitchToImage)
             case .image:
                 guard onSwitchToText != nil, !editExpanded.wrappedValue else { return nil }
-                return ("text.viewfinder", L10n.t("minitoolbar.switch_to_text", "改选文字"), switchToTextTapped)
+                return ("text.viewfinder",
+                        L10n.t("minitoolbar.switch_to_text", "改选文字"),
+                        L10n.t("minitoolbar.switch_to_text_help", "识别框内文字并切换为文字选区"),
+                        switchToTextTapped)
             }
         }()
         if let config {
-            Button(action: config.action) {
-                HStack(spacing: Metrics.iconTextSpacing) {
-                    if switchingToText {
-                        ProgressView()
-                            .controlSize(.small)
-                            .scaleEffect(0.72)
-                            .frame(width: Metrics.fontSize + 2, height: Metrics.fontSize + 2)
-                    } else {
-                        Image(systemName: config.icon)
-                            .font(.system(size: Metrics.fontSize, weight: .medium))
-                    }
-                    Text(config.title)
-                        .font(.system(size: Metrics.fontSize, weight: .medium))
-                }
-                // 次要前景:与动作按钮(.primary)拉开一档,强调这是「换选法」不是「做事情」
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, Metrics.paddingH)
-                .frame(height: Metrics.height)
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
+            MiniToolbarChipButton(
+                icon: config.icon,
+                title: config.title,
+                help: config.help,
+                isLoading: switchingToText,
+                fontSize: Metrics.fontSize,
+                iconTextSpacing: Metrics.iconTextSpacing,
+                paddingH: Metrics.paddingH,
+                height: Metrics.height,
+                action: config.action
+            )
             .toolbarGlass(in: Capsule())
             .overlay(
                 Capsule().strokeBorder(Color(nsColor: .separatorColor),
@@ -340,25 +338,22 @@ struct SelectionMiniToolbar: View {
 
     // MARK: - 子视图
 
-    /// 按钮 = SF 图标 + 小字,plain 风格;平时中性前景色(克制),
+    /// 按钮 = SF 图标 + 小字,悬停淡底 + 按压微缩;平时中性前景色(克制),
     /// 模式进行中 = accent 前景 + semibold(按钮级高亮,见 body 注释)。
     private func toolbarButton(icon: String, title: String,
+                               help: String? = nil,
                                action: @escaping () -> Void,
                                highlighted: Bool = false) -> some View {
-        Button(action: action) {
-            HStack(spacing: Metrics.iconTextSpacing) {
-                Image(systemName: icon)
-                    .font(.system(size: Metrics.fontSize, weight: highlighted ? .semibold : .medium))
-                Text(title)
-                    .font(.system(size: Metrics.fontSize, weight: highlighted ? .semibold : .medium))
-            }
-            .foregroundStyle(highlighted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
-            .padding(.horizontal, Metrics.buttonPaddingH)
-            .frame(maxHeight: .infinity)
-            .contentShape(Rectangle()) // 整个按钮区域可点,不只文字
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(highlighted ? L10n.f("minitoolbar.button_active", "%@(进行中,点按退出)", title) : title)
+        MiniToolbarActionButton(
+            icon: icon,
+            title: title,
+            help: help,
+            highlighted: highlighted,
+            fontSize: Metrics.fontSize,
+            iconTextSpacing: Metrics.iconTextSpacing,
+            paddingH: Metrics.buttonPaddingH,
+            action: action
+        )
     }
 
     /// 编辑指令内联输入:自动聚焦,回车/↑ 提交(空指令不发);草稿保留可微调重发。
@@ -370,6 +365,7 @@ struct SelectionMiniToolbar: View {
                 .frame(width: Metrics.editFieldWidth)
                 .focused($editFieldFocused)
                 .onSubmit(submitEdit)
+                .onExitCommand { editExpanded.wrappedValue = false }
                 .onAppear {
                     // 异步一拍等字段挂进视图树再要焦点(展开当帧要不到)
                     DispatchQueue.main.async { editFieldFocused = true }
@@ -550,6 +546,93 @@ struct SelectionMiniToolbar: View {
         // 兜底:全屏级大选区,保证不出屏,贴选区右下角内侧（水平避开结果面板）。
         return CGPoint(x: clampedX(selection.maxX - size.width - margin),
                        y: clampedY(selection.maxY - size.height - margin))
+    }
+}
+
+private struct MiniToolbarActionButton: View {
+    let icon: String
+    let title: String
+    let help: String?
+    let highlighted: Bool
+    let fontSize: CGFloat
+    let iconTextSpacing: CGFloat
+    let paddingH: CGFloat
+    let action: () -> Void
+
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: iconTextSpacing) {
+                Image(systemName: icon)
+                    .font(.system(size: fontSize, weight: highlighted ? .semibold : .medium))
+                Text(title)
+                    .font(.system(size: fontSize, weight: highlighted ? .semibold : .medium))
+            }
+            .foregroundStyle(highlighted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
+            .padding(.horizontal, paddingH)
+            .frame(maxHeight: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.primary.opacity(hovered ? 0.08 : 0))
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 2)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(MiniToolbarPressStyle())
+        .onHover { hovered = $0 }
+        .help(help ?? "")
+        .accessibilityLabel(highlighted ? L10n.f("minitoolbar.button_active", "%@（进行中，点按退出）", title) : title)
+    }
+}
+
+private struct MiniToolbarChipButton: View {
+    let icon: String
+    let title: String
+    let help: String
+    let isLoading: Bool
+    let fontSize: CGFloat
+    let iconTextSpacing: CGFloat
+    let paddingH: CGFloat
+    let height: CGFloat
+    let action: () -> Void
+
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: iconTextSpacing) {
+                if isLoading {
+                    ProgressView()
+                        .controlSize(.small)
+                        .scaleEffect(0.72)
+                        .frame(width: fontSize + 2, height: fontSize + 2)
+                } else {
+                    Image(systemName: icon)
+                        .font(.system(size: fontSize, weight: .medium))
+                }
+                Text(title)
+                    .font(.system(size: fontSize, weight: .medium))
+            }
+            .foregroundStyle(hovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            .padding(.horizontal, paddingH)
+            .frame(height: height)
+            .background(Capsule().fill(Color.primary.opacity(hovered ? 0.06 : 0)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(MiniToolbarPressStyle())
+        .onHover { hovered = $0 }
+        .help(help)
+    }
+}
+
+private struct MiniToolbarPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }
 

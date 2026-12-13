@@ -257,11 +257,14 @@ struct EditorInspectorPanelView: View {
     var onRunTool: (ToolDefinition) -> Void
     var onEditImage: (String) -> Void
     var onAsk: (String) -> Void
+    var onVoiceInput: () -> Void = {}
     var onCollapse: () -> Void
 
     @State private var inputText = ""
     @State private var editModeActive = false
+    @State private var micHovered = false
     @State private var webLoading = true
+    @FocusState private var inputFocused: Bool
 
     private var isHidden: Bool {
         if case .hidden = sheetModel.content { return true }
@@ -317,7 +320,7 @@ struct EditorInspectorPanelView: View {
                 }
                 .buttonStyle(.plain)
             } else {
-                Label(L10n.t("editor.panel.title", "搜索与 AI"), systemImage: "sparkles")
+                Label(L10n.t("editor.panel.title", "搜索与工具"), systemImage: "sparkles")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
@@ -380,22 +383,25 @@ struct EditorInspectorPanelView: View {
 
             TextField(editModeActive
                       ? L10n.t("common.edit_placeholder", "描述要怎么改这张图…")
-                      : L10n.t("editor.ai.placeholder", "问点什么，图和问题一起发出去…"),
+                      : L10n.t("editor.ai.placeholder", "对这张图提问…"),
                       text: $inputText)
                 .textFieldStyle(.plain)
                 .font(.system(size: 13))
+                .focused($inputFocused)
                 .onSubmit(submitInput)
 
-            Button {
-                NSApp.sendAction(Selector(("startDictation:")), to: nil, from: nil)
-            } label: {
+            Button(action: onVoiceInput) {
                 Image(systemName: "mic.fill")
                     .font(.system(size: 12.5, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(Color.primary.opacity(micHovered ? 0.09 : 0)))
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .help(L10n.t("bottombar.dictation_help", "听写(需在系统设置开启)"))
-            .accessibilityLabel(L10n.t("bottombar.dictation_a11y", "开始听写"))
+            .onHover { micHovered = $0 }
+            .help(L10n.t("voice.ask_help", "语音提问（AI Mode）"))
+            .accessibilityLabel(L10n.t("voice.ask_a11y", "语音提问"))
 
             let canSend = !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             Button(action: submitInput) {
@@ -434,6 +440,9 @@ struct EditorInspectorPanelView: View {
                     toolChip(icon: tool.icon, title: tool.name, active: isActive) {
                         if isEdit {
                             editModeActive.toggle()
+                            if editModeActive {
+                                DispatchQueue.main.async { inputFocused = true }
+                            }
                         } else {
                             editModeActive = false
                             onRunTool(tool)
@@ -446,21 +455,7 @@ struct EditorInspectorPanelView: View {
     }
 
     private func toolChip(icon: String, title: String, active: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Image(systemName: icon)
-                    .font(.system(size: 11, weight: active ? .semibold : .medium))
-                Text(title)
-                    .font(.system(size: 11.5, weight: active ? .semibold : .medium))
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 5)
-            .foregroundStyle(active ? AnyShapeStyle(Color.white) : AnyShapeStyle(.primary))
-            .background(Capsule().fill(active ? Color.accentColor : Color.primary.opacity(0.07)))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
+        EditorToolChipButton(icon: icon, title: title, active: active, action: action)
     }
 
     private func submitInput() {
@@ -553,15 +548,15 @@ struct EditorInspectorPanelView: View {
             Image(systemName: "sparkles.rectangle.stack")
                 .font(.system(size: 28, weight: .light))
                 .foregroundStyle(.secondary)
-            Text(L10n.t("editor.panel.idle_title", "对当前画布搜图、翻译或提问"))
+            Text(L10n.t("editor.panel.idle_title", "搜图、翻译或直接提问"))
                 .font(.system(size: 13, weight: .medium))
             Text(L10n.t("editor.panel.idle_caption",
-                        "点上方「识图」「翻译」「可视化」或直接输入问题时，会自动带上你刚画的红框与标注。点击前不会上传图片。"))
+                        "点上方工具或直接输入问题，标注内容会一并发送；操作前不会上传图片。"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(L10n.t("editor.panel.start_visual_search", "用 Google Lens 识图")) {
+            Button(L10n.t("editor.panel.start_visual_search", "开始识图")) {
                 onSearchImage()
             }
             .buttonStyle(.borderedProminent)
@@ -570,5 +565,38 @@ struct EditorInspectorPanelView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct EditorToolChipButton: View {
+    let icon: String
+    let title: String
+    let active: Bool
+    let action: () -> Void
+
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 11, weight: active ? .semibold : .medium))
+                Text(title)
+                    .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .foregroundStyle(active ? AnyShapeStyle(Color.white) : AnyShapeStyle(.primary))
+            .background(
+                Capsule().fill(
+                    active ? Color.accentColor
+                           : Color.primary.opacity(hovered ? 0.13 : 0.07)
+                )
+            )
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
     }
 }

@@ -80,6 +80,8 @@ final class EditorModel: ObservableObject {
     /// 全分辨率压平/编码进行中：视图显示进度并锁住编辑，避免导出快照后
     /// 用户继续改图造成“界面是新版、落盘是旧版”的竞态。
     @Published var isExporting = false
+    /// 复制完成后自增，驱动底部复制按钮短暂显示绿色对勾反馈（含按钮点击与 ⌘C）。
+    @Published var copyFeedbackToken = 0
     /// 适应窗口时的百分比(视图按几何回填)。必须 @Published:画布首帧按它
     /// 算缩放,普通属性回填后不触发重绘 = 打开时卡在 100% 溢出窗口。
     @Published var fitPercent: CGFloat = 100

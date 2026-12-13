@@ -68,8 +68,8 @@ public final class SettingsStore: ObservableObject {
         public var id: String { rawValue }
         public var label: String {
             switch self {
-            case .h264: return L10n.t("settings.record.codec_h264", "H.264(兼容)")
-            case .hevc: return L10n.t("settings.record.codec_hevc", "HEVC(更小)")
+            case .h264: return L10n.t("settings.record.codec_h264", "H.264（兼容）")
+            case .hevc: return L10n.t("settings.record.codec_hevc", "HEVC（更小）")
             }
         }
     }
@@ -80,8 +80,8 @@ public final class SettingsStore: ObservableObject {
         public var id: String { rawValue }
         public var label: String {
             switch self {
-            case .standard: return L10n.t("settings.record.gif_scale_standard", "标准(1x)")
-            case .retina: return L10n.t("settings.record.gif_scale_retina", "高清(2x)")
+            case .standard: return L10n.t("settings.record.gif_scale_standard", "标准（1x）")
+            case .retina: return L10n.t("settings.record.gif_scale_retina", "高清（2x）")
             }
         }
     }

@@ -79,7 +79,7 @@ struct ConfirmOpenButton: View {
         .buttonStyle(.plain)
         .disabled(disabledReason != nil)
         .opacity(disabledReason != nil ? 0.3 : 1)
-        .help(disabledReason ?? (armed ? L10n.t("confirmopen.help_armed", "再点一次:打开并退出圈选")
+        .help(disabledReason ?? (armed ? L10n.t("confirmopen.help_armed", "再点一次：打开并退出圈选")
                                        : L10n.t("common.open_in_browser", "在默认浏览器中打开")))
         .accessibilityLabel(armed ? L10n.t("confirmopen.a11y_armed", "确认在浏览器中打开")
                                   : L10n.t("confirmopen.a11y_idle", "在浏览器中打开"))

@@ -16,9 +16,10 @@ struct BottomToolbar: View {
     var onPickTarget: (TranslationLanguageOption) -> Void
     var onSetDefaultTarget: ((TranslationLanguageOption) -> Void)?
     var onTranslate: () -> Void
-    var onStartDictation: () -> Void
+    var onVoiceInput: () -> Void
 
     @State private var question = ""
+    @State private var micHovered = false
     @FocusState private var fieldFocused: Bool
     @State private var menuVisible = false
     @State private var hideTask: Task<Void, Never>?
@@ -27,6 +28,10 @@ struct BottomToolbar: View {
 
     private var pillWidth: CGFloat {
         max(260, min(480, containerWidth - 220))
+    }
+
+    private var canSubmit: Bool {
+        !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     var body: some View {
@@ -61,26 +66,48 @@ struct BottomToolbar: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(.secondary)
-            TextField(L10n.t("bottombar.search_placeholder", "搜索屏幕内容,或直接提问…"), text: $question)
+                .foregroundStyle(fieldFocused ? Color.accentColor : .secondary)
+            TextField(L10n.t("bottombar.search_placeholder", "搜索屏幕内容，或直接提问…"), text: $question)
                 .textFieldStyle(.plain)
                 .font(.system(size: 15))
                 .focused($fieldFocused)
                 .onSubmit(submit)
-            Button(action: onStartDictation) {
+            Button(action: onVoiceInput) {
                 Image(systemName: "mic.fill")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                    .frame(width: 28, height: 28)
+                    .background(Circle().fill(Color.primary.opacity(micHovered ? 0.09 : 0)))
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .help(L10n.t("bottombar.dictation_help", "听写(需在系统设置开启)"))
-            .accessibilityLabel(L10n.t("bottombar.dictation_a11y", "开始听写"))
+            .onHover { micHovered = $0 }
+            .help(L10n.t("voice.ask_help", "语音提问（AI Mode）"))
+            .accessibilityLabel(L10n.t("voice.ask_a11y", "语音提问"))
+            if canSubmit {
+                Button(action: submit) {
+                    Image(systemName: "arrow.up.circle.fill")
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundStyle(Color.accentColor)
+                }
+                .buttonStyle(.plain)
+                .help(L10n.t("selection_ask.submit_help", "发送提问（⏎）"))
+                .accessibilityLabel(L10n.t("selection_ask.submit_a11y", "发送提问"))
+                .transition(.scale(scale: 0.85).combined(with: .opacity))
+            }
         }
         .padding(.horizontal, 16)
         .frame(width: pillWidth, height: Self.barHeight)
         .toolbarGlass(in: Capsule())
-        .overlay(Capsule().strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
+        .overlay(
+            Capsule().strokeBorder(
+                fieldFocused ? Color.accentColor.opacity(0.6) : Color(nsColor: .separatorColor),
+                lineWidth: fieldFocused ? 1 : 0.5
+            )
+        )
         .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+        .animation(reduceEffects ? nil : .easeOut(duration: 0.14), value: canSubmit)
+        .animation(reduceEffects ? nil : .easeOut(duration: 0.12), value: fieldFocused)
     }
 
     private func submit() {
@@ -106,7 +133,7 @@ struct BottomToolbar: View {
         .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
         .disabled(!translationAvailable)
         .help(translationAvailable
-              ? L10n.f("bottombar.translate_help", "翻译整屏(%@);悬停可切换目标语言", currentTarget.displayName)
+              ? L10n.f("bottombar.translate_help", "翻译整屏（%@）；悬停可切换目标语言", currentTarget.displayName)
               : L10n.t("common.needs_macos15", "需要 macOS 15 或更高版本"))
         .accessibilityLabel(L10n.f("bottombar.translate_a11y", "翻译整屏为%@", currentTarget.displayName))
         .onHover(perform: hoverChanged)
@@ -132,10 +159,10 @@ struct BottomToolbar: View {
             }
             if isSessionLanguageOverridden, let onSetDefaultTarget {
                 Divider()
-                Button {
+                BottomToolbarMenuRow(action: {
                     onSetDefaultTarget(currentTarget)
                     menuVisible = false
-                } label: {
+                }) {
                     HStack(spacing: 6) {
                         Image(systemName: "pin.fill")
                             .font(.system(size: 10, weight: .semibold))
@@ -146,11 +173,7 @@ struct BottomToolbar: View {
                             .lineLimit(1)
                         Spacer(minLength: 0)
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .contentShape(RoundedRectangle(cornerRadius: 8))
                 }
-                .buttonStyle(.plain)
             }
         }
         .padding(6)
@@ -163,10 +186,10 @@ struct BottomToolbar: View {
     }
 
     private func languageRow(_ option: TranslationLanguageOption) -> some View {
-        Button {
+        BottomToolbarMenuRow(action: {
             onPickTarget(option)
             menuVisible = false
-        } label: {
+        }) {
             HStack(spacing: 6) {
                 Image(systemName: "checkmark")
                     .font(.system(size: 11, weight: .semibold))
@@ -175,11 +198,7 @@ struct BottomToolbar: View {
                     .font(.system(size: 13))
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .contentShape(RoundedRectangle(cornerRadius: 8))
         }
-        .buttonStyle(.plain)
     }
 
     private func hoverChanged(_ hovering: Bool) {
@@ -195,5 +214,24 @@ struct BottomToolbar: View {
                 menuVisible = false
             }
         }
+    }
+}
+
+private struct BottomToolbarMenuRow<Content: View>: View {
+    let action: () -> Void
+    @ViewBuilder let content: () -> Content
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            content()
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(Color.primary.opacity(hovered ? 0.09 : 0)))
+                .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
     }
 }

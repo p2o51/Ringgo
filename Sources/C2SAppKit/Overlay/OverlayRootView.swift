@@ -17,6 +17,8 @@ struct OverlayRootView: View {
     let reduceEffects: Bool
     var onAskAboutScreen: (String) -> Void = { _ in }
     var onAskAboutSelection: (String) -> Void = { _ in }
+    var onVoiceInputScreen: () -> Void = {}
+    var onVoiceInputSelection: () -> Void = {}
     var onCopyImage: (CGRect) -> Void = { _ in }
     var onPickTranslationTarget: (String) -> Void = { _ in }
     var onSetDefaultTranslationTarget: (String) -> Void = { _ in }
@@ -32,8 +34,6 @@ struct OverlayRootView: View {
     var onRightClickCanvas: (() -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// 图片选区「编辑」内联输入展开中(参与迷你工具条尺寸估算/摆位;换选区即收起)。
-    @State private var imageEditExpanded = false
 
     private static let coordinateSpaceName = "c2s.overlay"
 
@@ -74,11 +74,16 @@ struct OverlayRootView: View {
             miniToolbar(size: size)
             bottomToolbar(size: size)
             sheet
+            copyToast(size: size)
+                .animation(reduceEffects || reduceMotion
+                           ? .easeOut(duration: 0.14)
+                           : .spring(response: 0.26, dampingFraction: 0.86),
+                           value: toolbarState.copyToastMessage)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .coordinateSpace(name: Self.coordinateSpaceName)
         .onChange(of: viewModel.rectSelection) { _, _ in
-            imageEditExpanded = false // 换框/调框 = 新意图,编辑输入收起
+            toolbarState.imageEditExpanded = false // 换框/调框 = 新意图,编辑输入收起
         }
     }
 
@@ -237,10 +242,10 @@ struct OverlayRootView: View {
             let targetKind: ToolTargetKind = (kind == .text) ? .text : .image
             let pinnedCustom = tools.pinnedCustomTools(for: targetKind)
             let overflowCustom = tools.overflowCustomTools(for: targetKind)
-            let showAskBar = !(kind == .image && imageEditExpanded)
+            let showAskBar = !(kind == .image && toolbarState.imageEditExpanded)
             let toolbarSize = SelectionMiniToolbar.estimatedSize(
                 for: kind,
-                editExpanded: kind == .image && imageEditExpanded,
+                editExpanded: kind == .image && toolbarState.imageEditExpanded,
                 pinnedCustomTools: pinnedCustom,
                 hasOverflowMenu: !overflowCustom.isEmpty)
             // 摆位按「工具条 + 贴身提问框 + 二维码卡片」整体尺寸算，同时避开已展开的结果面板
@@ -262,11 +267,9 @@ struct OverlayRootView: View {
                         kind: kind,
                         reduceEffects: motionReduced,
                         onSubmit: onAskAboutSelection,
-                        onStartDictation: {
-                            NSApp.sendAction(Selector(("startDictation:")), to: nil, from: nil)
-                        }
+                        onVoiceInput: onVoiceInputSelection
                     )
-                    .id("ask-\(kind)-\(Int(bounds.minX))-\(Int(bounds.minY))-\(Int(bounds.width))-\(Int(bounds.height))")
+                    .id("ask-\(kind)")
                     .transition(motionReduced
                                 ? .opacity
                                 : .opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
@@ -327,7 +330,7 @@ struct OverlayRootView: View {
                 reduceEffects: reduceEffects || reduceMotion,
                 onTranslate: { onTranslateImage() },
                 onVisualize: { onVisualizeImage() },
-                editExpanded: $imageEditExpanded,
+                editExpanded: $toolbarState.imageEditExpanded,
                 onEditSubmit: { onSubmitImageEdit($0) },
                 pinnedCustomTools: pinnedCustom,
                 overflowCustomTools: overflowCustom,
@@ -341,7 +344,7 @@ struct OverlayRootView: View {
                 // 展开/收起时宽度动画(摆位随 origin 变化由 miniToolbar 的 origin 动画覆盖;减弱动态直切)
                 .animation((reduceMotion || reduceEffects) ? nil
                            : .spring(response: 0.25, dampingFraction: 0.85),
-                           value: imageEditExpanded)
+                           value: toolbarState.imageEditExpanded)
                 .id("image-\(Int(bounds.minX))-\(Int(bounds.minY))-\(Int(bounds.width))")
         }
     }
@@ -380,13 +383,34 @@ struct OverlayRootView: View {
                 onPickTarget: { onPickTranslationTarget($0.id) },
                 onSetDefaultTarget: { onSetDefaultTranslationTarget($0.id) },
                 onTranslate: { toggleFullTranslation() },
-                onStartDictation: {
-                    // 系统听写(Edit 菜单「开始听写」同一动作;需焦点在输入框)
-                    NSApp.sendAction(Selector(("startDictation:")), to: nil, from: nil)
-                })
+                onVoiceInput: onVoiceInputScreen)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .padding(.bottom, 48) // 上提(实测 20 太贴底)
                 .transition(.opacity.combined(with: .move(edge: .bottom)))
+        }
+    }
+
+    /// ⌘C 复制后的顶部轻提示（1.1s 自动消失，无阻塞感）。
+    @ViewBuilder private func copyToast(size: CGSize) -> some View {
+        let motionReduced = reduceMotion || reduceEffects
+        if let message = toolbarState.copyToastMessage {
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color.green)
+                Text(message)
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(.primary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .toolbarGlass(in: Capsule())
+            .overlay(Capsule().strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.16), radius: 8, y: 3)
+            .frame(width: size.width, alignment: .center)
+            .padding(.top, 28)
+            .transition(motionReduced ? .opacity : .opacity.combined(with: .move(edge: .top)))
+            .allowsHitTesting(false)
         }
     }
 

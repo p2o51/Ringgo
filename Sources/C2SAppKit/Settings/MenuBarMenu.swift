@@ -32,8 +32,9 @@ public struct MenuBarMenu: View {
                 coordinator.lookupSelectionNow()
             }
         }
-        .dynamicKeyboardShortcut(keyCode: lookupSettings.hotkeyKeyCode,
-                                 carbonModifiers: lookupSettings.hotkeyModifiers)
+        .modifier(ConditionalDynamicShortcut(enabled: lookupSettings.hotkeyEnabled,
+                                             keyCode: lookupSettings.hotkeyKeyCode,
+                                             carbonModifiers: lookupSettings.hotkeyModifiers))
 
         Divider()
 
@@ -71,7 +72,6 @@ public struct MenuBarMenu: View {
 
         Button(L10n.t("menu.settings", "设置…")) { settingsWindow.show() }
             .keyboardShortcut(",", modifiers: [.command])
-        Button(L10n.t("menu.welcome_guide", "欢迎引导…")) { welcome.show() }
 
         Divider()
 
@@ -91,5 +91,20 @@ public struct MenuBarMenu: View {
         let dir = settings.shotSaveDirectoryURL
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         NSWorkspace.shared.open(dir)
+    }
+}
+
+private struct ConditionalDynamicShortcut: ViewModifier {
+    let enabled: Bool
+    let keyCode: UInt32
+    let carbonModifiers: UInt32
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if enabled {
+            content.dynamicKeyboardShortcut(keyCode: keyCode, carbonModifiers: carbonModifiers)
+        } else {
+            content
+        }
     }
 }

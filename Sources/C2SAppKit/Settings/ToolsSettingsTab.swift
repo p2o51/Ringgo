@@ -5,9 +5,14 @@ import C2SCore
 @MainActor
 struct ToolsSettingsTab: View {
     @ObservedObject var tools: ToolsStore
+    @ObservedObject private var lookupSettings = SelectionTranslateSettings.shared
     @State private var selectedTarget: ToolTargetKind = .text
     @State private var editingTool: ToolDefinition?
     @State private var isCreatingNew = false
+
+    private var hasCustomLLM: Bool {
+        lookupSettings.makeLLMEngine() != nil
+    }
 
     var body: some View {
         Form {
@@ -30,6 +35,7 @@ struct ToolsSettingsTab: View {
                 ForEach(tools.builtInTools(for: selectedTarget)) { tool in
                     ToolRowView(
                         tool: tool,
+                        usesCustomLLM: tool.target == .text && tool.outputStyle == .oneShot && hasCustomLLM,
                         onSelectModel: { tools.setModel($0, for: tool.id) },
                         onTogglePinned: { tools.setPinned($0, for: tool.id) },
                         onDuplicate: {
@@ -54,6 +60,7 @@ struct ToolsSettingsTab: View {
                     ForEach(customList) { tool in
                         ToolRowView(
                             tool: tool,
+                            usesCustomLLM: tool.target == .text && tool.outputStyle == .oneShot && hasCustomLLM,
                             onSelectModel: { tools.setModel($0, for: tool.id) },
                             onTogglePinned: { tools.setPinned($0, for: tool.id) },
                             onDuplicate: {
@@ -89,6 +96,7 @@ struct ToolsSettingsTab: View {
                     isPinned: true
                 ),
                 isNew: true,
+                hasCustomLLM: hasCustomLLM,
                 onSave: { tools.addCustomTool($0) }
             )
         }
@@ -96,6 +104,7 @@ struct ToolsSettingsTab: View {
             ToolEditorSheet(
                 initial: tool,
                 isNew: false,
+                hasCustomLLM: hasCustomLLM,
                 onSave: { tools.updateCustomTool($0) }
             )
         }
@@ -104,11 +113,20 @@ struct ToolsSettingsTab: View {
 
 private struct ToolRowView: View {
     let tool: ToolDefinition
+    let usesCustomLLM: Bool
     let onSelectModel: (AIModeModel) -> Void
     let onTogglePinned: (Bool) -> Void
     let onDuplicate: () -> Void
     let onEdit: (() -> Void)?
     let onDelete: (() -> Void)?
+
+    @State private var pinHovered = false
+
+    private var canTogglePin: Bool {
+        !tool.isBuiltIn || (tool.target == .text
+                            && tool.id != ToolDefinition.builtInTextTranslateID
+                            && tool.id != ToolDefinition.builtInTextVisualizeID)
+    }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -131,7 +149,7 @@ private struct ToolRowView: View {
                             .background(Color.primary.opacity(0.06), in: Capsule())
                     }
                 }
-                Text(tool.promptTemplate)
+                Text(tool.humanSubtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -140,26 +158,47 @@ private struct ToolRowView: View {
 
             Spacer(minLength: 8)
 
-            Picker("", selection: Binding(
-                get: { tool.model },
-                set: { onSelectModel($0) }
-            )) {
-                ForEach(AIModeModel.allCases) { model in
-                    Text(model.shortLabel).tag(model)
+            if usesCustomLLM {
+                Text(L10n.t("settings.tools.uses_custom_llm", "使用你填的模型"))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Color.primary.opacity(0.05), in: Capsule())
+                    .help(L10n.t("settings.tools.uses_custom_llm_help", "已在「划词与翻译」配置大模型接口，运行此工具时会直接使用你填写的模型"))
+            } else {
+                Picker("", selection: Binding(
+                    get: { tool.model },
+                    set: { onSelectModel($0) }
+                )) {
+                    ForEach(AIModeModel.allCases) { model in
+                        Text(model.shortLabel).tag(model)
+                    }
                 }
+                .labelsHidden()
+                .frame(width: 98)
+                .help(L10n.t("settings.tools.model_help", "AI Mode 模型"))
             }
-            .labelsHidden()
-            .frame(width: 98)
-            .help(L10n.t("settings.tools.model_help", "模型选择"))
 
-            if !tool.isBuiltIn || (tool.target == .text
-                                   && tool.id != ToolDefinition.builtInTextTranslateID
-                                   && tool.id != ToolDefinition.builtInTextVisualizeID) {
-                Toggle("", isOn: Binding(get: { tool.isPinned }, set: { onTogglePinned($0) }))
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .help(L10n.t("settings.tools.pin_help", "常驻工具条（关闭后收进 ⋯ 菜单）"))
+            if canTogglePin {
+                Button {
+                    onTogglePinned(!tool.isPinned)
+                } label: {
+                    Image(systemName: tool.isPinned ? "pin.fill" : "pin")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(tool.isPinned ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(Color.primary.opacity(pinHovered ? 0.08 : 0)))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .onHover { pinHovered = $0 }
+                .help(tool.isPinned
+                      ? L10n.t("settings.tools.pin_active_help", "已常驻工具条（点击收进 ⋯ 菜单）")
+                      : L10n.t("settings.tools.pin_inactive_help", "已收进 ⋯ 菜单（点击常驻工具条）"))
+                .accessibilityLabel(tool.isPinned
+                                    ? L10n.t("settings.tools.pin_active_help", "已常驻工具条（点击收进 ⋯ 菜单）")
+                                    : L10n.t("settings.tools.pin_inactive_help", "已收进 ⋯ 菜单（点击常驻工具条）"))
             }
 
             Menu {
@@ -188,6 +227,7 @@ private struct ToolEditorSheet: View {
 
     let initial: ToolDefinition
     let isNew: Bool
+    let hasCustomLLM: Bool
     let onSave: (ToolDefinition) -> Void
 
     @State private var name: String
@@ -202,9 +242,10 @@ private struct ToolEditorSheet: View {
         "wand.and.stars", "lightbulb", "list.bullet.rectangle", "globe", "paintbrush", "chart.bar.xaxis",
     ]
 
-    init(initial: ToolDefinition, isNew: Bool, onSave: @escaping (ToolDefinition) -> Void) {
+    init(initial: ToolDefinition, isNew: Bool, hasCustomLLM: Bool, onSave: @escaping (ToolDefinition) -> Void) {
         self.initial = initial
         self.isNew = isNew
+        self.hasCustomLLM = hasCustomLLM
         self.onSave = onSave
         _name = State(initialValue: initial.name)
         _icon = State(initialValue: initial.icon)
@@ -217,6 +258,10 @@ private struct ToolEditorSheet: View {
     private var canSave: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && !promptTemplate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var overriddenByCustomLLM: Bool {
+        initial.target == .text && outputStyle == .oneShot && hasCustomLLM
     }
 
     var body: some View {
@@ -254,11 +299,17 @@ private struct ToolEditorSheet: View {
                     }
                 }
 
-                if outputStyle == .aiMode {
+                VStack(alignment: .leading, spacing: 3) {
                     Picker(L10n.t("settings.tools.model_label", "AI Mode 模型"), selection: $model) {
                         ForEach(AIModeModel.allCases) { m in
                             Text(m.displayName).tag(m)
                         }
+                    }
+                    .disabled(overriddenByCustomLLM)
+                    if overriddenByCustomLLM {
+                        Text(L10n.t("settings.tools.uses_custom_llm_help", "已在「划词与翻译」配置大模型接口，运行此工具时会直接使用你填写的模型"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
 

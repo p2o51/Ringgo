@@ -1,533 +1,468 @@
 /* Ringgo — generated from Scripts/l10n/l10n.json. Do not edit by hand. */
 
-/* button in error cards / status */
-"common.retry" = "重试";
+/* alert title */
+"alert.capture_failed_title" = "无法截取屏幕";
+/* alert body */
+"alert.capture_no_permission_body" = "请在「系统设置 → 隐私与安全性 → 屏幕录制」中允许 Ringgo。\n若已允许,需要重新启动 Ringgo 才会生效。";
+/* alert title */
+"alert.hotkey_failed_title" = "热键注册失败";
+/* alert button (no ellipsis) */
+"alert.open_system_settings" = "打开系统设置";
+/* alert body */
+"alert.relaunch_failed_body" = "系统没有启动新的 Ringgo 实例，请手动退出后重新打开应用。";
+/* alert title */
+"alert.relaunch_failed_title" = "无法重新启动 Ringgo";
+/* F20 alert body; args = directory path, error */
+"alert.shot_save_failed_body" = "写入 %1$@ 失败:%2$@\n图还在剪贴板和托盘里。";
+/* F20 alert title when writing the file fails */
+"alert.shot_save_failed_title" = "截图没能保存";
+/* appearance option */
+"appearance.dark" = "深色";
+/* appearance option */
+"appearance.light" = "浅色";
+/* appearance option */
+"appearance.system" = "跟随系统";
+/* QR tel action */
+"barcode.call" = "呼叫";
+/* F9 barcode result card a11y label, %@ = host or decoded text */
+"barcode.card_a11y" = "二维码:%@";
+/* QR contact fallback title */
+"barcode.contact_card" = "联系人名片";
+/* F9 barcode text card: after copy (2s) */
+"barcode.copied" = "已复制";
+/* F9 barcode text card: copy decoded payload */
+"barcode.copy" = "复制";
+/* QR wifi copy button */
+"barcode.copy_password" = "复制密码";
+/* QR mailto action */
+"barcode.send_email" = "发邮件";
+/* QR open wifi subtitle */
+"barcode.wifi_open" = "开放网络";
+/* QR wifi subtitle */
+"barcode.wifi_password_ready" = "Wi-Fi 密码";
+/* mic button a11y label */
+"bottombar.dictation_a11y" = "开始听写";
+/* mic button help */
+"bottombar.dictation_help" = "听写(需在系统设置开启)";
+"bottombar.search_placeholder" = "搜索屏幕内容，或直接提问…";
+/* Bottom toolbar promote session lang to global default */
+"bottombar.set_default_lang" = "将「%@」设为默认";
+/* translate button a11y label, %@ = target language name */
+"bottombar.translate_a11y" = "翻译整屏为%@";
+"bottombar.translate_help" = "翻译整屏（%@）；悬停可切换目标语言";
+/* error description (detail appended after) */
+"capture.err.failed" = "截屏失败。";
+/* error description */
+"capture.err.no_display" = "找不到可用的显示器。";
+/* error description */
+"capture.err.no_permission" = "没有屏幕录制权限。";
+/* mode chip; keep 'Nano Banana' */
+"chip.edit" = "编辑 · Nano Banana";
+/* mode chip; %@ = target language name */
+"chip.translate" = "翻译 · %@";
+/* Back button */
+"common.back" = "返回";
 /* alert button */
 "common.cancel" = "取消";
-/* permission status label */
-"common.granted" = "已授权";
+/* toolbar action button (verb) */
+"common.edit" = "编辑";
+/* text field placeholder for nano-banana image edit */
+"common.edit_placeholder" = "描述要怎么改这张图…";
+/* accessibility label for panel close (× = leave overlay) */
+"common.exit_selection" = "退出圈选";
 /* button that opens System Settings to grant a permission */
 "common.go_authorize" = "前往授权…";
+/* permission status label */
+"common.granted" = "已授权";
+/* disabled translate button help */
+"common.needs_macos15" = "需要 macOS 15 或更高版本";
+/* generic toggle a11y value */
+"common.off" = "关";
+/* generic toggle a11y value */
+"common.on" = "开";
+/* context-menu item / button help */
+"common.open_in_browser" = "在默认浏览器中打开";
+/* button */
+"common.restart_ringgo" = "重新启动 Ringgo";
+/* button in error cards / status */
+"common.retry" = "重试";
+/* search field placeholder / tab / section */
+"common.search" = "搜索";
 /* toolbar action button (verb) */
 "common.translate" = "翻译";
 /* toolbar action button + mode chip (verb) */
 "common.visualize" = "可视化";
-/* toolbar action button (verb) */
-"common.edit" = "编辑";
-/* search field placeholder / tab / section */
-"common.search" = "搜索";
-/* button */
-"common.restart_ringgo" = "重新启动 Ringgo";
-/* context-menu item / button help */
-"common.open_in_browser" = "在默认浏览器中打开";
-/* accessibility label for panel close (× = leave overlay) */
-"common.exit_selection" = "退出圈选";
-/* text field placeholder for nano-banana image edit */
-"common.edit_placeholder" = "描述要怎么改这张图…";
-/* disabled translate button help */
-"common.needs_macos15" = "需要 macOS 15 或更高版本";
-/* Menu bar primary action */
-"menu.capture_now" = "圈选屏幕";
-/* menu bar warning item */
-"menu.needs_screen_permission" = "需要屏幕录制权限…";
-/* menu bar item */
-"menu.settings" = "设置…";
-/* menu bar item */
-"menu.welcome_guide" = "欢迎引导…";
-/* menu bar item */
-"menu.quit" = "退出 Ringgo";
-/* Menu bar shot action */
-"menu.shot_now" = "快速截图";
-/* F20 menu bar item: capture current screen directly */
-"menu.shot_fullscreen" = "截取全屏";
-/* F20 alert body when Carbon registration fails for the shot hotkey */
-"hotkey.err.register_shot" = "截图热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
-/* F20 bottom hint pill in screenshot overlay */
-"shot.hint" = "拖拽截取区域 · 点击截取窗口 · ⏎ 全屏 · Esc 取消";
-/* F20 alert title when writing the file fails */
-"alert.shot_save_failed_title" = "截图没能保存";
-/* F20 alert body; args = directory path, error */
-"alert.shot_save_failed_body" = "写入 %1$@ 失败:%2$@\n图还在剪贴板和托盘里。";
-/* F20 rare failure when CGImageDestination cannot encode the shot */
-"error.shot_encode_failed" = "图像编码失败。";
-/* F24 mini-toolbar button: turn current selection into a full screenshot product (clipboard+tray+save), overlay stays */
-"minitoolbar.shoot" = "截图";
-/* F21 tray +n badge tooltip */
-"tray.expand" = "展开全部";
-/* F21 tray expanded-list collapse button */
-"tray.collapse" = "收起";
-/* F21 tray card action tooltip (not yet saved) */
-"tray.save" = "保存";
-/* F21 tray card action tooltip (already saved) */
-"tray.reveal" = "在 Finder 中显示";
-/* F21 tray card × tooltip */
-"tray.remove" = "移除(文件不动)";
-/* F22 tray card ✏️ tooltip: open annotation editor */
-"tray.annotate" = "标注";
-/* F21 tray card context menu */
-"tray.menu.copy_one" = "复制这个文件";
-/* F21 tray card context menu; %d = item count */
-"tray.menu.copy_all" = "复制全部 %d 个文件";
-/* F21 tray card context menu */
-"tray.menu.reveal_all" = "在 Finder 中显示全部";
-/* F21 tray card context menu; does not delete saved files */
-"tray.menu.close_one" = "关闭这个缩略图";
-/* F21 tray card context menu; does not delete saved files */
-"tray.menu.close_all" = "全部关闭";
+/* a11y label when armed */
+"confirmopen.a11y_armed" = "确认在浏览器中打开";
+/* a11y label idle */
+"confirmopen.a11y_idle" = "在浏览器中打开";
+/* armed state label */
+"confirmopen.confirm" = "确认打开";
+"confirmopen.help_armed" = "再点一次：打开并退出圈选";
+/* a11y label for detail panel browser back button (‹) */
+"detail.back" = "后退";
+/* a11y label for detail panel close button (×) */
+"detail.close" = "关闭详情";
+/* a11y label for detail panel browser forward button (›) */
+"detail.forward" = "前进";
+/* S5 editor ask field accessibility label */
+"editor.ai.ask" = "提问";
+"editor.ai.placeholder" = "对这张图提问…";
+/* S5 editor ask field send button */
+"editor.ai.send" = "发送";
+/* S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode */
+"editor.ai.translate" = "翻译整图";
+"editor.close_body" = "选择「保存」会立即导出图片；选择「暂不保存」也会保留标注草稿，下次可从预览继续编辑。";
+"editor.close_discard" = "暂不保存";
+/* F22 dirty-close alert button */
+"editor.close_save" = "保存";
+"editor.close_title" = "要保存当前标注吗？";
+/* F22 bottom bar tooltip */
+"editor.copy" = "复制";
+/* F22 bottom bar button when cropRect set */
+"editor.crop_reset" = "取消裁剪";
+/* F22 toolbar primary button: flatten+persist+close (spec S4) */
+"editor.done" = "完成";
+/* F22 floating drag-out handle (grip icon drawn separately) */
+"editor.drag_me" = "拖我";
+"editor.drag_me_help" = "拖到聊天窗口或文件夹直接发送图片";
+/* Editor panel collapse tooltip */
+"editor.panel.collapse" = "收起搜索面板";
+"editor.panel.expand" = "展开搜索与工具面板";
+"editor.panel.idle_caption" = "点上方工具或直接输入问题，标注内容会一并发送；操作前不会上传图片。";
+"editor.panel.idle_title" = "搜图、翻译或直接提问";
+"editor.panel.start_visual_search" = "开始识图";
+"editor.panel.title" = "搜索与工具";
+"editor.panel.toggle" = "搜索与工具";
+/* Editor panel Lens chip */
+"editor.panel.visual_search" = "识图";
+/* F23 editor bottom bar tooltip */
+"editor.pin" = "钉在屏幕上";
+/* F22 toolbar redo button */
+"editor.redo" = "重做";
+/* F22 toolbar button */
+"editor.save_as" = "另存为…";
+/* Editor Save As tooltip */
+"editor.save_as_help" = "另存为…（⌘⇧E）";
+/* F22 bottom bar tooltip */
+"editor.share" = "分享…";
+/* F22 stroke width picker tooltip */
+"editor.stroke" = "粗细";
+/* F22 toolbar style button (opens palette popover) */
+"editor.style" = "颜色与粗细";
+/* F22 inline text field placeholder */
+"editor.text_placeholder" = "输入文字…";
 /* F22 editor tool */
-"editor.tool.select" = "选择";
+"editor.tool.arrow" = "箭头";
+/* F22 editor tool: auto-increment numbered badge */
+"editor.tool.counter" = "序号";
 /* F22 editor tool */
 "editor.tool.crop" = "裁剪";
-/* F22 editor tool */
-"editor.tool.rect" = "空心框";
-/* F22 editor tool */
-"editor.tool.rect_filled" = "实心框";
 /* F22 editor tool */
 "editor.tool.ellipse" = "椭圆";
 /* F22 editor tool */
 "editor.tool.line" = "直线";
 /* F22 editor tool */
-"editor.tool.arrow" = "箭头";
-/* F22 editor tool */
-"editor.tool.text" = "文字";
-/* F22 editor tool */
 "editor.tool.mosaic" = "马赛克";
-/* F22 editor tool: dim everything except region */
-"editor.tool.spotlight" = "聚光高亮";
-/* F22 editor tool: auto-increment numbered badge */
-"editor.tool.counter" = "序号";
 /* F22 editor tool */
 "editor.tool.pen" = "画笔";
-/* F22 stroke width picker tooltip */
-"editor.stroke" = "粗细";
-/* F22 toolbar button */
-"editor.save_as" = "另存为…";
-/* F22 toolbar primary button: flatten+persist+close (spec S4) */
-"editor.done" = "完成";
-/* F22 inline text field placeholder */
-"editor.text_placeholder" = "输入文字…";
+/* F22 editor tool */
+"editor.tool.rect" = "空心框";
+/* F22 editor tool */
+"editor.tool.rect_filled" = "实心框";
+/* F22 editor tool */
+"editor.tool.select" = "选择";
+/* F22 editor tool: dim everything except region */
+"editor.tool.spotlight" = "聚光高亮";
+/* F22 editor tool */
+"editor.tool.text" = "文字";
+/* F22 toolbar undo button */
+"editor.undo" = "撤销";
+/* F22 undo action name */
+"editor.undo.add" = "添加标注";
+/* F22 undo action name */
+"editor.undo.crop" = "裁剪";
+/* F22 undo action name */
+"editor.undo.move" = "移动标注";
+/* F22 undo action name */
+"editor.undo.remove" = "删除标注";
+/* F22 undo action name */
+"editor.undo.style" = "修改样式";
+/* F22 undo action name */
+"editor.undo.text" = "编辑文字";
 /* F22 zoom-to-fit button */
 "editor.zoom_fit" = "适应";
 /* F22 floating zoom control tooltip */
 "editor.zoom_in" = "放大";
 /* F22 floating zoom control tooltip */
 "editor.zoom_out" = "缩小";
-/* F22 toolbar style button (opens palette popover) */
-"editor.style" = "颜色与粗细";
-/* F22 toolbar undo button */
-"editor.undo" = "撤销";
-/* F22 toolbar redo button */
-"editor.redo" = "重做";
-/* S5 editor ask field send button */
-"editor.ai.send" = "发送";
-/* F22 bottom bar button when cropRect set */
-"editor.crop_reset" = "取消裁剪";
-/* F22 bottom bar tooltip */
-"editor.copy" = "复制";
-/* F22 bottom bar tooltip */
-"editor.share" = "分享…";
-/* F22 floating drag-out handle (grip icon drawn separately) */
-"editor.drag_me" = "拖我";
-/* F22 undo action name */
-"editor.undo.add" = "添加标注";
-/* F22 undo action name */
-"editor.undo.remove" = "删除标注";
-/* F22 undo action name */
-"editor.undo.move" = "移动标注";
-/* F22 undo action name */
-"editor.undo.crop" = "裁剪";
-/* F22 undo action name */
-"editor.undo.text" = "编辑文字";
-/* F22 undo action name */
-"editor.undo.style" = "修改样式";
-/* F22 dirty-close alert title */
-"editor.close_title" = "标注还没保存";
-/* F22 dirty-close alert body (spec S4: discard keeps vector doc at runtime) */
-"editor.close_body" = "保存:写进文件再关。不保存:标注留着,下次从托盘点开接着改。";
-/* F22 dirty-close alert button */
-"editor.close_save" = "保存";
-/* F23 editor bottom bar tooltip */
-"editor.pin" = "钉在屏幕上";
-/* S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode */
-"editor.ai.translate" = "翻译整图";
-/* S5 editor ask field accessibility label */
-"editor.ai.ask" = "提问";
-/* S5 editor AI row ask-field placeholder */
-"editor.ai.placeholder" = "问点什么,图和问题一起发出去…";
-/* Editor inspector header */
-"editor.panel.title" = "搜索与 AI";
-/* F23 pin window × / context menu */
-"pin.close" = "关闭钉图";
-/* F23 pin context menu */
-"pin.annotate" = "标注";
-/* F23 pin context menu */
-"pin.copy" = "复制";
-/* F23 pin context menu */
-"pin.save" = "保存文件";
-/* F23 tray card 📌 tooltip */
-"tray.pin" = "钉在屏幕上";
-/* F22 dirty-close alert button */
-"editor.close_discard" = "不保存";
-/* settings tab (F20) */
-"settings.tab.screenshot" = "截图";
-/* settings section header */
-"settings.shot.section.trigger" = "截图";
-/* hotkey recorder label */
-"settings.shot.hotkey_label" = "截图热键";
-/* quick screenshot hotkey caption */
-"settings.shot.hotkey_caption" = "拖选区域、点击窗口，或按 ⏎ 截全屏。";
-/* reset button tooltip */
-"settings.shot.hotkey_reset" = "还原为 ⌘⇧X";
-/* validation when shot hotkey equals search hotkey */
-"settings.shot.hotkey_conflict" = "和圈选热键撞了,换一个。";
-/* validation when search hotkey equals shot hotkey */
-"settings.shot.hotkey_conflict_reverse" = "和截图热键撞了,换一个。";
-/* Screenshot settings section */
-"settings.shot.section.output" = "保存与剪贴板";
-/* copy screenshot toggle */
-"settings.shot.copy_toggle" = "截图后复制到剪贴板";
-/* copy screenshot caption */
-"settings.shot.copy_caption" = "拍完自动写入剪贴板，方便直接粘贴。";
-/* auto save toggle */
-"settings.shot.save_toggle" = "自动保存截图";
-/* button: reset save directory */
-"settings.shot.dir_reset" = "还原默认";
-/* button: pick save directory */
-"settings.shot.dir_choose" = "选择…";
-/* TCC folder notice */
-"settings.shot.dir_tcc_caption" = "保存到桌面、文稿或下载文件夹时，首次需要系统授权。";
-/* text field label */
-"settings.shot.template_label" = "文件名模板";
-/* filename template caption */
-"settings.shot.template_caption" = "支持 {date}（日期）和 {time}（时间），重名时自动编号。";
-/* picker label */
-"settings.shot.format_label" = "图片格式";
-/* shot format caption */
-"settings.shot.format_caption" = "窗口截图固定保存为 PNG，以保留透明圆角。";
-/* toggle */
-"settings.shot.shadow_toggle" = "窗口截图带阴影";
-/* toggle */
-"settings.shot.sound_toggle" = "快门声";
-/* Screenshot tray section */
-"settings.shot.section.tray" = "截图预览";
-/* tray corner picker */
-"settings.shot.tray_corner_label" = "出现位置";
-/* picker option */
-"settings.shot.tray_bottom_left" = "左下角";
-/* picker option */
-"settings.shot.tray_bottom_right" = "右下角";
-/* tray auto dismiss toggle */
-"settings.shot.tray_dismiss_toggle" = "自动收起预览";
-/* picker label */
-"settings.shot.tray_dismiss_seconds" = "收起延时";
-/* picker option: seconds */
-"settings.shot.tray_seconds" = "%d 秒";
-/* picker option: minutes (auto-dismiss long durations) */
-"settings.shot.tray_minutes" = "%d 分钟";
-/* tray auto dismiss caption */
-"settings.shot.tray_dismiss_caption" = "自动收起不会删除图片；鼠标悬停时暂停计时。";
-/* settings window title */
-"settings.window_title" = "Ringgo 设置";
-/* settings tab */
-"settings.tab.general" = "通用";
-/* settings tab + appearance section header */
-"settings.tab.appearance" = "外观";
-/* settings tab + search section header */
-"settings.tab.search" = "搜索";
-/* settings tab */
-"settings.tab.permissions" = "权限";
-/* settings tab */
-"settings.tab.about" = "关于";
-/* section header above main hotkey */
-"settings.general.section.capture" = "圈选";
-/* General settings section */
-"settings.general.section.more_triggers" = "其他唤起方式";
-/* section header */
-"settings.general.section.launch" = "启动";
-/* charge trigger toggle */
-"settings.charge.toggle" = "长按 ⌘⇧ 唤起";
-/* charge trigger caption */
-"settings.charge.caption" = "按住 ⌘⇧ 约 0.25 秒即可唤起，提前松开取消。";
-/* toggle */
-"settings.double_shift.toggle" = "双击 Shift 唤起";
-/* double shift caption */
-"settings.double_shift.caption" = "需要「辅助功能」权限，开启时再申请。";
-/* warning row */
-"settings.double_shift.no_ax" = "尚未授予辅助功能权限";
-/* multitouch toggle */
-"settings.multitouch.toggle" = "三指轻点两下触控板（实验性）";
-/* multitouch caption */
-"settings.multitouch.caption" = "在触控板上三指轻点两下唤起，可能与系统三指手势冲突。";
-/* status row, %d = count */
-"settings.multitouch.connected" = "已连接 %d 个触控板";
-/* status row */
-"settings.multitouch.sleeping" = "睡眠中，唤醒后自动重连";
-/* toggle */
-"settings.launch_at_login.toggle" = "登录时启动 Ringgo";
-/* launch at login caption */
-"settings.launch_at_login.caption" = "开机自动启动，常驻菜单栏。";
-/* appearance option */
-"appearance.system" = "跟随系统";
-/* appearance option */
-"appearance.dark" = "深色";
-/* appearance option */
-"appearance.light" = "浅色";
-/* toggle */
-"settings.reduce_effects.toggle" = "减弱动态效果";
-/* reduce effects caption */
-"settings.reduce_effects.caption" = "关闭光晕与涟漪动画，面板改为淡入淡出。";
-/* labeled content */
-"settings.search.default_engine" = "默认引擎";
-/* caption */
-"settings.search.engine_caption" = "目前支持 Google，更多引擎仍在计划中。";
-/* section header */
-"settings.search.ocr_section" = "文字识别";
-/* labeled content */
-"settings.search.ocr_language" = "OCR 语言";
-/* labeled content value */
-"settings.search.ocr_auto" = "自动检测";
-/* caption */
-"settings.search.ocr_caption" = "由 Apple Vision 在本机识别，支持中、英、日、韩等语言。";
-/* section header (noun) */
-"settings.search.translation_section" = "翻译";
-/* picker label */
-"settings.search.translate_to" = "翻译成";
-/* picker option, %@ = system language name */
-"settings.search.follow_system" = "跟随系统（%@）";
-/* caption */
-"settings.search.translation_caption" = "圈选文字或图片后的翻译目标；与圈选工具条保持同步。整屏翻译需要 macOS 15 或更高版本。";
-/* section header */
-"settings.perm.screen_section" = "屏幕录制";
-/* permission row title */
-"settings.perm.screen_title" = "屏幕录制";
-/* screen recording permission description */
-"settings.perm.screen_detail" = "用于圈选、截图和录屏，画面仅在需要时于本机读取，不会自动上传。";
-/* hint row */
-"settings.perm.screen_restart_hint" = "允许后需要重新启动 Ringgo 才会生效。";
-/* section header */
-"settings.perm.ax_section" = "辅助功能";
-/* permission row title */
-"settings.perm.ax_title" = "辅助功能";
-/* permission row detail */
-"settings.perm.ax_detail" = "仅「双击 Shift 唤起」需要；主热键与蓄力唤起不需要。";
-/* version fallback */
-"settings.about.dev_build" = "开发构建";
-/* %@ = version string */
-"settings.about.version" = "版本 %@";
-/* button */
-"settings.about.show_welcome" = "查看欢迎引导";
-/* window title + hero heading */
-"welcome.title" = "欢迎使用 Ringgo";
-/* hero subtitle */
-"welcome.subtitle" = "圈选屏幕上的任何内容，立即搜索。";
-/* feature row title */
-"welcome.feature.circle.title" = "随手一圈";
-/* feature row detail */
-"welcome.feature.circle.detail" = "画个圈、划一下或轻点，选中屏幕上的文字与图片。";
-/* feature row title */
-"welcome.feature.search.title" = "即刻搜索";
-/* feature row detail */
-"welcome.feature.search.detail" = "结果在悬浮面板里展开，不打断手头的工作。";
-/* feature row title */
-"welcome.feature.more.title" = "翻译与更多";
-/* feature row detail */
-"welcome.feature.more.detail" = "选中即译、内容可视化与图片编辑，都在圈选里完成。";
-/* button */
-"welcome.continue" = "继续";
-/* step heading */
-"welcome.setup.title" = "完成设置";
-/* step subtitle */
-"welcome.setup.subtitle" = "授权屏幕录制，再确认两项常用偏好。";
-/* button */
-"welcome.back" = "返回";
-/* button */
-"welcome.get_started" = "开始使用";
-/* card title */
-"welcome.perm.title" = "屏幕录制权限";
-/* card detail */
-"welcome.perm.detail" = "只在你主动唤起时截一帧；只有按下「开始录制」才会录屏。都不会自动上传。";
-/* button */
-"welcome.perm.authorize" = "授权…";
-/* hint row */
-"welcome.perm.restart_hint" = "在系统设置中允许后，需要重新启动 Ringgo 才会生效。";
-/* button (with ellipsis) */
-"welcome.open_system_settings" = "打开系统设置…";
-/* button (short) */
-"welcome.restart" = "重新启动";
-/* row title */
-"welcome.hotkey.title" = "唤起热键";
-/* row caption */
-"welcome.hotkey.caption" = "稍后可在「设置 → 通用」中修改。";
-/* toggle */
-"welcome.launch_at_login" = "登录时自动启动 Ringgo";
-/* labeled content + a11y label */
-"hotkey.label" = "圈选热键";
-/* button help while recording */
-"hotkey.help_recording" = "按 Esc 取消录制";
-/* button help idle */
-"hotkey.help_idle" = "点按以更改快捷键";
-/* a11y value while recording */
-"hotkey.recording" = "正在录制";
-/* a11y hint while recording */
-"hotkey.hint_recording" = "按下新的组合键";
-/* a11y hint idle */
-"hotkey.hint_idle" = "按下以录制新快捷键";
-/* reset button help; keep ⌘⇧S symbols */
-"hotkey.reset_help" = "还原为 ⌘⇧S";
-/* recorder placeholder */
-"hotkey.enter_new" = "输入新快捷键…";
-/* helper text */
-"hotkey.helper_recording" = "按下新的组合键；Esc 取消。";
-/* circle hotkey caption */
-"hotkey.helper_idle" = "在任意应用里按下，直接圈选屏幕上的文字或图片。";
-/* validation */
-"hotkey.need_modifier" = "全局热键需包含至少一个修饰键（⌘⌥⌃⇧）。";
-/* keycap name for space */
-"key.space" = "空格";
-/* keycap name for unknown key code, %d = code */
-"key.generic" = "键%d";
-/* search field placeholder */
-"bottombar.search_placeholder" = "搜索屏幕内容,或直接提问…";
-/* mic button help */
-"bottombar.dictation_help" = "听写(需在系统设置开启)";
-/* mic button a11y label */
-"bottombar.dictation_a11y" = "开始听写";
-/* translate button help, %@ = target language name */
-"bottombar.translate_help" = "翻译整屏(%@);悬停可切换目标语言";
-/* translate button a11y label, %@ = target language name */
-"bottombar.translate_a11y" = "翻译整屏为%@";
-/* a11y label for the mini toolbar */
-"minitoolbar.a11y" = "选区工具条";
-/* chip: switch selection type text→image */
-"minitoolbar.switch_to_image" = "改选图片";
-/* chip: switch selection type image→text */
-"minitoolbar.switch_to_text" = "改选文字";
-/* caption + a11y value when no text under selection */
-"minitoolbar.no_text" = "未识别到文字";
-/* a11y label for edit submit button */
-"minitoolbar.submit_edit_a11y" = "提交编辑指令";
-/* a11y label of a highlighted action button, %@ = button title */
-"minitoolbar.button_active" = "%@(进行中,点按退出)";
-/* F9 barcode text card: copy decoded payload */
-"barcode.copy" = "复制";
-/* F9 barcode text card: after copy (2s) */
-"barcode.copied" = "已复制";
-/* F9 barcode result card a11y label, %@ = host or decoded text */
-"barcode.card_a11y" = "二维码:%@";
-/* armed state label */
-"confirmopen.confirm" = "确认打开";
-/* button help when armed */
-"confirmopen.help_armed" = "再点一次:打开并退出圈选";
-/* a11y label when armed */
-"confirmopen.a11y_armed" = "确认在浏览器中打开";
-/* a11y label idle */
-"confirmopen.a11y_idle" = "在浏览器中打开";
-/* disabled reason for open-in-browser */
-"result.lens_bound_reason" = "Lens 结果与本面板会话绑定,外部浏览器打开会失效";
-/* disabled reason for open-in-browser */
-"result.page_not_loaded" = "页面尚未加载";
-/* a11y hint on drag strip */
-"result.drag_hint" = "拖动可移动面板";
-/* search pill placeholder in image-search mode */
-"result.add_to_search" = "添加到搜索";
-/* error card button */
-"result.login_google" = "登录 Google";
-/* lens blocked message */
-"result.blocked_403" = "Google 拒绝了匿名访问(403)。在面板里登录一次 Google 后即可正常识图。";
-/* %@ = error description */
-"result.image_search_network_failed" = "图像搜索网络连接失败：%@";
-/* a11y label for detail panel browser back button (‹) */
-"detail.back" = "后退";
-/* a11y label for detail panel browser forward button (›) */
-"detail.forward" = "前进";
-/* a11y label for detail panel close button (×) */
-"detail.close" = "关闭详情";
-/* failure message */
-"translate.no_translatable" = "所选内容没有可翻译的文字";
-/* %@ = language name */
-"translate.already_target" = "内容看起来已经是%@,换个目标语言试试";
-/* %1$@ = source lang, %2$@ = target lang */
-"translate.unsupported" = "暂不支持 %1$@ → %2$@ 的翻译";
-/* failure message */
-"translate.download_incomplete" = "模型下载未完成";
-/* window title */
-"translate.download_window_title" = "下载翻译模型";
-/* download window status */
-"translate.requesting_download" = "正在请求下载…";
-/* %@ = 'source → target' description */
-"translate.preparing_model" = "正在准备 %@ 翻译模型";
-/* internal error */
-"translate.plumbing_error" = "翻译结果缺少行标识,无法回贴原文位置";
-/* progress capsule */
-"translate.translating" = "翻译中…";
-/* progress, %1$d done, %2$d total */
-"translate.translating_progress" = "翻译中 %1$d/%2$d";
-/* %@ = 'source → target' description */
-"translate.needs_download" = "需要先下载 %@ 翻译模型";
-/* button */
-"translate.download_button" = "下载";
-/* Gemini prompt; %1$@ = target language name, %2$@ = selected text */
-"prompt.translate_text" = "将下面的文字翻译成%1$@:\n\n%2$@";
-/* Gemini prompt; %@ = selected text */
-"prompt.visualize_text" = "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n%@";
-/* Gemini prompt; %@ = target language name */
-"prompt.translate_image" = "请把这张图片里的所有文字翻译成%@,按原文的结构和顺序输出译文。";
-/* Gemini prompt */
-"prompt.visualize_image" = "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。";
-/* Gemini prompt; %@ = user instruction */
-"prompt.edit_image" = "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:%@";
-/* mode chip; %@ = target language name */
-"chip.translate" = "翻译 · %@";
-/* mode chip; keep 'Nano Banana' */
-"chip.edit" = "编辑 · Nano Banana";
 /* error card message */
 "error.image_search_failed" = "图像搜索失败,请重试。";
-/* alert title */
-"alert.hotkey_failed_title" = "热键注册失败";
-/* alert title */
-"alert.capture_failed_title" = "无法截取屏幕";
-/* alert body */
-"alert.capture_no_permission_body" = "请在「系统设置 → 隐私与安全性 → 屏幕录制」中允许 Ringgo。\n若已允许,需要重新启动 Ringgo 才会生效。";
-/* alert button (no ellipsis) */
-"alert.open_system_settings" = "打开系统设置";
-/* alert title */
-"alert.relaunch_failed_title" = "无法重新启动 Ringgo";
-/* alert body */
-"alert.relaunch_failed_body" = "系统没有启动新的 Ringgo 实例，请手动退出后重新打开应用。";
-/* login item pending approval */
-"settings.launch.requires_approval" = "已申请，请在「系统设置 → 通用 → 登录项」中允许 Ringgo。";
-/* %@ = error description */
-"settings.launch.enable_failed" = "无法开启「登录时启动」:%@";
-/* %@ = error description */
-"settings.launch.disable_failed" = "无法关闭「登录时启动」:%@";
-/* error description */
-"capture.err.no_permission" = "没有屏幕录制权限。";
-/* error description */
-"capture.err.no_display" = "找不到可用的显示器。";
-/* error description (detail appended after) */
-"capture.err.failed" = "截屏失败。";
-/* %d = status */
-"hotkey.err.register" = "热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
+/* F20 rare failure when CGImageDestination cannot encode the shot */
+"error.shot_encode_failed" = "图像编码失败。";
+/* recorder placeholder */
+"hotkey.enter_new" = "输入新快捷键…";
 /* %d = status */
 "hotkey.err.handler" = "热键事件回调安装失败(OSStatus %d)。";
 /* error */
 "hotkey.err.need_ax" = "「双击 Shift」触发需要辅助功能权限：请在「系统设置 → 隐私与安全性 → 辅助功能」中允许 Ringgo。";
-/* error */
-"multitouch.err.init_failed" = "三指触控初始化失败。";
-/* error description */
-"lens.err.encoding_failed" = "图片编码失败。";
-/* generic toggle a11y value */
-"common.on" = "开";
-/* generic toggle a11y value */
-"common.off" = "关";
+/* %d = status */
+"hotkey.err.register" = "热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
 /* F25 record hotkey registration failure */
 "hotkey.err.register_record" = "录制热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
+/* F20 alert body when Carbon registration fails for the shot hotkey */
+"hotkey.err.register_shot" = "截图热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
+/* button help idle */
+"hotkey.help_idle" = "点按以更改快捷键";
+/* button help while recording */
+"hotkey.help_recording" = "按 Esc 取消录制";
+/* circle hotkey caption */
+"hotkey.helper_idle" = "在任意应用里按下，直接圈选屏幕上的文字或图片。";
+/* helper text */
+"hotkey.helper_recording" = "按下新的组合键；Esc 取消。";
+/* a11y hint idle */
+"hotkey.hint_idle" = "按下以录制新快捷键";
+/* a11y hint while recording */
+"hotkey.hint_recording" = "按下新的组合键";
+/* labeled content + a11y label */
+"hotkey.label" = "圈选热键";
+/* validation */
+"hotkey.need_modifier" = "全局热键需包含至少一个修饰键（⌘⌥⌃⇧）。";
+/* a11y value while recording */
+"hotkey.recording" = "正在录制";
+/* reset button help; keep ⌘⇧S symbols */
+"hotkey.reset_help" = "还原为 ⌘⇧S";
+/* keycap name for unknown key code, %d = code */
+"key.generic" = "键%d";
+/* keycap name for space */
+"key.space" = "空格";
+/* error description */
+"lens.err.encoding_failed" = "图片编码失败。";
+/* selection lookup (⌥S) / translation engines */
+"lookup.a11y.panel" = "划词结果";
+/* selection lookup (⌥S) / translation engines */
+"lookup.a11y.title_help" = "单击折叠或展开,双击让这张卡填满窗口";
+/* selection lookup (⌥S) / translation engines */
+"lookup.a11y.translation" = "译文";
+/* selection lookup (⌥S) / translation engines */
+"lookup.auto_detect" = "自动检测";
+/* selection lookup (⌥S) / translation engines */
+"lookup.ax.body" = "按下划词热键时,Ringgo 要通过「辅助功能」读取你在当前 App 里选中的文字。读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n在「系统设置 › 隐私与安全性 › 辅助功能」(macOS 27 叫「设备控制和数据访问」)里打开 Ringgo,再按一次热键即可。如果列表里已经打开了却还是不行,把 Ringgo 从列表里删掉再重新加一次。";
+/* selection lookup (⌥S) / translation engines */
+"lookup.ax.cancel" = "取消";
+/* selection lookup (⌥S) / translation engines */
+"lookup.ax.circle" = "这次先圈选";
+/* selection lookup (⌥S) / translation engines */
+"lookup.ax.grant" = "打开辅助功能设置";
+/* selection lookup (⌥S) / translation engines */
+"lookup.ax.title" = "划词需要「辅助功能」权限";
+/* close button tooltip */
+"lookup.close_help" = "关闭（Esc）";
+/* selection lookup (⌥S) / translation engines */
+"lookup.copied" = "已复制";
+/* copy button tooltip */
+"lookup.copy_help" = "复制结果（⌘C）";
+/* Apple Translate download button */
+"lookup.download_model" = "下载语言包";
+/* Apple Translate download status */
+"lookup.downloading_model" = "正在下载语言包…";
+/* selection lookup (⌥S) / translation engines */
+"lookup.engine.ai_mode" = "Google AI 模式";
+/* selection lookup (⌥S) / translation engines */
+"lookup.engine.apple" = "Apple 本机翻译";
+/* selection lookup (⌥S) / translation engines */
+"lookup.engine.google" = "Google 翻译";
+/* LLM engine display name */
+"lookup.engine.llm" = "大模型（OpenAI 兼容）";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.auth" = "API Key 无效或没有权限";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.empty" = "翻译服务没有返回译文";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.hotkey_register" = "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.http" = "翻译服务返回错误(HTTP %d)";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.malformed" = "无法解析翻译服务的返回结果";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.missing_config" = "翻译引擎缺少配置:%@";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.missing_key" = "%@ 需要 API Key,请到「设置 → 划词与翻译」填写。";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.model_missing" = "需要先下载 %@ 的翻译模型";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.quota" = "请求过多或额度已用完";
+/* selection lookup (⌥S) / translation engines */
+"lookup.err.unsupported" = "暂不支持 %@ 的翻译";
+/* selection lookup (⌥S) / translation engines */
+"lookup.loading_ai_translate" = "正在请 Google AI 模式翻译…";
+/* selection lookup (⌥S) / translation engines */
+"lookup.loading_search" = "正在打开 Google…";
+/* card order option */
+"lookup.order.search_first" = "搜索在上，结果在下";
+/* card order option */
+"lookup.order.translation_first" = "结果在上，搜索在下";
+/* pin window button tooltip */
+"lookup.pin_help" = "固定窗口（⌘P）";
+/* selection lookup (⌥S) / translation engines */
+"lookup.prompt.ai_translate" = "将下面的文字翻译成%1$@,只输出译文:\n\n%2$@";
+/* replace button tooltip */
+"lookup.replace_help" = "替换为结果";
+/* loading indicator for one-shot prompt tool */
+"lookup.running_tool" = "正在%@…";
+/* selection lookup (⌥S) / translation engines */
+"lookup.search_kind.ai_mode" = "Google AI 模式";
+/* searchCard option: no search card */
+"lookup.search_kind.none" = "不附带搜索";
+/* searchCard option: regular Google search */
+"lookup.search_kind.search" = "附带 Google 搜索";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.add_language" = "添加语言…";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.ai_mode_caption" = "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。";
+/* Apple engine caption */
+"lookup.settings.apple_caption" = "本机离线翻译。首次使用某种语言时，按卡片提示下载系统语言包即可。";
+/* Apple engine unavailable caption */
+"lookup.settings.apple_unavailable" = "Apple 本机翻译需要 macOS 15 或更高版本，当前将自动改用 Google 翻译。";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.ax_label" = "辅助功能权限";
+/* card order picker */
+"lookup.settings.card_order" = "排列顺序";
+/* lookup result box shortcuts caption */
+"lookup.settings.cards_caption" = "⌘C 复制结果，⌘P 固定窗口，Esc 关闭。";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.conflict_capture" = "和圈选热键撞了,换一个。";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.conflict_shot" = "和截图热键撞了,换一个。";
+/* copy fallback toggle */
+"lookup.settings.copy_fallback" = "无法直接取词时自动复制读取";
+/* copy fallback caption */
+"lookup.settings.copy_fallback_caption" = "在 Chrome 等应用中通过临时复制获取选中文字，读取后立即还原剪贴板。";
+/* DeepL caption */
+"lookup.settings.deepl_caption" = "以 :fx 结尾自动使用免费版，其余使用专业版。";
+/* picker for default target language */
+"lookup.settings.default_target" = "默认的目标语言";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.engine" = "引擎";
+/* Google engine caption */
+"lookup.settings.google_caption" = "留空使用免费翻译；填写后使用 Google Cloud 官方接口。";
+/* Google API key label */
+"lookup.settings.google_key" = "API Key（可选）";
+/* lookup hotkey caption */
+"lookup.settings.hotkey_caption" = "选中文字后按下，直接弹出结果框；未选中文字时进入圈选。";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.hotkey_enabled" = "启用划词热键";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.hotkey_label" = "划词热键";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.hotkey_reset" = "还原为 ⌥S";
+/* LLM engine caption */
+"lookup.settings.llm_caption" = "兼容 OpenAI 接口（如 OpenAI、DeepSeek、Ollama）。可用 {text} 和 {target_language}；填好后「解释 / 总结 / 润色」等一次性工具也会直接用它出字。";
+/* LLM key label */
+"lookup.settings.llm_key" = "API Key（本地模型可留空）";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.llm_model" = "模型";
+/* LLM translation prompt header */
+"lookup.settings.llm_prompt" = "翻译指令";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.move_up" = "上移";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.primary" = "首选";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.read_caption" = "选中的文字是这些语言时不翻译,只显示搜索;其他语言会在上方多一张翻译卡。";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.read_languages" = "我能读的语言";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.remove" = "移除";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.reset_prompt" = "恢复默认";
+/* picker for optional bottom Google search card */
+"lookup.settings.search_card" = "底部搜索";
+/* lookup result box section */
+"lookup.settings.section.cards" = "结果框";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.section.engine" = "翻译引擎";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.section.languages" = "语言";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.section.trigger" = "划词";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.target" = "翻译成";
+/* selection lookup (⌥S) / translation engines */
+"lookup.settings.target_follow" = "我能读的第一种语言(%@)";
+/* header for whitelist of languages to auto-translate */
+"lookup.settings.translate_languages" = "需要翻译的语言";
+/* caption under languages to translate */
+"lookup.settings.translate_languages_caption" = "选中这些语言的文字时，自动显示翻译结果。";
+/* empty state for translate languages */
+"lookup.settings.translate_languages_empty" = "未添加语言；划词时不会自动翻译，可随时在结果框里手动点「翻译」。";
+/* tool strip search toggle tooltip */
+"lookup.toggle_search_help" = "显示或隐藏 Google 搜索";
+/* selection lookup (⌥S) / translation engines */
+"lookup.translating" = "正在用 %@ 翻译…";
+/* Menu bar primary action */
+"menu.capture_now" = "圈选屏幕";
+/* menu bar action for translating selected text */
+"menu.lookup_selection" = "划词翻译";
+/* menu bar warning item */
+"menu.needs_screen_permission" = "需要屏幕录制权限…";
+/* Menu bar open folder */
+"menu.open_screenshots_folder" = "打开截图文件夹…";
+/* menu bar item */
+"menu.quit" = "退出 Ringgo";
 /* F25 menu bar item */
 "menu.record" = "录制屏幕…";
 /* F25 menu bar item while recording */
 "menu.record_stop" = "停止录制";
-/* F25 control bar × tooltip */
-"record.cancel" = "取消(Esc)";
+/* menu bar item */
+"menu.settings" = "设置…";
+/* F20 menu bar item: capture current screen directly */
+"menu.shot_fullscreen" = "截取全屏";
+/* Menu bar shot action */
+"menu.shot_now" = "快速截图";
+/* menu bar item */
+"menu.welcome_guide" = "欢迎引导…";
+/* a11y label for the mini toolbar */
+"minitoolbar.a11y" = "选区工具条";
+"minitoolbar.button_active" = "%@（进行中，点按退出）";
+/* Mini toolbar overflow menu */
+"minitoolbar.more_tools" = "更多工具";
+/* caption + a11y value when no text under selection */
+"minitoolbar.no_text" = "未识别到文字";
+/* F24 mini-toolbar button: turn current selection into a full screenshot product (clipboard+tray+save), overlay stays */
+"minitoolbar.shoot" = "截图";
+"minitoolbar.shoot_help" = "在标注编辑器中打开";
+/* a11y label for edit submit button */
+"minitoolbar.submit_edit_a11y" = "提交编辑指令";
+/* chip: switch selection type text→image */
+"minitoolbar.switch_to_image" = "改选图片";
+"minitoolbar.switch_to_image_help" = "还原原始框选范围，改为搜图";
+/* chip: switch selection type image→text */
+"minitoolbar.switch_to_text" = "改选文字";
+"minitoolbar.switch_to_text_help" = "识别框内文字并切换为文字选区";
+/* error */
+"multitouch.err.init_failed" = "三指触控初始化失败。";
+"overlay.copied_image" = "已复制图片";
+"overlay.copied_text" = "已复制文字";
+/* F23 pin context menu */
+"pin.annotate" = "标注";
+/* F23 pin window × / context menu */
+"pin.close" = "关闭钉图";
+/* F23 pin context menu */
+"pin.copy" = "复制";
+/* F23 pin context menu */
+"pin.save" = "保存文件";
+/* Gemini prompt; %@ = user instruction */
+"prompt.edit_image" = "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:%@";
+/* Gemini prompt; %@ = target language name */
+"prompt.translate_image" = "请把这张图片里的所有文字翻译成%@,按原文的结构和顺序输出译文。";
+/* Gemini prompt; %1$@ = target language name, %2$@ = selected text */
+"prompt.translate_text" = "将下面的文字翻译成%1$@:\n\n%2$@";
+/* Gemini prompt */
+"prompt.visualize_image" = "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。";
+/* Gemini prompt; %@ = selected text */
+"prompt.visualize_text" = "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n%@";
+"record.cancel" = "取消（Esc）";
 /* F25 control bar / settings toggle */
 "record.cursor" = "显示光标";
 /* F25 control bar trash tooltip */
@@ -556,8 +491,7 @@
 "record.finishing_video" = "正在保存视频…";
 /* F25 format segment (short) */
 "record.format.live" = "实况";
-/* F25 Live segment tooltip */
-"record.format.live_help" = "实况照片:建议录 3 秒左右,关键帧取正中间";
+"record.format.live_help" = "实况照片：建议录 3 秒左右，关键帧取正中间";
 /* F25 format segment / settings section */
 "record.format.video" = "视频";
 /* F25 selection overlay hint pill */
@@ -580,24 +514,114 @@
 "record.resume" = "继续";
 /* F25 control bar primary button */
 "record.start" = "开始录制";
-/* F25 control bar tooltip */
-"record.start_help" = "开始录制(⏎)";
+"record.start_help" = "开始录制（⏎）";
 /* F25 menu bar status item tooltip */
 "record.status_tooltip" = "正在录制 · 点一下停止";
 /* F25 control bar / status item */
 "record.stop" = "停止";
 /* F25 control bar tooltip */
 "record.stop_help" = "停止录制(再按一次录制快捷键也行)";
+/* Recording stop dynamic tooltip */
+"record.stop_help_dynamic" = "停止录制（也可按 %@ 或点状态栏）";
 /* F25 control bar toggle */
 "record.system_audio" = "系统声音";
-/* hotkey recorder conflict */
-"settings.hotkey_conflict_record" = "和录制热键撞了,换一个。";
+/* search pill placeholder in image-search mode */
+"result.add_to_search" = "添加到搜索";
+/* lens blocked message */
+"result.blocked_403" = "Google 拒绝了匿名访问(403)。在面板里登录一次 Google 后即可正常识图。";
+/* Clear mode chip button */
+"result.clear_mode_chip" = "退出当前工具模式";
+/* Result sheet collapse a11y */
+"result.collapse_a11y" = "收起面板";
+/* Result sheet collapse tooltip */
+"result.collapse_help" = "收起面板（保留圈选）";
+/* a11y hint on drag strip */
+"result.drag_hint" = "拖动可移动面板";
+/* %@ = error description */
+"result.image_search_network_failed" = "图像搜索网络连接失败：%@";
+/* disabled reason for open-in-browser */
+"result.lens_bound_reason" = "Lens 结果与本面板会话绑定,外部浏览器打开会失效";
+/* error card button */
+"result.login_google" = "登录 Google";
+/* disabled reason for open-in-browser */
+"result.page_not_loaded" = "页面尚未加载";
+/* contextual AI Mode ask bar placeholder for image selection */
+"selection_ask.placeholder_image" = "对这张图提问…";
+/* contextual AI Mode ask bar placeholder for text selection */
+"selection_ask.placeholder_text" = "对这段文字提问…";
+/* contextual AI Mode ask bar submit accessibility label */
+"selection_ask.submit_a11y" = "发送提问";
+"selection_ask.submit_help" = "发送提问（⏎）";
+/* version fallback */
+"settings.about.dev_build" = "开发构建";
+/* button */
+"settings.about.show_welcome" = "查看欢迎引导";
+/* %@ = version string */
+"settings.about.version" = "版本 %@";
+/* charge trigger caption */
+"settings.charge.caption" = "按住 ⌘⇧ 约 0.25 秒即可唤起，提前松开取消。";
+/* charge trigger toggle */
+"settings.charge.toggle" = "长按 ⌘⇧ 唤起";
+/* double shift caption */
+"settings.double_shift.caption" = "需要「辅助功能」权限，开启时再申请。";
+/* warning row */
+"settings.double_shift.no_ax" = "尚未授予辅助功能权限";
+/* toggle */
+"settings.double_shift.toggle" = "双击 Shift 唤起";
+/* section header above main hotkey */
+"settings.general.section.capture" = "圈选";
+/* General settings section */
+"settings.general.section.hotkeys" = "快捷键";
+/* section header */
+"settings.general.section.launch" = "启动";
+/* General settings section */
+"settings.general.section.more_triggers" = "其他唤起方式";
+"settings.hotkey_conflict_lookup" = "与划词热键重复，请更换。";
+"settings.hotkey_conflict_record" = "与录屏热键重复，请更换。";
+/* %@ = error description */
+"settings.launch.disable_failed" = "无法关闭「登录时启动」:%@";
+/* %@ = error description */
+"settings.launch.enable_failed" = "无法开启「登录时启动」:%@";
+/* login item pending approval */
+"settings.launch.requires_approval" = "已申请，请在「系统设置 → 通用 → 登录项」中允许 Ringgo。";
+/* launch at login caption */
+"settings.launch_at_login.caption" = "开机自动启动，常驻菜单栏。";
+/* toggle */
+"settings.launch_at_login.toggle" = "登录时启动 Ringgo";
+/* multitouch caption */
+"settings.multitouch.caption" = "在触控板上三指轻点两下唤起，可能与系统三指手势冲突。";
+/* status row, %d = count */
+"settings.multitouch.connected" = "已连接 %d 个触控板";
+/* status row */
+"settings.multitouch.sleeping" = "睡眠中，唤醒后自动重连";
+/* multitouch toggle */
+"settings.multitouch.toggle" = "三指轻点两下触控板（实验性）";
+/* permission row detail */
+"settings.perm.ax_detail" = "仅「双击 Shift 唤起」需要；主热键与蓄力唤起不需要。";
+/* accessibility permission description */
+"settings.perm.ax_detail_unified" = "用于划词翻译和双击 Shift 唤起；使用圈选热键不需要此权限。";
+/* section header */
+"settings.perm.ax_section" = "辅助功能";
+/* permission row title */
+"settings.perm.ax_title" = "辅助功能";
+"settings.perm.mic_detail" = "用于语音提问和录屏收音，只在你按下麦克风时启用。";
+"settings.perm.mic_title" = "麦克风";
+/* screen recording permission description */
+"settings.perm.screen_detail" = "用于圈选、截图和录屏，画面仅在需要时于本机读取，不会自动上传。";
+/* hint row */
+"settings.perm.screen_restart_hint" = "允许后需要重新启动 Ringgo 才会生效。";
+/* section header */
+"settings.perm.screen_section" = "屏幕录制";
+/* permission row title */
+"settings.perm.screen_title" = "屏幕录制";
+/* pointer shake caption */
+"settings.pointer_shake.caption" = "指着目标快速晃动鼠标即可就地圈选，不影响系统自带的「晃动指针定位」。";
+/* toggle */
+"settings.pointer_shake.toggle" = "晃动指针唤起";
 /* video codec caption */
 "settings.record.codec_caption" = "H.264 兼容性最好；HEVC 文件更小，支持 5K 原分辨率录制。";
-/* F25 codec segment */
-"settings.record.codec_h264" = "H.264(兼容)";
-/* F25 codec segment */
-"settings.record.codec_hevc" = "HEVC(更小)";
+"settings.record.codec_h264" = "H.264（兼容）";
+"settings.record.codec_hevc" = "HEVC（更小）";
 /* F25 settings */
 "settings.record.codec_label" = "编码";
 /* F25 settings */
@@ -606,10 +630,8 @@
 "settings.record.gif_caption" = "自动合并静止帧以减小体积（GIF 不含声音）。";
 /* F25 settings */
 "settings.record.gif_scale_label" = "尺寸";
-/* F25 GIF scale segment */
-"settings.record.gif_scale_retina" = "高清(2x)";
-/* F25 GIF scale segment */
-"settings.record.gif_scale_standard" = "标准(1x)";
+"settings.record.gif_scale_retina" = "高清（2x）";
+"settings.record.gif_scale_standard" = "标准（1x）";
 /* recording hotkey caption */
 "settings.record.hotkey_caption" = "框选区域后开始录制，再按一次停止。";
 /* recording hotkey row label */
@@ -636,339 +658,312 @@
 "settings.record.section.live" = "实况照片";
 /* Recording settings section */
 "settings.record.section.trigger" = "录屏";
-/* settings sidebar item 5 */
-"settings.tab.recording" = "录屏";
-/* F25 tray action for Live Photo saved only to Photos */
-"tray.open_photos" = "在「照片」中查看";
-/* F25 tray action / context menu for recordings */
-"tray.preview" = "预览";
-/* menu bar action for translating selected text */
-"menu.lookup_selection" = "划词翻译";
-/* Menu bar open folder */
-"menu.open_screenshots_folder" = "打开截图文件夹…";
-/* settings sidebar item 1 */
-"settings.tab.general_hotkeys" = "通用";
-/* settings sidebar item 3 */
-"settings.tab.tools" = "工具";
-/* Settings tab 3 */
-"settings.tab.selection_translate" = "划词与翻译";
-/* settings sidebar item 4 */
-"settings.tab.screenshot_tray" = "截图";
-/* Settings tab 6 */
-"settings.tab.appearance_permissions" = "外观与权限";
-/* General settings section */
-"settings.general.section.hotkeys" = "快捷键";
-/* Settings editor section */
-"settings.shot.section.editor" = "标注编辑器";
-/* editor side panel toggle */
-"settings.shot.editor_panel_toggle" = "打开编辑器时默认展开右侧面板";
+/* reduce effects caption */
+"settings.reduce_effects.caption" = "关闭光晕与涟漪动画，面板改为淡入淡出。";
+/* toggle */
+"settings.reduce_effects.toggle" = "减弱动态效果";
+/* right-click exit caption */
+"settings.right_click_exit.caption" = "圈选、截图或录屏时，点右键直接退出（与 Esc 相同）。";
+/* toggle */
+"settings.right_click_exit.toggle" = "右键退出";
+/* labeled content */
+"settings.search.default_engine" = "默认引擎";
+/* caption */
+"settings.search.engine_caption" = "目前支持 Google，更多引擎仍在计划中。";
+/* picker option, %@ = system language name */
+"settings.search.follow_system" = "跟随系统（%@）";
+/* labeled content value */
+"settings.search.ocr_auto" = "自动检测";
+/* caption */
+"settings.search.ocr_caption" = "由 Apple Vision 在本机识别，支持中、英、日、韩等语言。";
+/* labeled content */
+"settings.search.ocr_language" = "OCR 语言";
+/* section header */
+"settings.search.ocr_section" = "文字识别";
+/* picker label */
+"settings.search.translate_to" = "翻译成";
+/* caption */
+"settings.search.translation_caption" = "圈选文字或图片后的翻译目标；与圈选工具条保持同步。整屏翻译需要 macOS 15 或更高版本。";
+/* section header (noun) */
+"settings.search.translation_section" = "翻译";
+/* copy screenshot caption */
+"settings.shot.copy_caption" = "拍完自动写入剪贴板，方便直接粘贴。";
+/* copy screenshot toggle */
+"settings.shot.copy_toggle" = "截图后复制到剪贴板";
+/* button: pick save directory */
+"settings.shot.dir_choose" = "选择…";
+/* button: reset save directory */
+"settings.shot.dir_reset" = "还原默认";
+/* TCC folder notice */
+"settings.shot.dir_tcc_caption" = "保存到桌面、文稿或下载文件夹时，首次需要系统授权。";
 /* editor side panel caption */
 "settings.shot.editor_panel_caption" = "在标注编辑器右侧同步显示搜索与工具面板，可随时折叠。";
-/* accessibility permission description */
-"settings.perm.ax_detail_unified" = "用于划词翻译和双击 Shift 唤起；使用圈选热键不需要此权限。";
-/* tools settings target picker */
-"settings.tools.kind_label" = "类型";
-/* tools target text */
-"settings.tools.kind_text" = "文字";
-/* tools target image */
-"settings.tools.kind_image" = "图片";
-/* tools text caption */
-"settings.tools.caption_text" = "选中文字后可用。支持 {selection}（选中文字）和 {target_language}（目标语言）。";
-/* tools image caption */
-"settings.tools.caption_image" = "选中图片或在标注编辑器中可用。";
-/* Tools built-in section */
-"settings.tools.section_builtin" = "内置工具";
-/* custom tools section header */
-"settings.tools.section_custom" = "自定义工具";
-/* empty custom tools caption */
-"settings.tools.empty_custom" = "暂无自定义工具。可新建常用指令（如解释、总结、润色），或复制内置工具修改。";
+/* editor side panel toggle */
+"settings.shot.editor_panel_toggle" = "打开编辑器时默认展开右侧面板";
+/* shot format caption */
+"settings.shot.format_caption" = "窗口截图固定保存为 PNG，以保留透明圆角。";
+/* picker label */
+"settings.shot.format_label" = "图片格式";
+/* quick screenshot hotkey caption */
+"settings.shot.hotkey_caption" = "拖选区域、点击窗口，或按 ⏎ 截全屏。";
+"settings.shot.hotkey_conflict" = "与圈选热键重复，请更换。";
+"settings.shot.hotkey_conflict_reverse" = "与截图热键重复，请更换。";
+/* hotkey recorder label */
+"settings.shot.hotkey_label" = "截图热键";
+/* reset button tooltip */
+"settings.shot.hotkey_reset" = "还原为 ⌘⇧X";
+/* auto save toggle */
+"settings.shot.save_toggle" = "自动保存截图";
+/* Settings editor section */
+"settings.shot.section.editor" = "标注编辑器";
+/* Screenshot settings section */
+"settings.shot.section.output" = "保存与剪贴板";
+/* Screenshot tray section */
+"settings.shot.section.tray" = "截图预览";
+/* settings section header */
+"settings.shot.section.trigger" = "截图";
+/* toggle */
+"settings.shot.shadow_toggle" = "窗口截图带阴影";
+/* toggle */
+"settings.shot.sound_toggle" = "快门声";
+/* filename template caption */
+"settings.shot.template_caption" = "支持 {date}（日期）和 {time}（时间），重名时自动编号。";
+/* text field label */
+"settings.shot.template_label" = "文件名模板";
+/* picker option */
+"settings.shot.tray_bottom_left" = "左下角";
+/* picker option */
+"settings.shot.tray_bottom_right" = "右下角";
+/* tray corner picker */
+"settings.shot.tray_corner_label" = "出现位置";
+/* tray auto dismiss caption */
+"settings.shot.tray_dismiss_caption" = "自动收起不会删除图片；鼠标悬停时暂停计时。";
+/* picker label */
+"settings.shot.tray_dismiss_seconds" = "收起延时";
+/* tray auto dismiss toggle */
+"settings.shot.tray_dismiss_toggle" = "自动收起预览";
+/* picker option: minutes (auto-dismiss long durations) */
+"settings.shot.tray_minutes" = "%d 分钟";
+/* picker option: seconds */
+"settings.shot.tray_seconds" = "%d 秒";
+/* settings tab */
+"settings.tab.about" = "关于";
+/* settings tab + appearance section header */
+"settings.tab.appearance" = "外观";
+/* Settings tab 6 */
+"settings.tab.appearance_permissions" = "外观与权限";
+/* settings tab */
+"settings.tab.general" = "通用";
+/* settings sidebar item 1 */
+"settings.tab.general_hotkeys" = "通用";
+/* settings tab */
+"settings.tab.permissions" = "权限";
+/* settings sidebar item 5 */
+"settings.tab.recording" = "录屏";
+/* settings tab (F20) */
+"settings.tab.screenshot" = "截图";
+/* settings sidebar item 4 */
+"settings.tab.screenshot_tray" = "截图";
+/* settings tab + search section header */
+"settings.tab.search" = "搜索";
+/* Settings tab 3 */
+"settings.tab.selection_translate" = "划词与翻译";
+/* settings sidebar item 3 */
+"settings.tab.tools" = "工具";
 /* Tools add button */
 "settings.tools.add_custom" = "新建自定义工具…";
 /* Tools built-in badge */
 "settings.tools.builtin_badge" = "内置";
-/* model picker tooltip */
-"settings.tools.model_help" = "模型选择";
-/* pin tool tooltip */
-"settings.tools.pin_help" = "常驻工具条（关闭后收进 ⋯ 菜单）";
-/* Tools duplicate menu item */
-"settings.tools.duplicate" = "复制为自定义工具";
+/* tools image caption */
+"settings.tools.caption_image" = "选中图片或在标注编辑器中可用。";
+/* tools text caption */
+"settings.tools.caption_text" = "选中文字后可用。支持 {selection}（选中文字）和 {target_language}（目标语言）。";
 /* Tools delete menu item */
 "settings.tools.delete" = "删除";
-/* Tool editor new title */
-"settings.tools.new_title" = "新建自定义工具";
+/* Tools duplicate menu item */
+"settings.tools.duplicate" = "复制为自定义工具";
 /* Tool editor edit title */
 "settings.tools.edit_title" = "编辑自定义工具";
-/* Tool editor name */
-"settings.tools.name_label" = "名称";
+/* empty custom tools caption */
+"settings.tools.empty_custom" = "暂无自定义工具。可新建常用指令（如解释、总结、润色），或复制内置工具修改。";
 /* Tool editor icon */
 "settings.tools.icon_label" = "图标";
+/* tools target image */
+"settings.tools.kind_image" = "图片";
+/* tools settings target picker */
+"settings.tools.kind_label" = "类型";
+/* tools target text */
+"settings.tools.kind_text" = "文字";
+"settings.tools.model_help" = "AI Mode 模型";
 /* Tool editor model */
 "settings.tools.model_label" = "AI Mode 模型";
+/* Tool editor name */
+"settings.tools.name_label" = "名称";
+/* Tool editor new title */
+"settings.tools.new_title" = "新建自定义工具";
+/* tool output style picker */
+"settings.tools.output_style_label" = "结果样式";
+"settings.tools.pin_active_help" = "已常驻工具条（点击收进 ⋯ 菜单）";
+/* pin tool tooltip */
+"settings.tools.pin_help" = "常驻工具条（关闭后收进 ⋯ 菜单）";
+"settings.tools.pin_inactive_help" = "已收进 ⋯ 菜单（点击常驻工具条）";
 /* pin tool toggle */
 "settings.tools.pin_toggle" = "常驻工具条";
-/* prompt editor label */
-"settings.tools.prompt_label" = "指令内容";
-/* prompt hint for text tools */
-"settings.tools.prompt_hint_text" = "可用变量：{selection}（选中文字）、{target_language}（目标语言）。";
 /* prompt hint for image tools */
 "settings.tools.prompt_hint_image" = "可用变量：{target_language}（目标语言）；图片会随指令一起发送。";
+/* prompt hint for text tools */
+"settings.tools.prompt_hint_text" = "可用变量：{selection}（选中文字）、{target_language}（目标语言）。";
+/* prompt editor label */
+"settings.tools.prompt_label" = "指令内容";
+/* Tools built-in section */
+"settings.tools.section_builtin" = "内置工具";
+/* custom tools section header */
+"settings.tools.section_custom" = "自定义工具";
+"settings.tools.uses_custom_llm" = "使用你填的模型";
+"settings.tools.uses_custom_llm_help" = "已在「划词与翻译」配置大模型接口，运行此工具时会直接使用你填写的模型";
+/* settings window title */
+"settings.window_title" = "Ringgo 设置";
+/* F20 bottom hint pill in screenshot overlay */
+"shot.hint" = "拖拽截取区域 · 点击截取窗口 · ⏎ 全屏 · Esc 取消";
+/* built-in text explain tool */
+"tools.builtin.explain" = "解释";
+/* built-in text polish tool */
+"tools.builtin.polish" = "润色";
+/* built-in text summarize tool */
+"tools.builtin.summarize" = "总结";
 /* Duplicated tool name suffix */
 "tools.copy_suffix" = "（副本）";
+/* AI Mode model carbon */
+"tools.model.carbon" = "4 Carbon（复杂任务）";
 /* AI Mode model default */
 "tools.model.default" = "默认（4 Hydrogen）";
 /* AI Mode model hydrogen */
 "tools.model.hydrogen" = "4 Hydrogen（日常）";
 /* AI Mode model neon */
 "tools.model.neon" = "4 Neon（深入分析）";
-/* AI Mode model carbon */
-"tools.model.carbon" = "4 Carbon（复杂任务）";
-/* built-in translate text prompt */
-"tools.template.translate_text" = "将下面的文字翻译成{target_language}，只输出译文：\n\n{selection}";
-/* Built-in text visualize template */
-"tools.template.visualize_text" = "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n{selection}";
-/* Built-in image translate template */
-"tools.template.translate_image" = "请把这张图片里的所有文字翻译成{target_language},按原文的结构和顺序输出译文。";
-/* Built-in image visualize template */
-"tools.template.visualize_image" = "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。";
-/* Built-in image edit template */
-"tools.template.edit_image" = "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:{selection}";
-/* Editor toolbar toggle */
-"editor.panel.toggle" = "搜索与 AI 面板";
-/* Editor panel collapse tooltip */
-"editor.panel.collapse" = "收起搜索面板";
-/* Editor panel expand tooltip */
-"editor.panel.expand" = "展开搜索与 AI 面板";
-/* Editor panel Lens chip */
-"editor.panel.visual_search" = "识图";
-/* Editor panel idle title */
-"editor.panel.idle_title" = "对当前画布搜图、翻译或提问";
-/* Editor panel idle caption */
-"editor.panel.idle_caption" = "点上方「识图」「翻译」「可视化」或直接输入问题时，会自动带上你刚画的红框与标注。点击前不会上传图片。";
-/* Editor panel idle primary button */
-"editor.panel.start_visual_search" = "用 Google Lens 识图";
-/* Editor Save As tooltip */
-"editor.save_as_help" = "另存为…（⌘⇧E）";
-/* Back button */
-"common.back" = "返回";
-/* Result sheet collapse tooltip */
-"result.collapse_help" = "收起面板（保留圈选）";
-/* Result sheet collapse a11y */
-"result.collapse_a11y" = "收起面板";
-/* Clear mode chip button */
-"result.clear_mode_chip" = "退出当前工具模式";
-/* Bottom toolbar promote session lang to global default */
-"bottombar.set_default_lang" = "将「%@」设为默认";
-/* Mini toolbar overflow menu */
-"minitoolbar.more_tools" = "更多工具";
-/* Recording stop dynamic tooltip */
-"record.stop_help_dynamic" = "停止录制（也可按 %@ 或点状态栏）";
-/* QR mailto action */
-"barcode.send_email" = "发邮件";
-/* QR tel action */
-"barcode.call" = "呼叫";
-/* QR wifi subtitle */
-"barcode.wifi_password_ready" = "Wi-Fi 密码";
-/* QR open wifi subtitle */
-"barcode.wifi_open" = "开放网络";
-/* QR wifi copy button */
-"barcode.copy_password" = "复制密码";
-/* QR contact fallback title */
-"barcode.contact_card" = "联系人名片";
-/* selection lookup (⌥S) / translation engines */
-"lookup.a11y.title_help" = "单击折叠或展开,双击让这张卡填满窗口";
-/* selection lookup (⌥S) / translation engines */
-"lookup.a11y.translation" = "译文";
-/* selection lookup (⌥S) / translation engines */
-"lookup.loading_search" = "正在打开 Google…";
-/* selection lookup (⌥S) / translation engines */
-"lookup.prompt.ai_translate" = "将下面的文字翻译成%1$@,只输出译文:\n\n%2$@";
-/* selection lookup (⌥S) / translation engines */
-"lookup.loading_ai_translate" = "正在请 Google AI 模式翻译…";
-/* copy button tooltip */
-"lookup.copy_help" = "复制结果（⌘C）";
-/* replace button tooltip */
-"lookup.replace_help" = "替换为结果";
-/* selection lookup (⌥S) / translation engines */
-"lookup.translating" = "正在用 %@ 翻译…";
-/* selection lookup (⌥S) / translation engines */
-"lookup.auto_detect" = "自动检测";
-/* Apple Translate download status */
-"lookup.downloading_model" = "正在下载语言包…";
-/* Apple Translate download button */
-"lookup.download_model" = "下载语言包";
-/* selection lookup (⌥S) / translation engines */
-"lookup.copied" = "已复制";
-/* selection lookup (⌥S) / translation engines */
-"lookup.ax.title" = "划词需要「辅助功能」权限";
-/* selection lookup (⌥S) / translation engines */
-"lookup.ax.body" = "按下划词热键时,Ringgo 要通过「辅助功能」读取你在当前 App 里选中的文字。读不到时会模拟一次 ⌘C,读完立即把剪贴板原样还原。只在你按热键的那一下读取,不会记录或上传。\n\n在「系统设置 › 隐私与安全性 › 辅助功能」(macOS 27 叫「设备控制和数据访问」)里打开 Ringgo,再按一次热键即可。如果列表里已经打开了却还是不行,把 Ringgo 从列表里删掉再重新加一次。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.ax.grant" = "打开辅助功能设置";
-/* selection lookup (⌥S) / translation engines */
-"lookup.ax.circle" = "这次先圈选";
-/* selection lookup (⌥S) / translation engines */
-"lookup.ax.cancel" = "取消";
-/* pin window button tooltip */
-"lookup.pin_help" = "固定窗口（⌘P）";
-/* close button tooltip */
-"lookup.close_help" = "关闭（Esc）";
-/* selection lookup (⌥S) / translation engines */
-"lookup.a11y.panel" = "划词结果";
-/* selection lookup (⌥S) / translation engines */
-"lookup.engine.apple" = "Apple 本机翻译";
-/* selection lookup (⌥S) / translation engines */
-"lookup.engine.google" = "Google 翻译";
-/* LLM engine display name */
-"lookup.engine.llm" = "大模型（OpenAI 兼容）";
-/* selection lookup (⌥S) / translation engines */
-"lookup.engine.ai_mode" = "Google AI 模式";
-/* selection lookup (⌥S) / translation engines */
-"lookup.err.missing_key" = "%@ 需要 API Key,请到「设置 → 划词与翻译」填写。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.err.missing_config" = "翻译引擎缺少配置:%@";
-/* selection lookup (⌥S) / translation engines */
-"lookup.err.auth" = "API Key 无效或没有权限";
-/* selection lookup (⌥S) / translation engines */
-"lookup.err.quota" = "请求过多或额度已用完";
-/* selection lookup (⌥S) / translation engines */
-"lookup.err.http" = "翻译服务返回错误(HTTP %d)";
-/* selection lookup (⌥S) / translation engines */
-"lookup.err.malformed" = "无法解析翻译服务的返回结果";
-/* selection lookup (⌥S) / translation engines */
-"lookup.err.empty" = "翻译服务没有返回译文";
-/* selection lookup (⌥S) / translation engines */
-"lookup.err.model_missing" = "需要先下载 %@ 的翻译模型";
-/* selection lookup (⌥S) / translation engines */
-"lookup.err.unsupported" = "暂不支持 %@ 的翻译";
-/* selection lookup (⌥S) / translation engines */
-"lookup.search_kind.ai_mode" = "Google AI 模式";
-/* searchCard option: regular Google search */
-"lookup.search_kind.search" = "附带 Google 搜索";
-/* card order option */
-"lookup.order.translation_first" = "结果在上，搜索在下";
-/* card order option */
-"lookup.order.search_first" = "搜索在上，结果在下";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.section.trigger" = "划词";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.hotkey_enabled" = "启用划词热键";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.hotkey_label" = "划词热键";
-/* lookup hotkey caption */
-"lookup.settings.hotkey_caption" = "选中文字后按下，直接弹出结果框；未选中文字时进入圈选。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.hotkey_reset" = "还原为 ⌥S";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.conflict_capture" = "和圈选热键撞了,换一个。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.conflict_shot" = "和截图热键撞了,换一个。";
-/* copy fallback toggle */
-"lookup.settings.copy_fallback" = "无法直接取词时自动复制读取";
-/* copy fallback caption */
-"lookup.settings.copy_fallback_caption" = "在 Chrome 等应用中通过临时复制获取选中文字，读取后立即还原剪贴板。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.ax_label" = "辅助功能权限";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.section.languages" = "语言";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.read_languages" = "我能读的语言";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.primary" = "首选";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.move_up" = "上移";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.remove" = "移除";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.add_language" = "添加语言…";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.read_caption" = "选中的文字是这些语言时不翻译,只显示搜索;其他语言会在上方多一张翻译卡。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.target" = "翻译成";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.target_follow" = "我能读的第一种语言(%@)";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.section.engine" = "翻译引擎";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.engine" = "引擎";
-/* Apple engine caption */
-"lookup.settings.apple_caption" = "本机离线翻译。首次使用某种语言时，按卡片提示下载系统语言包即可。";
-/* Apple engine unavailable caption */
-"lookup.settings.apple_unavailable" = "Apple 本机翻译需要 macOS 15 或更高版本，当前将自动改用 Google 翻译。";
-/* Google API key label */
-"lookup.settings.google_key" = "API Key（可选）";
-/* Google engine caption */
-"lookup.settings.google_caption" = "留空使用免费翻译；填写后使用 Google Cloud 官方接口。";
-/* DeepL caption */
-"lookup.settings.deepl_caption" = "以 :fx 结尾自动使用免费版，其余使用专业版。";
-/* LLM key label */
-"lookup.settings.llm_key" = "API Key（本地模型可留空）";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.llm_model" = "模型";
-/* LLM translation prompt header */
-"lookup.settings.llm_prompt" = "翻译指令";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.reset_prompt" = "恢复默认";
-/* LLM engine caption */
-"lookup.settings.llm_caption" = "兼容 OpenAI 接口（如 OpenAI、DeepSeek、Ollama）。可用 {text} 和 {target_language}；填好后「解释 / 总结 / 润色」等一次性工具也会直接用它出字。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.settings.ai_mode_caption" = "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。";
-/* lookup result box section */
-"lookup.settings.section.cards" = "结果框";
-/* picker for optional bottom Google search card */
-"lookup.settings.search_card" = "底部搜索";
-/* card order picker */
-"lookup.settings.card_order" = "排列顺序";
-/* lookup result box shortcuts caption */
-"lookup.settings.cards_caption" = "⌘C 复制结果，⌘P 固定窗口，Esc 关闭。";
-/* selection lookup (⌥S) / translation engines */
-"lookup.err.hotkey_register" = "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
-/* Settings hotkey conflict with selection lookup */
-"settings.hotkey_conflict_lookup" = "和划词热键撞了,换一个。";
-/* toggle */
-"settings.right_click_exit.toggle" = "右键退出";
-/* right-click exit caption */
-"settings.right_click_exit.caption" = "圈选、截图或录屏时，点右键直接退出（与 Esc 相同）。";
-/* toggle */
-"settings.pointer_shake.toggle" = "晃动指针唤起";
-/* pointer shake caption */
-"settings.pointer_shake.caption" = "指着目标快速晃动鼠标即可就地圈选，不影响系统自带的「晃动指针定位」。";
-/* picker for default target language */
-"lookup.settings.default_target" = "默认的目标语言";
-/* header for whitelist of languages to auto-translate */
-"lookup.settings.translate_languages" = "需要翻译的语言";
-/* empty state for translate languages */
-"lookup.settings.translate_languages_empty" = "未添加语言；划词时不会自动翻译，可随时在结果框里手动点「翻译」。";
-/* caption under languages to translate */
-"lookup.settings.translate_languages_caption" = "选中这些语言的文字时，自动显示翻译结果。";
-/* searchCard option: no search card */
-"lookup.search_kind.none" = "不附带搜索";
-/* tool strip search toggle tooltip */
-"lookup.toggle_search_help" = "显示或隐藏 Google 搜索";
-/* loading indicator for one-shot prompt tool */
-"lookup.running_tool" = "正在%@…";
-/* tool output style picker */
-"settings.tools.output_style_label" = "结果样式";
-/* ToolOutputStyle.oneShot label */
-"tools.output.one_shot" = "一次性结果框";
 /* ToolOutputStyle.aiMode label */
 "tools.output.ai_mode" = "AI Mode 讨论";
-/* built-in text explain tool */
-"tools.builtin.explain" = "解释";
-/* built-in text summarize tool */
-"tools.builtin.summarize" = "总结";
-/* built-in text polish tool */
-"tools.builtin.polish" = "润色";
+/* ToolOutputStyle.oneShot label */
+"tools.output.one_shot" = "一次性结果框";
+"tools.subtitle.edit_image" = "用一句话指令直接修改图片";
+"tools.subtitle.explain_text" = "直奔要点，简明解释选中内容";
+"tools.subtitle.polish_text" = "保持原意，让表达更自然清晰";
+"tools.subtitle.summarize_text" = "用 3–5 条概括核心内容";
+"tools.subtitle.translate_image" = "按原结构翻译图片中的文字";
+"tools.subtitle.translate_text" = "将选中文字译为默认目标语言";
+"tools.subtitle.visualize_image" = "将图片内容重绘为图表或新画面";
+"tools.subtitle.visualize_text" = "生成图表、流程图或配图";
+/* Built-in image edit template */
+"tools.template.edit_image" = "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:{selection}";
 /* built-in explain text prompt */
 "tools.template.explain_text" = "用{target_language}简明解释下面的内容，直奔要点，不要寒暄：\n\n{selection}";
-/* built-in summarize text prompt */
-"tools.template.summarize_text" = "用{target_language}提炼下面内容的核心要点（3–5 条以内）：\n\n{selection}";
 /* built-in polish text prompt */
 "tools.template.polish_text" = "润色下面的文字，让表达更自然清晰，保持原意并只输出修改后的正文：\n\n{selection}";
-/* contextual AI Mode ask bar placeholder for image selection */
-"selection_ask.placeholder_image" = "对这张图提问…";
-/* contextual AI Mode ask bar placeholder for text selection */
-"selection_ask.placeholder_text" = "对这段文字提问…";
-/* contextual AI Mode ask bar submit tooltip */
-"selection_ask.submit_help" = "向 AI Mode 提问（⏎）";
-/* contextual AI Mode ask bar submit accessibility label */
-"selection_ask.submit_a11y" = "发送提问";
+/* built-in summarize text prompt */
+"tools.template.summarize_text" = "用{target_language}提炼下面内容的核心要点（3–5 条以内）：\n\n{selection}";
+/* Built-in image translate template */
+"tools.template.translate_image" = "请把这张图片里的所有文字翻译成{target_language},按原文的结构和顺序输出译文。";
+/* built-in translate text prompt */
+"tools.template.translate_text" = "将下面的文字翻译成{target_language}，只输出译文：\n\n{selection}";
+/* Built-in image visualize template */
+"tools.template.visualize_image" = "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。";
+/* Built-in text visualize template */
+"tools.template.visualize_text" = "请可视化下面的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张图片:\n\n{selection}";
+/* %@ = language name */
+"translate.already_target" = "内容看起来已经是%@,换个目标语言试试";
+/* button */
+"translate.download_button" = "下载";
+/* failure message */
+"translate.download_incomplete" = "模型下载未完成";
+/* window title */
+"translate.download_window_title" = "下载翻译模型";
+/* %@ = 'source → target' description */
+"translate.needs_download" = "需要先下载 %@ 翻译模型";
+/* failure message */
+"translate.no_translatable" = "所选内容没有可翻译的文字";
+/* internal error */
+"translate.plumbing_error" = "翻译结果缺少行标识,无法回贴原文位置";
+/* %@ = 'source → target' description */
+"translate.preparing_model" = "正在准备 %@ 翻译模型";
+/* download window status */
+"translate.requesting_download" = "正在请求下载…";
+/* progress capsule */
+"translate.translating" = "翻译中…";
+/* progress, %1$d done, %2$d total */
+"translate.translating_progress" = "翻译中 %1$d/%2$d";
+/* %1$@ = source lang, %2$@ = target lang */
+"translate.unsupported" = "暂不支持 %1$@ → %2$@ 的翻译";
+/* F22 tray card ✏️ tooltip: open annotation editor */
+"tray.annotate" = "标注";
+/* F21 tray expanded-list collapse button */
+"tray.collapse" = "收起";
+/* F21 tray +n badge tooltip */
+"tray.expand" = "展开全部";
+/* F21 tray card context menu; does not delete saved files */
+"tray.menu.close_all" = "全部关闭";
+/* F21 tray card context menu; does not delete saved files */
+"tray.menu.close_one" = "关闭这个缩略图";
+/* F21 tray card context menu; %d = item count */
+"tray.menu.copy_all" = "复制全部 %d 个文件";
+/* F21 tray card context menu */
+"tray.menu.copy_one" = "复制这个文件";
+/* F21 tray card context menu */
+"tray.menu.reveal_all" = "在 Finder 中显示全部";
+/* F25 tray action for Live Photo saved only to Photos */
+"tray.open_photos" = "在「照片」中查看";
+/* F23 tray card 📌 tooltip */
+"tray.pin" = "钉在屏幕上";
+/* F25 tray action / context menu for recordings */
+"tray.preview" = "预览";
+/* F21 tray card × tooltip */
+"tray.remove" = "移除(文件不动)";
+/* F21 tray card action tooltip (already saved) */
+"tray.reveal" = "在 Finder 中显示";
+/* F21 tray card action tooltip (not yet saved) */
+"tray.save" = "保存";
+"voice.ask_a11y" = "语音提问";
+"voice.ask_help" = "语音提问（AI Mode）";
+/* button */
+"welcome.back" = "返回";
+/* button */
+"welcome.continue" = "继续";
+/* feature row detail */
+"welcome.feature.circle.detail" = "画个圈、划一下或轻点，选中屏幕上的文字与图片。";
+/* feature row title */
+"welcome.feature.circle.title" = "随手一圈";
+/* feature row detail */
+"welcome.feature.more.detail" = "选中即译、内容可视化与图片编辑，都在圈选里完成。";
+/* feature row title */
+"welcome.feature.more.title" = "翻译与更多";
+/* feature row detail */
+"welcome.feature.search.detail" = "结果在悬浮面板里展开，不打断手头的工作。";
+/* feature row title */
+"welcome.feature.search.title" = "即刻搜索";
+/* button */
+"welcome.get_started" = "开始使用";
+/* row caption */
+"welcome.hotkey.caption" = "稍后可在「设置 → 通用」中修改。";
+/* row title */
+"welcome.hotkey.title" = "唤起热键";
+/* toggle */
+"welcome.launch_at_login" = "登录时自动启动 Ringgo";
+/* button (with ellipsis) */
+"welcome.open_system_settings" = "打开系统设置…";
+/* button */
+"welcome.perm.authorize" = "授权…";
+/* card detail */
+"welcome.perm.detail" = "只在你主动唤起时截一帧；只有按下「开始录制」才会录屏。都不会自动上传。";
+/* hint row */
+"welcome.perm.restart_hint" = "在系统设置中允许后，需要重新启动 Ringgo 才会生效。";
+/* card title */
+"welcome.perm.title" = "屏幕录制权限";
+/* button (short) */
+"welcome.restart" = "重新启动";
+/* step subtitle */
+"welcome.setup.subtitle" = "授权屏幕录制，再确认两项常用偏好。";
+/* step heading */
+"welcome.setup.title" = "完成设置";
+/* hero subtitle */
+"welcome.subtitle" = "圈选屏幕上的任何内容，立即搜索。";
+/* window title + hero heading */
+"welcome.title" = "欢迎使用 Ringgo";

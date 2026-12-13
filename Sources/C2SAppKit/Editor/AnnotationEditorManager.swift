@@ -126,6 +126,7 @@ final class AnnotationEditorManager: NSObject {
             onRunImageTool: { [weak self] tool in self?.sendImageTool(itemID: item.id, tool: tool) },
             onEditImage: { [weak self] text in self?.sendImageEdit(itemID: item.id, instruction: text) },
             onAsk: { [weak self] text in self?.sendAsk(itemID: item.id, text: text) },
+            onVoiceInput: { [weak self] in self?.startVoiceInput(itemID: item.id) },
             onToggleSearchPanel: { [weak self] in self?.toggleSearchPanel(itemID: item.id) })
 
         let hosting = NSHostingView(rootView: root)
@@ -440,6 +441,7 @@ final class AnnotationEditorManager: NSObject {
         pasteboard.declareTypes([.png, .tiff], owner: nil)
         pasteboard.setData(png, forType: .png)
         if let tiff { pasteboard.setData(tiff, forType: .tiff) }
+        box.model.copyFeedbackToken &+= 1
         Haptics.confirm()
     }
 
@@ -478,6 +480,14 @@ final class AnnotationEditorManager: NSObject {
     /// 提问:整图 + 问题(每次发送 = 新会话重传当前压平画布,统一走 AI Mode)。
     private func sendAsk(itemID: UUID, text: String) {
         prepareFlattenedImage(itemID: itemID, action: .ask(text))
+    }
+
+    /// 语音提问：展开右侧面板并交由 AI Mode 内置语音入口接管。
+    private func startVoiceInput(itemID: UUID) {
+        guard let box = windows[itemID] else { return }
+        ensureSearchPanelVisible(box: box)
+        // 待合流 Claude 的 Result 语音入口后接入直达 AI Mode 麦克风
+        NSApp.sendAction(Selector(("startDictation:")), to: nil, from: nil)
     }
 
     /// 分享、钉图与 AI 都只需要一张压平图。统一后台渲染，避免每个入口各自在
@@ -598,11 +608,11 @@ extension AnnotationEditorManager: NSWindowDelegate {
             return false // close() 自己收窗
         }
         let alert = NSAlert()
-        alert.messageText = L10n.t("editor.close_title", "标注还没保存")
+        alert.messageText = L10n.t("editor.close_title", "要保存当前标注吗？")
         alert.informativeText = L10n.t("editor.close_body",
-                                       "保存:写进文件再关。不保存:标注留着,下次从托盘点开接着改。")
+                                       "选择「保存」会立即导出图片；选择「暂不保存」也会保留标注草稿，下次可从预览继续编辑。")
         alert.addButton(withTitle: L10n.t("editor.close_save", "保存"))
-        alert.addButton(withTitle: L10n.t("editor.close_discard", "不保存"))
+        alert.addButton(withTitle: L10n.t("editor.close_discard", "暂不保存"))
         alert.addButton(withTitle: L10n.t("common.cancel", "取消"))
         alert.beginSheetModal(for: sender) { [weak self] response in
             MainActor.assumeIsolated {

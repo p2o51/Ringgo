@@ -72,8 +72,8 @@ struct RecordingControlBar: View {
             }
             .buttonStyle(RecordPressStyle())
             .keyboardShortcut(.defaultAction)
-            .help(L10n.t("record.start_help", "开始录制(⏎)"))
-            iconButton("xmark", label: L10n.t("record.cancel", "取消(Esc)")) {
+            .help(L10n.t("record.start_help", "开始录制（⏎）"))
+            iconButton("xmark", label: L10n.t("record.cancel", "取消（Esc）")) {
                 controller.cancel()
             }
             .keyboardShortcut(.cancelAction)
@@ -111,7 +111,7 @@ struct RecordingControlBar: View {
                 }
                 .buttonStyle(RecordPressStyle())
                 .help(format == .livePhoto
-                      ? L10n.t("record.format.live_help", "实况照片:建议录 3 秒左右,关键帧取正中间")
+                      ? L10n.t("record.format.live_help", "实况照片：建议录 3 秒左右，关键帧取正中间")
                       : format.label)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }

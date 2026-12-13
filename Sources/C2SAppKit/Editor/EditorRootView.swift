@@ -25,10 +25,13 @@ struct EditorRootView: View {
     var onRunImageTool: (ToolDefinition) -> Void = { _ in }
     var onEditImage: (String) -> Void = { _ in }
     var onAsk: (String) -> Void = { _ in }
+    var onVoiceInput: () -> Void = {}
     /// 切换右侧搜索面板显隐（manager 同步调整窗口宽）。
     var onToggleSearchPanel: () -> Void = {}
 
     @State private var stylePopoverShown = false
+    @State private var copyConfirmed = false
+    @State private var copyResetTask: Task<Void, Never>?
 
     /// 文本编辑态焦点(中途插入的 TextField 不会自动成 first responder,
     /// 不管焦点的话「打字无处可去」,2026-07-17 审查)。
@@ -58,6 +61,7 @@ struct EditorRootView: View {
                     onRunTool: onRunImageTool,
                     onEditImage: onEditImage,
                     onAsk: onAsk,
+                    onVoiceInput: onVoiceInput,
                     onCollapse: onToggleSearchPanel
                 )
                 .frame(width: 390)
@@ -76,6 +80,16 @@ struct EditorRootView: View {
                 textFieldFocused = false
             }
         }
+        .onChange(of: model.copyFeedbackToken) { _, _ in
+            copyConfirmed = true
+            copyResetTask?.cancel()
+            copyResetTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 1_400_000_000)
+                guard !Task.isCancelled else { return }
+                copyConfirmed = false
+            }
+        }
+        .onDisappear { copyResetTask?.cancel() }
     }
 
     // MARK: - 工具栏(原生统一工具栏,经 sceneBridgingOptions 桥给 NSWindow)
@@ -102,12 +116,12 @@ struct EditorRootView: View {
         }
         ToolbarItemGroup(placement: .primaryAction) {
             Button(action: onToggleSearchPanel) {
-                Label(L10n.t("editor.panel.toggle", "搜索与 AI 面板"),
+                Label(L10n.t("editor.panel.toggle", "搜索与工具"),
                       systemImage: "sidebar.right")
             }
             .help(searchSession.isVisible
                   ? L10n.t("editor.panel.collapse", "收起搜索面板")
-                  : L10n.t("editor.panel.expand", "展开搜索与 AI 面板"))
+                  : L10n.t("editor.panel.expand", "展开搜索与工具面板"))
             Button(L10n.t("editor.save_as", "另存为…")) { onSaveAs() }
                 .help(L10n.t("editor.save_as_help", "另存为…（⌘⇧E）"))
             Button(action: onDone) {
@@ -578,7 +592,10 @@ struct EditorRootView: View {
             .frame(width: 28, height: 28)
             EditorIconButton(systemImage: "pin", label: L10n.t("editor.pin", "钉在屏幕上"),
                              action: onPin)
-            EditorIconButton(systemImage: "doc.on.doc", label: L10n.t("editor.copy", "复制"),
+            EditorIconButton(systemImage: copyConfirmed ? "checkmark" : "doc.on.doc",
+                             label: copyConfirmed ? L10n.t("barcode.copied", "已复制")
+                                                  : L10n.t("editor.copy", "复制"),
+                             tint: copyConfirmed ? Color.green : nil,
                              action: onCopy)
         }
         .padding(3)
@@ -696,6 +713,7 @@ private struct EditorBackdrop: View {
 private struct EditorIconButton: View {
     let systemImage: String
     let label: String
+    var tint: Color? = nil
     let action: () -> Void
 
     @State private var hovered = false
@@ -705,6 +723,7 @@ private struct EditorIconButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 12.5, weight: .medium))
+                .foregroundStyle(tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary))
                 .frame(width: 28, height: 28)
                 .background(Circle().fill(Color.primary.opacity(hovered && isEnabled ? 0.09 : 0)))
                 .contentShape(Circle())
@@ -782,7 +801,7 @@ private struct EditorDragMePill: View {
             .frame(height: 28)
         }
         .fixedSize()
-        .help(L10n.t("editor.drag_me", "拖我"))
+        .help(L10n.t("editor.drag_me_help", "拖到聊天窗口或文件夹直接发送图片"))
     }
 }
 

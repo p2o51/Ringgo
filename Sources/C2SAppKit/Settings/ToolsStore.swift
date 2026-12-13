@@ -257,6 +257,32 @@ public final class ToolsStore: ObservableObject {
     }
 }
 
+public extension ToolDefinition {
+    /// 设置列表里展示给用户的精简说明（内置工具显示直白人话，不再裸露 `{selection}` 模板代码）。
+    var humanSubtitle: String {
+        switch id {
+        case ToolDefinition.builtInTextTranslateID:
+            return L10n.t("tools.subtitle.translate_text", "将选中文字译为默认目标语言")
+        case ToolDefinition.builtInTextExplainID:
+            return L10n.t("tools.subtitle.explain_text", "直奔要点，简明解释选中内容")
+        case ToolDefinition.builtInTextSummarizeID:
+            return L10n.t("tools.subtitle.summarize_text", "用 3–5 条概括核心内容")
+        case ToolDefinition.builtInTextPolishID:
+            return L10n.t("tools.subtitle.polish_text", "保持原意，让表达更自然清晰")
+        case ToolDefinition.builtInTextVisualizeID:
+            return L10n.t("tools.subtitle.visualize_text", "生成图表、流程图或配图")
+        case ToolDefinition.builtInImageTranslateID:
+            return L10n.t("tools.subtitle.translate_image", "按原结构翻译图片中的文字")
+        case ToolDefinition.builtInImageVisualizeID:
+            return L10n.t("tools.subtitle.visualize_image", "将图片内容重绘为图表或新画面")
+        case ToolDefinition.builtInImageEditID:
+            return L10n.t("tools.subtitle.edit_image", "用一句话指令直接修改图片")
+        default:
+            return promptTemplate
+        }
+    }
+}
+
 public extension ToolOutputStyle {
     var displayName: String {
         switch self {

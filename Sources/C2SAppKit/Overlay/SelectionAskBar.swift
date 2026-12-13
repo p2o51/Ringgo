@@ -7,9 +7,10 @@ struct SelectionAskBar: View {
     let kind: MiniToolbarKind
     let reduceEffects: Bool
     var onSubmit: (String) -> Void
-    var onStartDictation: () -> Void
+    var onVoiceInput: () -> Void
 
     @State private var question = ""
+    @State private var micHovered = false
     @FocusState private var fieldFocused: Bool
 
     static let width: CGFloat = 316
@@ -40,16 +41,18 @@ struct SelectionAskBar: View {
                 .focused($fieldFocused)
                 .onSubmit(submit)
 
-            Button(action: onStartDictation) {
+            Button(action: onVoiceInput) {
                 Image(systemName: "mic.fill")
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 22, height: 22)
-                    .contentShape(Rectangle())
+                    .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(Color.primary.opacity(micHovered ? 0.09 : 0)))
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .help(L10n.t("bottombar.dictation_help", "听写（需在系统设置开启）"))
-            .accessibilityLabel(L10n.t("bottombar.dictation_a11y", "开始听写"))
+            .onHover { micHovered = $0 }
+            .help(L10n.t("voice.ask_help", "语音提问（AI Mode）"))
+            .accessibilityLabel(L10n.t("voice.ask_a11y", "语音提问"))
 
             Button(action: submit) {
                 Image(systemName: "arrow.up.circle.fill")
@@ -58,14 +61,23 @@ struct SelectionAskBar: View {
             }
             .buttonStyle(.plain)
             .disabled(!canSubmit)
-            .help(L10n.t("selection_ask.submit_help", "向 AI Mode 提问（⏎）"))
+            .help(L10n.t("selection_ask.submit_help", "发送提问（⏎）"))
             .accessibilityLabel(L10n.t("selection_ask.submit_a11y", "发送提问"))
         }
         .padding(.horizontal, 12)
         .frame(width: Self.width, height: Self.height)
         .toolbarGlass(in: Capsule())
-        .overlay(Capsule().strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
+        .overlay(
+            Capsule().strokeBorder(
+                fieldFocused ? Color.accentColor.opacity(0.6) : Color(nsColor: .separatorColor),
+                lineWidth: fieldFocused ? 1 : 0.5
+            )
+        )
         .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
+        .animation(reduceEffects ? nil : .easeOut(duration: 0.12), value: fieldFocused)
+        .onChange(of: kind) { _, _ in
+            question = ""
+        }
         .onAppear {
             DispatchQueue.main.async { fieldFocused = true }
         }

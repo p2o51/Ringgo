@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import AVFoundation
 import Combine
 import SwiftUI
 
@@ -547,6 +548,7 @@ private struct AppearanceAndPermissionsTab: View {
     @EnvironmentObject private var welcome: WelcomeWindowController
     @State private var screenGranted = false
     @State private var axTrusted = false
+    @State private var micGranted = false
     @AppStorage(WelcomeStateKeys.screenPromptShown) private var screenPromptShown = false
 
     private var version: String {
@@ -629,6 +631,16 @@ private struct AppearanceAndPermissionsTab: View {
                         "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
                     )
                 }
+
+                PermissionRow(
+                    icon: "mic.fill",
+                    title: L10n.t("settings.perm.mic_title", "麦克风"),
+                    detail: L10n.t("settings.perm.mic_detail", "用于语音提问和录屏收音，只在你按下麦克风时启用。"),
+                    granted: micGranted,
+                    actionTitle: L10n.t("common.go_authorize", "前往授权…")
+                ) {
+                    requestOrOpenMicrophonePermission()
+                }
             }
 
             Section(L10n.t("settings.tab.about", "关于")) {
@@ -666,6 +678,20 @@ private struct AppearanceAndPermissionsTab: View {
     private func refresh() {
         screenGranted = coordinator.capture.hasScreenRecordingPermission
         axTrusted = AXIsProcessTrusted()
+        micGranted = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
+    }
+
+    private func requestOrOpenMicrophonePermission() {
+        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .audio) { _ in
+                Task { @MainActor in refresh() }
+            }
+        default:
+            openSystemSettings(
+                "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
+            )
+        }
     }
 }
 
