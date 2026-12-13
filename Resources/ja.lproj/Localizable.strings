@@ -993,6 +993,8 @@
 /* voice input failure */
 "voice.err.mic" = "マイクがオンになりませんでした。「システム設定 › プライバシーとセキュリティ › マイク」で Ringgo を許可してください。";
 /* voice input failure */
+"voice.err.nothing" = "聞き取れませんでした。もう一度話してください。";
+/* voice input failure */
 "voice.err.page" = "AI モードを開けませんでした。少し待ってからもう一度お試しください。";
 "voice.listening_help" = "聞き取り中…（クリックで停止）";
 "voice.preparing_help" = "音声入力を準備中（クリックでキャンセル）";

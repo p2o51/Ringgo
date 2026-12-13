@@ -993,6 +993,8 @@
 /* voice input failure */
 "voice.err.mic" = "麦克风没有打开。请在「系统设置 › 隐私与安全性 › 麦克风」里允许 Ringgo。";
 /* voice input failure */
+"voice.err.nothing" = "没听清，再说一次。";
+/* voice input failure */
 "voice.err.page" = "AI 模式页面没打开，稍后再试。";
 "voice.listening_help" = "正在收音（点按停止）";
 "voice.preparing_help" = "正在打开语音输入（点按取消）";

@@ -3097,6 +3097,12 @@
       "ja": "マイクがオンになりませんでした。「システム設定 › プライバシーとセキュリティ › マイク」で Ringgo を許可してください。",
       "ctx": "voice input failure"
     },
+    "voice.err.nothing": {
+      "zh-Hans": "没听清，再说一次。",
+      "en": "Didn't catch that. Try again.",
+      "ja": "聞き取れませんでした。もう一度話してください。",
+      "ctx": "voice input failure"
+    },
     "voice.err.page": {
       "zh-Hans": "AI 模式页面没打开，稍后再试。",
       "en": "AI Mode didn't open. Try again in a moment.",

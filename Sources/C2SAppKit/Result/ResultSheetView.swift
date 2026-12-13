@@ -96,6 +96,15 @@ public final class ResultSheetModel: ObservableObject {
         return NSApp.windows.first { $0.isVisible && $0.contentView != nil }?.contentView
     }
 
+    /// 说完了 → 发送(听的时候再按一次空格 / 🎤);还在准备 → 取消。取消请用 `stopVoiceInput`(Esc)。
+    public func finishVoiceInput() {
+        if voiceState == .listening, let session = voiceSession {
+            session.sendNow()
+        } else {
+            stopVoiceInput()
+        }
+    }
+
     /// 结束语音会话(不影响页面里已经开始的提问)。
     public func stopVoiceInput() {
         voicePending = false

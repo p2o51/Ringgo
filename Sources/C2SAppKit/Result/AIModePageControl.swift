@@ -365,6 +365,8 @@ public final class ResultVoiceInput {
         case micButtonNotFound
         /// 点了麦克风但没有开始收音(拒绝了麦克风权限,或页面没有响应)。
         case micUnavailable
+        /// 说完了,但页面没认出一句话(太短、太吵或没说话)。
+        case nothingHeard
 
         public var message: String {
             switch self {
@@ -374,6 +376,8 @@ public final class ResultVoiceInput {
                 return L10n.t("voice.err.button", "没找到 AI 模式页面上的麦克风按钮。")
             case .micUnavailable:
                 return L10n.t("voice.err.mic", "麦克风没有打开。请在「系统设置 › 隐私与安全性 › 麦克风」里允许 Ringgo。")
+            case .nothingHeard:
+                return L10n.t("voice.err.nothing", "没听清，再说一次。")
             }
         }
     }
@@ -451,6 +455,38 @@ public final class ResultVoiceInput {
         capture = nil
         if state == .preparing || state == .listening { state = .idle }
     }
+
+    /// 说完了:按页面自己的「发送」(桌面版 AI 模式的语音不会自己提交,要点发送)。
+    /// 页面随后提交问题,由 `VoiceCapturePage` 截下;几秒内没有问题 = 没听清。
+    public func sendNow() {
+        guard state == .listening || state == .preparing, let webView else { cancel(); return }
+        Task { @MainActor [weak self] in
+            let result = await withCheckedContinuation { continuation in
+                webView.evaluateJavaScript(Self.clickSendJS) { value, _ in
+                    continuation.resume(returning: (value as? String) ?? "nil")
+                }
+            }
+            voiceLog.notice("voice send → \(result, privacy: .public)")
+            guard let self, self.state == .listening || self.state == .preparing else { return }
+            guard result == "clicked" else { self.finish(.failed(.nothingHeard)); return }
+            self.armTimeout(Self.submitGrace + 2) { [weak self] in
+                guard let self, self.state == .listening || self.state == .preparing else { return }
+                self.finish(.failed(.nothingHeard))
+            }
+        }
+    }
+
+    /// 页面上可见的「发送」按钮(语音模式下输入框会被替换,所以全页找)。
+    static let clickSendJS = #"""
+    (function(){
+      function vis(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0;}
+      var re=/^(send|submit|发送|傳送|送出|送信|提交)$/i;
+      var b=Array.prototype.slice.call(document.querySelectorAll('button,[role=button]')).filter(function(e){return vis(e)&&re.test((e.getAttribute('aria-label')||'').trim());})[0];
+      if(!b){return 'no-send';}
+      b.click();
+      return 'clicked';
+    })()
+    """#
 
     private func begin(loadIfNeeded: Bool) {
         voiceLog.notice("voice begin url=\(self.webView?.url?.absoluteString ?? "nil", privacy: .public) loadIfNeeded=\(loadIfNeeded)")

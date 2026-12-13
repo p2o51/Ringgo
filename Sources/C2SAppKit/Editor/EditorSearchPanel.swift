@@ -66,7 +66,8 @@ final class EditorSearchSession: ObservableObject {
 
     func toggleVoiceInput() {
         if sheetModel.voiceState == .preparing || sheetModel.voiceState == .listening {
-            sheetModel.stopVoiceInput()
+            // 听的时候再按一次 = 说完了,发送(Esc 才是取消)
+            sheetModel.finishVoiceInput()
         } else {
             sheetModel.startVoiceInput()
         }

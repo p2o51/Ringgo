@@ -232,11 +232,12 @@ public final class OverlayWindowController {
         sheetModel.stopVoiceInput()
     }
 
-    /// 切换语音提问（准备中/收音中再点即取消，其余状态开始收音）。
+    /// 切换语音提问：收音中再按一次 = 说完了，发送；准备中再按 = 取消；其余状态开始收音。
     public func toggleVoiceInput() {
         guard isPresenting, mode == .search else { return }
         if sheetModel.voiceState == .preparing || sheetModel.voiceState == .listening {
-            sheetModel.stopVoiceInput()
+            // 听的时候再按一次 = 说完了,发送(Esc 才是取消)
+            sheetModel.finishVoiceInput()
         } else {
             sheetModel.startVoiceInput()
         }
