@@ -78,7 +78,7 @@ struct OverlayRootView: View {
                 .animation(reduceEffects || reduceMotion
                            ? .easeOut(duration: 0.14)
                            : .spring(response: 0.26, dampingFraction: 0.86),
-                           value: toolbarState.copyToastMessage)
+                           value: toolbarState.toast)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .coordinateSpace(name: Self.coordinateSpaceName)
@@ -265,6 +265,7 @@ struct OverlayRootView: View {
                 if showAskBar {
                     SelectionAskBar(
                         kind: kind,
+                        voiceState: sheetModel.voiceState,
                         reduceEffects: motionReduced,
                         onSubmit: onAskAboutSelection,
                         onVoiceInput: onVoiceInputSelection
@@ -378,6 +379,7 @@ struct OverlayRootView: View {
                 currentTarget: toolbarState.currentTarget,
                 isSessionLanguageOverridden: toolbarState.isSessionOverridden,
                 translationAvailable: translationAvailable,
+                voiceState: sheetModel.voiceState,
                 reduceEffects: reduceEffects || reduceMotion,
                 onSubmitQuestion: onAskAboutScreen,
                 onPickTarget: { onPickTranslationTarget($0.id) },
@@ -390,23 +392,25 @@ struct OverlayRootView: View {
         }
     }
 
-    /// ⌘C 复制后的顶部轻提示（1.1s 自动消失，无阻塞感）。
+    /// 顶部轻提示（⌘C 复制确认、语音报错、AI Mode 模型降级提示）。
     @ViewBuilder private func copyToast(size: CGSize) -> some View {
         let motionReduced = reduceMotion || reduceEffects
-        if let message = toolbarState.copyToastMessage {
+        if let toast = toolbarState.toast {
             HStack(spacing: 6) {
-                Image(systemName: "checkmark.circle.fill")
+                Image(systemName: toast.isWarning ? "info.circle.fill" : "checkmark.circle.fill")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.green)
-                Text(message)
+                    .foregroundStyle(toast.isWarning ? Color(nsColor: .systemOrange) : Color.green)
+                Text(toast.message)
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(.primary)
+                    .lineLimit(2)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .toolbarGlass(in: Capsule())
             .overlay(Capsule().strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
             .shadow(color: .black.opacity(0.16), radius: 8, y: 3)
+            .frame(maxWidth: min(size.width - 48, 520))
             .frame(width: size.width, alignment: .center)
             .padding(.top, 28)
             .transition(motionReduced ? .opacity : .opacity.combined(with: .move(edge: .top)))

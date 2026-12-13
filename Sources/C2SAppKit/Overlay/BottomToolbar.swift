@@ -11,6 +11,7 @@ struct BottomToolbar: View {
     let currentTarget: TranslationLanguageOption
     let isSessionLanguageOverridden: Bool
     let translationAvailable: Bool
+    var voiceState: ResultVoiceInput.State = .idle
     let reduceEffects: Bool
     var onSubmitQuestion: (String) -> Void
     var onPickTarget: (TranslationLanguageOption) -> Void
@@ -32,6 +33,17 @@ struct BottomToolbar: View {
 
     private var canSubmit: Bool {
         !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var voiceHelp: String {
+        switch voiceState {
+        case .preparing:
+            return L10n.t("voice.preparing_help", "正在打开语音输入（点按取消）")
+        case .listening:
+            return L10n.t("voice.listening_help", "正在收音（点按停止）")
+        default:
+            return L10n.t("voice.ask_help", "语音提问（AI Mode）")
+        }
     }
 
     var body: some View {
@@ -73,17 +85,35 @@ struct BottomToolbar: View {
                 .focused($fieldFocused)
                 .onSubmit(submit)
             Button(action: onVoiceInput) {
-                Image(systemName: "mic.fill")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                    .frame(width: 28, height: 28)
-                    .background(Circle().fill(Color.primary.opacity(micHovered ? 0.09 : 0)))
-                    .contentShape(Circle())
+                Group {
+                    if voiceState == .preparing {
+                        ProgressView()
+                            .controlSize(.small)
+                            .scaleEffect(0.7)
+                    } else {
+                        Image(systemName: "mic.fill")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(
+                                voiceState == .listening
+                                    ? AnyShapeStyle(Color.red)
+                                    : (micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                            )
+                    }
+                }
+                .frame(width: 28, height: 28)
+                .background(
+                    Circle().fill(
+                        voiceState == .listening
+                            ? Color.red.opacity(0.16)
+                            : Color.primary.opacity(micHovered ? 0.09 : 0)
+                    )
+                )
+                .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .onHover { micHovered = $0 }
-            .help(L10n.t("voice.ask_help", "语音提问（AI Mode）"))
-            .accessibilityLabel(L10n.t("voice.ask_a11y", "语音提问"))
+            .help(voiceHelp)
+            .accessibilityLabel(voiceHelp)
             if canSubmit {
                 Button(action: submit) {
                     Image(systemName: "arrow.up.circle.fill")

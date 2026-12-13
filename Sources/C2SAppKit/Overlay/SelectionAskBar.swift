@@ -5,6 +5,7 @@ import SwiftUI
 /// 提交后直接带当前圈选的图片或文字向 Google AI Mode 提问。
 struct SelectionAskBar: View {
     let kind: MiniToolbarKind
+    var voiceState: ResultVoiceInput.State = .idle
     let reduceEffects: Bool
     var onSubmit: (String) -> Void
     var onVoiceInput: () -> Void
@@ -29,6 +30,17 @@ struct SelectionAskBar: View {
         !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    private var voiceHelp: String {
+        switch voiceState {
+        case .preparing:
+            return L10n.t("voice.preparing_help", "正在打开语音输入（点按取消）")
+        case .listening:
+            return L10n.t("voice.listening_help", "正在收音（点按停止）")
+        default:
+            return L10n.t("voice.ask_help", "语音提问（AI Mode）")
+        }
+    }
+
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "sparkles")
@@ -42,17 +54,35 @@ struct SelectionAskBar: View {
                 .onSubmit(submit)
 
             Button(action: onVoiceInput) {
-                Image(systemName: "mic.fill")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(Color.primary.opacity(micHovered ? 0.09 : 0)))
-                    .contentShape(Circle())
+                Group {
+                    if voiceState == .preparing {
+                        ProgressView()
+                            .controlSize(.small)
+                            .scaleEffect(0.62)
+                    } else {
+                        Image(systemName: "mic.fill")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(
+                                voiceState == .listening
+                                    ? AnyShapeStyle(Color.red)
+                                    : (micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                            )
+                    }
+                }
+                .frame(width: 24, height: 24)
+                .background(
+                    Circle().fill(
+                        voiceState == .listening
+                            ? Color.red.opacity(0.16)
+                            : Color.primary.opacity(micHovered ? 0.09 : 0)
+                    )
+                )
+                .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .onHover { micHovered = $0 }
-            .help(L10n.t("voice.ask_help", "语音提问（AI Mode）"))
-            .accessibilityLabel(L10n.t("voice.ask_a11y", "语音提问"))
+            .help(voiceHelp)
+            .accessibilityLabel(voiceHelp)
 
             Button(action: submit) {
                 Image(systemName: "arrow.up.circle.fill")

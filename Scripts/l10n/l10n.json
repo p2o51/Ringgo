@@ -3061,6 +3061,16 @@
       "ja": "AI モードを開けませんでした。少し待ってからもう一度お試しください。",
       "ctx": "voice input failure"
     },
+    "voice.listening_help": {
+      "zh-Hans": "正在收音（点按停止）",
+      "en": "Listening… (click to stop)",
+      "ja": "聞き取り中…（クリックで停止）"
+    },
+    "voice.preparing_help": {
+      "zh-Hans": "正在打开语音输入（点按取消）",
+      "en": "Opening voice input (click to cancel)",
+      "ja": "音声入力を準備中（クリックでキャンセル）"
+    },
     "welcome.back": {
       "zh-Hans": "返回",
       "en": "Back",

@@ -79,6 +79,9 @@ final class AnnotationEditorManager: NSObject {
         tray?.pauseAutoDismiss(for: item.id) // 编辑中项不许被自动收起(spec S4)
 
         let searchSession = EditorSearchSession(initiallyVisible: settings.editorShowSearchPanelByDefault)
+        searchSession.onVoiceSubmitted = { [weak self] spoken in
+            self?.sendAsk(itemID: item.id, text: spoken)
+        }
         let window = makeWindow(for: model, item: item, searchSession: searchSession)
         let box = EditorWindowBox(window: window, model: model, item: item,
                                   searchSession: searchSession)
@@ -482,12 +485,11 @@ final class AnnotationEditorManager: NSObject {
         prepareFlattenedImage(itemID: itemID, action: .ask(text))
     }
 
-    /// 语音提问：展开右侧面板并交由 AI Mode 内置语音入口接管。
+    /// 语音提问：展开右侧面板并交由 AI Mode 内置语音入口接管（提交后自动附带当前画布提问）。
     private func startVoiceInput(itemID: UUID) {
         guard let box = windows[itemID] else { return }
         ensureSearchPanelVisible(box: box)
-        // 待合流 Claude 的 Result 语音入口后接入直达 AI Mode 麦克风
-        NSApp.sendAction(Selector(("startDictation:")), to: nil, from: nil)
+        box.searchSession.toggleVoiceInput()
     }
 
     /// 分享、钉图与 AI 都只需要一张压平图。统一后台渲染，避免每个入口各自在

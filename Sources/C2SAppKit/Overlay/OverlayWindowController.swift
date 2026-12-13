@@ -15,6 +15,11 @@ private final class OverlayHostingView<Content: View>: NSHostingView<Content> {
     override var acceptsFirstResponder: Bool { true }
 }
 
+struct OverlayToast: Equatable {
+    let message: String
+    let isWarning: Bool
+}
+
 /// 工具条共享状态(翻译目标语言等,选择后即时反映到底部工具条，默认仅本次会话生效，不悄悄改写全局设置)。
 @MainActor
 final class OverlayToolbarState: ObservableObject {
@@ -24,9 +29,9 @@ final class OverlayToolbarState: ObservableObject {
     @Published var targetCode: String = ""
     /// 图片选区「编辑」内联输入展开中（提到状态层供 Esc 分层收起，避免一次 Esc 直接关掉整张覆盖层）。
     @Published var imageEditExpanded = false
-    /// `⌘C` 复制文字/图片后的轻提示（1.1s 自动消失）。
-    @Published var copyToastMessage: String?
-    private var copyToastTask: Task<Void, Never>?
+    /// 顶部轻提示（⌘C 复制确认、语音报错、AI Mode 模型降级提示）。
+    @Published var toast: OverlayToast?
+    private var toastTask: Task<Void, Never>?
     let languages = TranslationLanguageOption.menuOptions()
 
     var effectiveDefaultCode: String {
@@ -42,20 +47,21 @@ final class OverlayToolbarState: ObservableObject {
         !targetCode.isEmpty && targetCode != effectiveDefaultCode
     }
 
-    func showCopyToast(_ message: String) {
-        copyToastTask?.cancel()
-        copyToastMessage = message
-        copyToastTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 1_100_000_000)
+    func showToast(_ message: String, duration: TimeInterval = 1.1, isWarning: Bool = false) {
+        toastTask?.cancel()
+        toast = OverlayToast(message: message, isWarning: isWarning)
+        let nanos = UInt64(max(0.5, duration) * 1_000_000_000)
+        toastTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: nanos)
             guard !Task.isCancelled else { return }
-            self?.copyToastMessage = nil
+            self?.toast = nil
         }
     }
 
     func resetTransientState() {
-        copyToastTask?.cancel()
-        copyToastTask = nil
-        copyToastMessage = nil
+        toastTask?.cancel()
+        toastTask = nil
+        toast = nil
         imageEditExpanded = false
     }
 }
@@ -84,6 +90,8 @@ public final class OverlayWindowController {
         public var onVoiceInputScreen: () -> Void = {}
         /// 选区右下角提问框 🎤：带当前选区进入 AI Mode 并开启内置语音输入。
         public var onVoiceInputSelection: () -> Void = {}
+        /// AI Mode 语音会话状态变化（含 `.submitted(spokenQuestion)`）。
+        public var onVoiceStateChange: ((ResultVoiceInput.State) -> Void)?
         /// 迷你工具条:复制图片选区(coordinator 裁剪并写剪贴板)。
         public var onCopyImage: (CGRect) -> Void = { _ in }
         /// 面板页面 URL 变化(整屏提问等待带 vsrid 的结果页就绪)。
@@ -182,8 +190,41 @@ public final class OverlayWindowController {
 
     /// 仅收起结果面板（保留冻屏覆盖层与当前选区）。
     public func hideResultPanel() {
+        sheetModel.stopVoiceInput()
         sheetModel.content = .hidden
         sheetModel.detailURL = nil
+    }
+
+    /// AI Mode 语音会话状态（供调用方检查或驱动 UI）。
+    public var voiceState: ResultVoiceInput.State {
+        sheetModel.voiceState
+    }
+
+    /// 用 AI Mode 页面自带麦克风开始语音提问。
+    public func startVoiceInput() {
+        guard isPresenting, mode == .search else { return }
+        sheetModel.startVoiceInput()
+    }
+
+    /// 停止当前语音提问会话。
+    public func stopVoiceInput() {
+        sheetModel.stopVoiceInput()
+    }
+
+    /// 切换语音提问（准备中/收音中再点即取消，其余状态开始收音）。
+    public func toggleVoiceInput() {
+        guard isPresenting, mode == .search else { return }
+        if sheetModel.voiceState == .preparing || sheetModel.voiceState == .listening {
+            sheetModel.stopVoiceInput()
+        } else {
+            sheetModel.startVoiceInput()
+        }
+    }
+
+    /// 在下一次加载该 AI Mode URL 时切换工具指定的模型档位（仅对该 URL 生效一次）。
+    public func requestAIModeModel(_ model: AIModeModel, for url: URL) {
+        guard isPresenting, mode == .search else { return }
+        sheetModel.requestAIModeModel(model, for: url)
     }
 
     /// 在 capture.context.screenFrame 对应屏幕上展示冻结覆盖层。
@@ -229,6 +270,17 @@ public final class OverlayWindowController {
         sheetModel.onClearModeChip = callbacks.onClearPromptMode
         sheetModel.dismissAccessibilityLabel = L10n.t("common.exit_selection", "退出圈选")
         sheetModel.onPageURLChanged = callbacks.onLensPageURL
+        sheetModel.onVoiceStateChange = { [weak self] state in
+            guard let self else { return }
+            if case .failed(let failure) = state {
+                self.toolbarState.showToast(failure.message, duration: 3.4, isWarning: true)
+            }
+            self.callbacks.onVoiceStateChange?(state)
+        }
+        sheetModel.onAIModeModelOutcome = { [weak self] outcome in
+            guard let self, let note = outcome.note else { return }
+            self.toolbarState.showToast(note, duration: 3.0, isWarning: true)
+        }
         sheetModel.userMovedPanel = false
         sheetModel.dockTrailing = true
 
@@ -390,6 +442,7 @@ public final class OverlayWindowController {
         viewModel.reset()
         shotViewModel.reset()
         toolbarState.resetTransientState()
+        sheetModel.stopVoiceInput()
         sheetModel.content = .hidden
         sheetModel.query = nil
         sheetModel.queryImage = nil
@@ -464,10 +517,15 @@ public final class OverlayWindowController {
             var consume = false
             MainActor.assumeIsolated {
                 guard let self, self.isPresenting else { return }
-                if event.keyCode == 53 { // ESC：分层退场（先收编辑输入框 / 详情页，再退出覆盖层）
+                if event.keyCode == 53 { // ESC：分层退场（先收编辑输入框 / 停止语音 / 详情页，再退出覆盖层）
                     if self.mode == .search {
                         if self.toolbarState.imageEditExpanded {
                             self.toolbarState.imageEditExpanded = false
+                            consume = true
+                            return
+                        }
+                        if self.sheetModel.voiceState == .preparing || self.sheetModel.voiceState == .listening {
+                            self.sheetModel.stopVoiceInput()
                             consume = true
                             return
                         }
@@ -509,12 +567,12 @@ public final class OverlayWindowController {
                         pasteboard.clearContents()
                         pasteboard.setString(text, forType: .string)
                         Haptics.confirm()
-                        self.toolbarState.showCopyToast(L10n.t("overlay.copied_text", "已复制文字"))
+                        self.toolbarState.showToast(L10n.t("overlay.copied_text", "已复制文字"))
                         consume = true
                     } else if let rect = self.viewModel.rectSelection {
                         // 图片选区:coordinator 按坐标真源裁剪写剪贴板(v2,复制按钮已移除)
                         self.callbacks.onCopyImage(rect)
-                        self.toolbarState.showCopyToast(L10n.t("overlay.copied_image", "已复制图片"))
+                        self.toolbarState.showToast(L10n.t("overlay.copied_image", "已复制图片"))
                         consume = true
                     }
                 }

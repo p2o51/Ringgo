@@ -84,6 +84,8 @@ public final class AppCoordinator: ObservableObject {
     /// 药丸缩略图:圈出的图的查询上下文(与文字 query 对等),错误卡/重试期间保留。
     private var lastLensThumbnail: CGImage?
     private var lensAttempt = 0
+    /// 语音提问是否从选区右下角发起（true = 识别提交后自动附带当前圈选图片或文字）。
+    private var voiceStartedForSelection = false
 
     public init(settings: SettingsStore) {
         self.settings = settings
@@ -388,6 +390,7 @@ public final class AppCoordinator: ObservableObject {
         let sessionID = overlaySessionID
         currentCapture = result
         lastTextQuery = nil
+        voiceStartedForSelection = false
 
         var cb = OverlayWindowController.Callbacks()
         cb.onTextSearch = { [weak self] text in self?.performTextSearch(text) }
@@ -397,6 +400,29 @@ public final class AppCoordinator: ObservableObject {
         }
         cb.onAskAboutScreen = { [weak self] question in self?.askAboutScreen(question) }
         cb.onAskAboutSelection = { [weak self] question in self?.askAboutSelection(question) }
+        cb.onVoiceInputScreen = { [weak self] in
+            self?.voiceStartedForSelection = false
+            self?.overlay.toggleVoiceInput()
+        }
+        cb.onVoiceInputSelection = { [weak self] in
+            self?.voiceStartedForSelection = true
+            self?.overlay.toggleVoiceInput()
+        }
+        cb.onVoiceStateChange = { [weak self] state in
+            guard let self else { return }
+            switch state {
+            case .submitted(let spoken):
+                let forSelection = self.voiceStartedForSelection
+                self.voiceStartedForSelection = false
+                if forSelection {
+                    self.askAboutSelection(spoken)
+                }
+            case .idle, .failed:
+                self.voiceStartedForSelection = false
+            case .preparing, .listening:
+                break
+            }
+        }
         cb.onCopyImage = { [weak self] rect in self?.copyImageSelection(overlayRect: rect) }
         cb.onLensPageURL = { [weak self] url in self?.handleLensPageURL(url) }
         cb.onToggleTranslateSelection = { [weak self] in self?.toggleSelectionTranslation() }
@@ -864,6 +890,8 @@ public final class AppCoordinator: ObservableObject {
                                                       aiMode: true) else { return }
         promptMode = .visualize
         lastTextQuery = text
+        let model = settings.tools.tool(id: ToolDefinition.builtInTextVisualizeID)?.model ?? .default
+        overlay.requestAIModeModel(model, for: url)
         overlay.showResult(.web(url), query: text, chip: Self.visualizeChip)
     }
 
@@ -916,6 +944,7 @@ public final class AppCoordinator: ObservableObject {
                 guard let url = SearchURLBuilder.googleSearch(query: prompt,
                                                               viewport: overlay.viewportSize,
                                                               aiMode: true) else { return }
+                overlay.requestAIModeModel(tool.model, for: url)
                 overlay.showResult(.web(url), query: text, chip: chip)
             }
         case .image:

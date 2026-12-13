@@ -15,8 +15,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObjec
     public func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         coordinator.start()
-        // 划词结果框里「缺 key / 配置」错误的「打开设置」按钮
-        SelectionLookupController.shared.onOpenSettings = { [weak self] in self?.settingsWindow.show() }
+        // 划词结果框里「缺 key / 配置」错误的「打开设置」按钮：直达「划词与翻译」
+        SelectionLookupController.shared.onOpenSettings = { [weak self] in
+            self?.settingsWindow.show(section: .selectionTranslate)
+        }
         // 文字识别预热(主进程先单次预热，随后再拉起常驻多进程池，避免新二进制冷编译争抢)
         Task.detached(priority: .utility) { await OCRService.warmUp() }
         // 等菜单栏场景完成挂载后再抢前台，避免首次启动窗口一闪即失焦。

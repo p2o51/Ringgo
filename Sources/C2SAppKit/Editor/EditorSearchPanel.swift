@@ -16,7 +16,9 @@ enum EditorAIPrompt {
 final class EditorSearchSession: ObservableObject {
     @Published var isVisible: Bool
     @Published var activeToolID: String?
+    @Published var statusBanner: String?
     let sheetModel = ResultSheetModel()
+    var onVoiceSubmitted: ((String) -> Void)?
 
     struct PendingPrompt {
         let query: String
@@ -30,6 +32,7 @@ final class EditorSearchSession: ObservableObject {
     private var lensAttempt = 0
     private var preparationGeneration = 0
     private var preparationTask: Task<Void, Never>?
+    private var bannerTask: Task<Void, Never>?
     private var lastThumbnail: CGImage?
     private var baseLensURL: URL?
     private var lastRequest: (image: CGImage, prompt: PendingPrompt?)?
@@ -44,6 +47,39 @@ final class EditorSearchSession: ObservableObject {
         sheetModel.onLensFailure = { [weak self] reason in self?.handleFailure(reason) }
         sheetModel.onDismiss = { [weak self] in self?.isVisible = false }
         sheetModel.onClearModeChip = { [weak self] in self?.returnToBaseLens() }
+        sheetModel.onVoiceStateChange = { [weak self] state in
+            guard let self else { return }
+            switch state {
+            case .failed(let failure):
+                self.showBanner(failure.message)
+            case .submitted(let spoken):
+                self.onVoiceSubmitted?(spoken)
+            default:
+                break
+            }
+        }
+        sheetModel.onAIModeModelOutcome = { [weak self] outcome in
+            guard let self, let note = outcome.note else { return }
+            self.showBanner(note)
+        }
+    }
+
+    func toggleVoiceInput() {
+        if sheetModel.voiceState == .preparing || sheetModel.voiceState == .listening {
+            sheetModel.stopVoiceInput()
+        } else {
+            sheetModel.startVoiceInput()
+        }
+    }
+
+    private func showBanner(_ message: String) {
+        bannerTask?.cancel()
+        statusBanner = message
+        bannerTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 3_200_000_000)
+            guard !Task.isCancelled else { return }
+            self?.statusBanner = nil
+        }
     }
 
     /// 纯 Lens 识图（无 prompt，查看以图搜图结果）。
@@ -95,7 +131,10 @@ final class EditorSearchSession: ObservableObject {
         preparationGeneration += 1
         preparationTask?.cancel()
         preparationTask = nil
+        bannerTask?.cancel()
+        bannerTask = nil
         pendingPrompt = nil
+        sheetModel.stopVoiceInput()
     }
 
     private func startUpload(image: CGImage, prompt: PendingPrompt?) {
@@ -299,6 +338,21 @@ struct EditorInspectorPanelView: View {
                 .padding(.bottom, 8)
             toolChipsRow
                 .padding(.bottom, 8)
+            if let banner = session.statusBanner {
+                HStack(spacing: 6) {
+                    Image(systemName: "info.circle.fill")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Color(nsColor: .systemOrange))
+                    Text(banner)
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
+                .transition(.opacity)
+            }
             Divider()
             contentBody
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -391,17 +445,35 @@ struct EditorInspectorPanelView: View {
                 .onSubmit(submitInput)
 
             Button(action: onVoiceInput) {
-                Image(systemName: "mic.fill")
-                    .font(.system(size: 12.5, weight: .medium))
-                    .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(Color.primary.opacity(micHovered ? 0.09 : 0)))
-                    .contentShape(Circle())
+                Group {
+                    if sheetModel.voiceState == .preparing {
+                        ProgressView()
+                            .controlSize(.small)
+                            .scaleEffect(0.62)
+                    } else {
+                        Image(systemName: "mic.fill")
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundStyle(
+                                sheetModel.voiceState == .listening
+                                    ? AnyShapeStyle(Color.red)
+                                    : (micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                            )
+                    }
+                }
+                .frame(width: 24, height: 24)
+                .background(
+                    Circle().fill(
+                        sheetModel.voiceState == .listening
+                            ? Color.red.opacity(0.16)
+                            : Color.primary.opacity(micHovered ? 0.09 : 0)
+                    )
+                )
+                .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .onHover { micHovered = $0 }
-            .help(L10n.t("voice.ask_help", "语音提问（AI Mode）"))
-            .accessibilityLabel(L10n.t("voice.ask_a11y", "语音提问"))
+            .help(voiceHelp)
+            .accessibilityLabel(voiceHelp)
 
             let canSend = !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             Button(action: submitInput) {
@@ -458,6 +530,17 @@ struct EditorInspectorPanelView: View {
         EditorToolChipButton(icon: icon, title: title, active: active, action: action)
     }
 
+    private var voiceHelp: String {
+        switch sheetModel.voiceState {
+        case .preparing:
+            return L10n.t("voice.preparing_help", "正在打开语音输入（点按取消）")
+        case .listening:
+            return L10n.t("voice.listening_help", "正在收音（点按停止）")
+        default:
+            return L10n.t("voice.ask_help", "语音提问（AI Mode）")
+        }
+    }
+
     private func submitInput() {
         let trimmed = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -495,6 +578,7 @@ struct EditorInspectorPanelView: View {
                         ResultWebView(
                             source: source,
                             isLoading: $webLoading,
+                            sheetModel: sheetModel,
                             onBlocked: isLensContent ? { sheetModel.onLensBlocked?($0) } : nil,
                             onFailure: isLensContent ? { sheetModel.onLensFailure?($0) } : nil,
                             onURLChange: { url in

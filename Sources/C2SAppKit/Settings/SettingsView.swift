@@ -5,7 +5,7 @@ import Combine
 import SwiftUI
 
 /// Ringgo 设置分区（左侧边栏 + 右侧内容，对齐 macOS 系统设置，彻底避免顶栏 Tab 折叠进 `>>`）。
-private enum SettingsSection: String, CaseIterable, Identifiable {
+public enum SettingsSection: String, CaseIterable, Identifiable {
     case generalHotkeys
     case selectionTranslate
     case tools
@@ -13,7 +13,7 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
     case recording
     case appearancePermissions
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
     var title: String {
         switch self {
@@ -49,6 +49,16 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
     }
 }
 
+/// 设置窗口的当前分区导航状态（支持外部一键直达指定分区，例如错误卡片直达「划词与翻译」）。
+@MainActor
+public final class SettingsNavigationState: ObservableObject {
+    @Published public var selectedSection: SettingsSection
+
+    public init(initialSection: SettingsSection = .generalHotkeys) {
+        self.selectedSection = initialSection
+    }
+}
+
 /// Ringgo 设置内容：原生 macOS 左侧边栏 + 右侧 grouped Form，宿主为 SettingsWindowController
 /// 显式持有的 AppKit 窗口(macOS 26/27 上 Settings 场景对 accessory 应用不可靠，
 /// 且顶部 TabView 在 6 个中文标签下会被工具栏整排折进 `>>`)。
@@ -56,14 +66,21 @@ public struct SettingsView: View {
     @EnvironmentObject private var settings: SettingsStore
     @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var welcome: WelcomeWindowController
+    @ObservedObject private var navigation: SettingsNavigationState
 
-    @State private var selectedSection: SettingsSection = .generalHotkeys
+    @MainActor
+    public init(navigation: SettingsNavigationState) {
+        self.navigation = navigation
+    }
 
-    public init() {}
+    @MainActor
+    public init() {
+        self.navigation = SettingsNavigationState()
+    }
 
     public var body: some View {
         HStack(spacing: 0) {
-            List(SettingsSection.allCases, selection: $selectedSection) { section in
+            List(SettingsSection.allCases, selection: $navigation.selectedSection) { section in
                 HStack(spacing: 9) {
                     Image(systemName: section.symbol)
                         .font(.system(size: 11.5, weight: .semibold))
@@ -90,7 +107,7 @@ public struct SettingsView: View {
 
     @ViewBuilder
     private var detailView: some View {
-        switch selectedSection {
+        switch navigation.selectedSection {
         case .generalHotkeys:
             GeneralTab()
         case .selectionTranslate:

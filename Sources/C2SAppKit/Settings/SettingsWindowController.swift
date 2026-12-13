@@ -10,6 +10,7 @@ public final class SettingsWindowController: NSObject, ObservableObject, NSWindo
     private let settings: SettingsStore
     private let coordinator: AppCoordinator
     private let welcome: WelcomeWindowController
+    private let navigation = SettingsNavigationState()
     private var window: NSWindow?
 
     public init(settings: SettingsStore,
@@ -21,8 +22,11 @@ public final class SettingsWindowController: NSObject, ObservableObject, NSWindo
         super.init()
     }
 
-    public func show() {
-        let content = SettingsView()
+    public func show(section: SettingsSection? = nil) {
+        if let section {
+            navigation.selectedSection = section
+        }
+        let content = SettingsView(navigation: navigation)
             .environmentObject(settings)
             .environmentObject(coordinator)
             .environmentObject(welcome)

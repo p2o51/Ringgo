@@ -980,6 +980,8 @@
 "voice.err.mic" = "The microphone didn't turn on. Allow Ringgo in System Settings › Privacy & Security › Microphone.";
 /* voice input failure */
 "voice.err.page" = "AI Mode didn't open. Try again in a moment.";
+"voice.listening_help" = "Listening… (click to stop)";
+"voice.preparing_help" = "Opening voice input (click to cancel)";
 /* button */
 "welcome.back" = "Back";
 /* button */
