@@ -1,5 +1,9 @@
 /* Ringgo — generated from Scripts/l10n/l10n.json. Do not edit by hand. */
 
+/* one-line note when picking the AI Mode model failed */
+"aimode.model.fallback" = "モデルを切り替えられなかったため、標準モデルで回答しました。";
+/* one-line note under AI Mode result when the chosen model tier is locked */
+"aimode.model.locked" = "このアカウントでは選んだモデルを使えないため、標準モデルで回答しました。";
 /* alert title */
 "alert.capture_failed_title" = "画面をキャプチャできません";
 /* alert body */
@@ -275,29 +279,41 @@
 /* LLM engine display name */
 "lookup.engine.llm" = "LLM（OpenAI 互換）";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.auth" = "API キーが無効か、権限がありません";
+"lookup.err.auth" = "API キーが正しくないか、利用権限がありません。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.empty" = "翻訳サービスから訳文が返されませんでした";
+"lookup.err.empty" = "サービスから結果が返ってきませんでした。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "選択テキスト検索のショートカットを登録できませんでした(OSStatus %d)。ほかのアプリが使用している可能性があります。設定で別のショートカットにしてください。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.http" = "翻訳サービスがエラーを返しました(HTTP %d)";
+"lookup.err.http" = "サービスでエラーが発生しました（HTTP %d）。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.malformed" = "翻訳サービスの応答を解析できませんでした";
+"lookup.err.malformed" = "サービスの応答を読み取れませんでした。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.missing_config" = "翻訳エンジンの設定が不足しています:%@";
+"lookup.err.missing_config" = "翻訳の設定に「%@」がありません。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.missing_key" = "%@ には API キーが必要です。「設定 → 選択テキストと翻訳」で入力してください。";
+"lookup.err.missing_key" = "%@ の API キーがまだ入力されていません。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.model_missing" = "先に %@ の翻訳モデルをダウンロードする必要があります";
+"lookup.err.model_missing" = "「%@」の言語パックがまだダウンロードされていません。";
+/* result box error, generic URL error code */
+"lookup.err.network" = "ネットワークエラー（%d）。";
+/* result box error */
+"lookup.err.offline" = "インターネットに接続されていません。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.quota" = "リクエストが多すぎるか、利用枠を超えました";
+"lookup.err.quota" = "リクエストが多すぎるか、利用枠を使い切りました。";
+/* result box error */
+"lookup.err.timeout" = "応答がありません。少し待ってからもう一度お試しください。";
+/* result box error */
+"lookup.err.tls" = "安全な接続ができませんでした。ネットワークかプロキシを確認してください。";
+/* result box error */
+"lookup.err.unreachable" = "サーバーに接続できません。ネットワークか API のアドレスを確認してください。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.unsupported" = "%@ の翻訳にはまだ対応していません";
+"lookup.err.unsupported" = "端末内翻訳は「%@」に対応していません。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.loading_ai_translate" = "Google AI モードに翻訳を依頼しています…";
 /* selection lookup (⌥S) / translation engines */
 "lookup.loading_search" = "Google を開いています…";
+/* button on an error that needs a key or setting */
+"lookup.open_settings" = "設定を開く";
 /* card order option */
 "lookup.order.search_first" = "検索を上、結果を下";
 /* card order option */
@@ -308,6 +324,10 @@
 "lookup.prompt.ai_translate" = "次のテキストを%1$@に翻訳し、訳文だけを出力してください:\n\n%2$@";
 /* replace button tooltip */
 "lookup.replace_help" = "選択テキストを置換";
+/* result box button: write the result back over the selected text */
+"lookup.replace_help_key" = "選択範囲を置き換え（⌘↩）";
+/* loading text for a user-made one-shot tool */
+"lookup.running_custom" = "生成中…";
 /* loading indicator for one-shot prompt tool */
 "lookup.running_tool" = "%@を実行中…";
 /* selection lookup (⌥S) / translation engines */
@@ -322,6 +342,7 @@
 "lookup.settings.ai_mode_caption" = "上のカードに Google AI モードの回答だけを表示します(ウインドウの約半分)。ページ構成を認識できないときはページ全体を表示します。";
 /* Apple engine caption */
 "lookup.settings.apple_caption" = "オフラインで翻訳します。初めて使う言語はカードの案内に従って言語パックをダウンロードしてください。";
+"lookup.settings.apple_caption_v2" = "この Mac 上でオフライン翻訳します。テキストは外に出ません。初めての言語は、結果ボックスで「言語パックをダウンロード」をクリックしてください。";
 /* Apple engine unavailable caption */
 "lookup.settings.apple_unavailable" = "Apple 翻訳には macOS 15 以降が必要です。現在は Google 翻訳を使用します。";
 /* selection lookup (⌥S) / translation engines */
@@ -330,36 +351,51 @@
 "lookup.settings.card_order" = "並び順";
 /* lookup result box shortcuts caption */
 "lookup.settings.cards_caption" = "⌘C でコピー、⌘P で固定、Esc で閉じます。";
+"lookup.settings.cards_caption_v2" = "⌘C で結果をコピー、⌘↩ で選択範囲を置き換え、⌘1–9 でツール切り替え、⌘P で固定、Esc で閉じる。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.conflict_capture" = "かこって検索のショートカットと重なっています。別の組み合わせにしてください。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.conflict_shot" = "スクリーンショットのショートカットと重なっています。別の組み合わせにしてください。";
 /* copy fallback toggle */
-"lookup.settings.copy_fallback" = "取得できないときに一時コピーで読み取る";
+"lookup.settings.copy_fallback" = "選択テキストを読めないときは一時的にコピー";
 /* copy fallback caption */
-"lookup.settings.copy_fallback_caption" = "Chrome など直接取得できないアプリで一時的にコピーし、直後にクリップボードを元に戻します。";
+"lookup.settings.copy_fallback_caption" = "Chrome など、選択テキストを直接渡さないアプリがあります。オンにすると Ringgo が一度 ⌘C を送り、読み取ったらすぐクリップボードを元に戻します。";
 /* DeepL caption */
 "lookup.settings.deepl_caption" = "末尾が :fx のキーは Free 版、それ以外は Pro 版を自動で使用します。";
+"lookup.settings.deepl_caption_v2" = ":fx で終わるキーは Free 版、それ以外は Pro 版として使います。";
+/* placeholder in API key field */
+"lookup.settings.deepl_key_prompt" = "必須";
 /* picker for default target language */
 "lookup.settings.default_target" = "デフォルトの翻訳先言語";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.engine" = "エンジン";
+/* picker label in Translation Engine section */
+"lookup.settings.engine_picker" = "翻訳サービス";
 /* Google engine caption */
 "lookup.settings.google_caption" = "空欄のままなら無料翻訳、入力すると Google Cloud 公式 API を使います。";
+"lookup.settings.google_caption_v2" = "キーなしでも使えます。Google Cloud のキーを入れると公式 API を使い、より安定します。";
 /* Google API key label */
 "lookup.settings.google_key" = "API キー（任意）";
+/* placeholder in API key field */
+"lookup.settings.google_key_prompt" = "空欄のままで無料で使えます";
 /* lookup hotkey caption */
-"lookup.settings.hotkey_caption" = "文字を選んで押すと結果ボックスを開きます。未選択のときは囲み検索になります。";
+"lookup.settings.hotkey_caption" = "テキストを選択して押すと結果ボックスが開きます。何も選択していなければ、そのまま囲んで検索になります。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_enabled" = "選択テキスト検索のショートカットを有効にする";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_label" = "選択テキスト検索";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_reset" = "⌥S に戻す";
+"lookup.settings.keys_local" = "キーはこの Mac のキーチェーンにだけ保存されます。";
+/* OpenAI-compatible base URL field */
+"lookup.settings.llm_base_url" = "API のアドレス";
 /* LLM engine caption */
 "lookup.settings.llm_caption" = "OpenAI 互換 API（OpenAI・DeepSeek・Ollama など）に対応。{text} と {target_language} が使え、解説・要約・推敲などの結果ボックスにも使われます。";
+"lookup.settings.llm_caption_v2" = "OpenAI 互換 API（OpenAI、DeepSeek、Ollama など）に対応。指示文の {text} は選択したテキスト、{target_language} は翻訳先の言語です。設定すると、説明・要約・推敲もこれで結果を出します。";
 /* LLM key label */
 "lookup.settings.llm_key" = "API キー（ローカルモデルは空欄可）";
+/* placeholder in API key field */
+"lookup.settings.llm_key_prompt" = "ローカルモデルなら空欄で可";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.llm_model" = "モデル";
 /* LLM translation prompt header */
@@ -378,10 +414,11 @@
 "lookup.settings.reset_prompt" = "デフォルトに戻す";
 /* picker for optional bottom Google search card */
 "lookup.settings.search_card" = "下部の検索";
+"lookup.settings.search_card_toggle" = "結果の下に Google 検索を表示";
 /* lookup result box section */
 "lookup.settings.section.cards" = "結果ボックス";
 /* selection lookup (⌥S) / translation engines */
-"lookup.settings.section.engine" = "翻訳エンジン";
+"lookup.settings.section.engine" = "翻訳";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.section.languages" = "言語";
 /* selection lookup (⌥S) / translation engines */
@@ -400,6 +437,8 @@
 "lookup.toggle_search_help" = "Google 検索を表示／非表示";
 /* selection lookup (⌥S) / translation engines */
 "lookup.translating" = "%@ で翻訳中…";
+/* loading text in the result box (engine name is in the tooltip) */
+"lookup.translating_plain" = "翻訳中…";
 /* Menu bar primary action */
 "menu.capture_now" = "画面を囲んで検索";
 /* menu bar action for translating selected text */
@@ -448,10 +487,14 @@
 "pin.annotate" = "注釈";
 /* F23 pin window × / context menu */
 "pin.close" = "ピンを閉じる";
+/* pin × tooltip */
+"pin.close_key" = "固定を閉じる（Esc）";
 /* F23 pin context menu */
 "pin.copy" = "コピー";
 /* F23 pin context menu */
 "pin.save" = "ファイルに保存";
+/* pin context menu */
+"pin.save_short" = "保存";
 /* Gemini prompt; %@ = user instruction */
 "prompt.edit_image" = "nano banana でこの画像を編集し、編集後の画像を直接生成してください。編集内容: %@";
 /* Gemini prompt; %@ = target language name */
@@ -897,12 +940,18 @@
 "tray.annotate" = "注釈";
 /* F21 tray expanded-list collapse button */
 "tray.collapse" = "たたむ";
+/* tray card × tooltip when the shot was never saved */
+"tray.discard" = "このスクリーンショットを破棄";
 /* F21 tray +n badge tooltip */
 "tray.expand" = "すべて表示";
+/* tray context menu */
+"tray.menu.close" = "閉じる";
 /* F21 tray card context menu; does not delete saved files */
 "tray.menu.close_all" = "すべて閉じる";
 /* F21 tray card context menu; does not delete saved files */
 "tray.menu.close_one" = "このサムネイルを閉じる";
+/* tray context menu */
+"tray.menu.copy" = "コピー";
 /* F21 tray card context menu; %d = item count */
 "tray.menu.copy_all" = "%d 個のファイルをすべてコピー";
 /* F21 tray card context menu */
@@ -917,12 +966,20 @@
 "tray.preview" = "プレビュー";
 /* F21 tray card × tooltip */
 "tray.remove" = "取り除く(ファイルはそのまま)";
+/* tray card × tooltip when the shot is already saved */
+"tray.remove_saved" = "閉じる（ファイルは残ります）";
 /* F21 tray card action tooltip (already saved) */
 "tray.reveal" = "Finder に表示";
 /* F21 tray card action tooltip (not yet saved) */
 "tray.save" = "保存";
 "voice.ask_a11y" = "音声で質問";
 "voice.ask_help" = "音声で質問（AI Mode）";
+/* voice input failure */
+"voice.err.button" = "AI モードのページにマイクボタンが見つかりません。";
+/* voice input failure */
+"voice.err.mic" = "マイクがオンになりませんでした。「システム設定 › プライバシーとセキュリティ › マイク」で Ringgo を許可してください。";
+/* voice input failure */
+"voice.err.page" = "AI モードを開けませんでした。少し待ってからもう一度お試しください。";
 /* button */
 "welcome.back" = "戻る";
 /* button */

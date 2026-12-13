@@ -19,7 +19,12 @@ final class AppleTranslationEngine: TranslationEngine {
 
     func translate(_ request: TranslationRequest) async throws -> TranslationOutput {
         let (source, target) = Self.languages(for: request)
-        let status = await LanguageAvailability().status(from: source, to: target)
+        let pair = Self.pairKey(source, target)
+        // 已确认装好的语言对不再查询可用性(每次省一次系统查询,首字更快)
+        let status: LanguageAvailability.Status = Self.installedPairs.contains(pair)
+            ? .installed
+            : await LanguageAvailability().status(from: source, to: target)
+        if status == .installed { Self.installedPairs.insert(pair) }
         switch status {
         case .installed:
             if #available(macOS 26.0, *) {
@@ -44,6 +49,7 @@ final class AppleTranslationEngine: TranslationEngine {
     func downloadAndTranslate(_ request: TranslationRequest) async throws -> TranslationOutput {
         let (source, target) = Self.languages(for: request)
         let text = try await bridge.translate(request.text, source: source, target: target, prepareFirst: true)
+        Self.installedPairs.insert(Self.pairKey(source, target))
         return TranslationOutput(text: text, detectedSource: source.minimalIdentifier)
     }
 
@@ -51,6 +57,12 @@ final class AppleTranslationEngine: TranslationEngine {
         let sourceCode = request.source ?? LanguageGate.detect(request.text).language ?? "en"
         return (Locale.Language(identifier: LanguageCodes.normalized(sourceCode)),
                 Locale.Language(identifier: LanguageCodes.normalized(request.target)))
+    }
+
+    private static var installedPairs: Set<String> = []
+
+    private static func pairKey(_ source: Locale.Language, _ target: Locale.Language) -> String {
+        "\(source.minimalIdentifier)>\(target.minimalIdentifier)"
     }
 
     static func pairDescription(_ source: Locale.Language, _ target: Locale.Language) -> String {

@@ -1,9 +1,10 @@
 /* Ringgo — generated from Scripts/l10n/l10n.json. */
 
-"NSMicrophoneUsageDescription" = "When you turn on the microphone for a screen recording, Ringgo needs microphone access to record your voice.";
-"NSPhotoLibraryAddUsageDescription" = "When you record a Live Photo, Ringgo needs to add it to Photos.";
 "CFBundleDisplayName" = "Ringgo";
 "CFBundleName" = "Ringgo";
 "NSCalendarsUsageDescription" = "When a calendar QR code (vEvent) is scanned, Ringgo needs Calendar access to add the event for you.";
 "NSContactsUsageDescription" = "When a contact QR code (vCard) is scanned, Ringgo needs Contacts access to save the contact for you.";
+"NSMicrophoneUsageDescription" = "Ringgo uses the microphone to record your voice in screen recordings and when you ask Google AI Mode a question by voice.";
+"NSPhotoLibraryAddUsageDescription" = "When you record a Live Photo, Ringgo needs to add it to Photos.";
 "NSScreenCaptureUsageDescription" = "Ringgo needs Screen Recording permission to capture the current screen for Circle to Search. Screenshots are processed on your device and are never uploaded automatically.";
+"NSSpeechRecognitionUsageDescription" = "When you ask Google AI Mode a question by voice, the page may use speech recognition.";

@@ -9,6 +9,18 @@
     "note": "zh-Hans values MUST match the current in-code Chinese verbatim (incl. punctuation). Format specifiers (%@, %d, %1$@) must appear in all three languages with identical arg order/count."
   },
   "strings": {
+    "aimode.model.fallback": {
+      "zh-Hans": "没能切换模型，已用默认模型回答。",
+      "en": "Couldn't switch models, so the default model answered.",
+      "ja": "モデルを切り替えられなかったため、標準モデルで回答しました。",
+      "ctx": "one-line note when picking the AI Mode model failed"
+    },
+    "aimode.model.locked": {
+      "zh-Hans": "这个账号用不了所选模型，已用默认模型回答。",
+      "en": "This account can't use that model, so the default model answered.",
+      "ja": "このアカウントでは選んだモデルを使えないため、標準モデルで回答しました。",
+      "ctx": "one-line note under AI Mode result when the chosen model tier is locked"
+    },
     "alert.capture_failed_title": {
       "zh-Hans": "无法截取屏幕",
       "en": "Can’t Capture the Screen",
@@ -860,15 +872,15 @@
       "ctx": "LLM engine display name"
     },
     "lookup.err.auth": {
-      "zh-Hans": "API Key 无效或没有权限",
-      "en": "The API key is invalid or not authorized",
-      "ja": "API キーが無効か、権限がありません",
+      "zh-Hans": "API Key 不对，或者没有使用权限。",
+      "en": "The API key is wrong or doesn't have access.",
+      "ja": "API キーが正しくないか、利用権限がありません。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.empty": {
-      "zh-Hans": "翻译服务没有返回译文",
-      "en": "The translation service returned no translation",
-      "ja": "翻訳サービスから訳文が返されませんでした",
+      "zh-Hans": "服务没有返回结果。",
+      "en": "The service didn't return anything.",
+      "ja": "サービスから結果が返ってきませんでした。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.hotkey_register": {
@@ -878,45 +890,75 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.http": {
-      "zh-Hans": "翻译服务返回错误(HTTP %d)",
-      "en": "The translation service returned an error (HTTP %d)",
-      "ja": "翻訳サービスがエラーを返しました(HTTP %d)",
+      "zh-Hans": "服务出错了（HTTP %d）。",
+      "en": "The service returned an error (HTTP %d).",
+      "ja": "サービスでエラーが発生しました（HTTP %d）。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.malformed": {
-      "zh-Hans": "无法解析翻译服务的返回结果",
-      "en": "Couldn't read the translation service's response",
-      "ja": "翻訳サービスの応答を解析できませんでした",
+      "zh-Hans": "服务返回的内容读不出来。",
+      "en": "Couldn't read the service's response.",
+      "ja": "サービスの応答を読み取れませんでした。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.missing_config": {
-      "zh-Hans": "翻译引擎缺少配置:%@",
-      "en": "The translation engine is missing a setting: %@",
-      "ja": "翻訳エンジンの設定が不足しています:%@",
+      "zh-Hans": "翻译设置里还缺「%@」。",
+      "en": "Translation settings are missing “%@”.",
+      "ja": "翻訳の設定に「%@」がありません。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.missing_key": {
-      "zh-Hans": "%@ 需要 API Key,请到「设置 → 划词与翻译」填写。",
-      "en": "%@ needs an API key. Add it in Settings → Selection & Translation.",
-      "ja": "%@ には API キーが必要です。「設定 → 選択テキストと翻訳」で入力してください。",
+      "zh-Hans": "还没填 %@ 的 API Key。",
+      "en": "No API key for %@ yet.",
+      "ja": "%@ の API キーがまだ入力されていません。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.model_missing": {
-      "zh-Hans": "需要先下载 %@ 的翻译模型",
-      "en": "The %@ translation model needs to be downloaded first",
-      "ja": "先に %@ の翻訳モデルをダウンロードする必要があります",
+      "zh-Hans": "还没下载「%@」的语言包。",
+      "en": "The language pack for “%@” isn't downloaded yet.",
+      "ja": "「%@」の言語パックがまだダウンロードされていません。",
       "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.network": {
+      "zh-Hans": "网络出错了（%d）。",
+      "en": "Network error (%d).",
+      "ja": "ネットワークエラー（%d）。",
+      "ctx": "result box error, generic URL error code"
+    },
+    "lookup.err.offline": {
+      "zh-Hans": "没有网络连接。",
+      "en": "You're offline.",
+      "ja": "インターネットに接続されていません。",
+      "ctx": "result box error"
     },
     "lookup.err.quota": {
-      "zh-Hans": "请求过多或额度已用完",
-      "en": "Too many requests or quota exceeded",
-      "ja": "リクエストが多すぎるか、利用枠を超えました",
+      "zh-Hans": "请求太频繁，或额度用完了。",
+      "en": "Too many requests, or the quota has run out.",
+      "ja": "リクエストが多すぎるか、利用枠を使い切りました。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
+    "lookup.err.timeout": {
+      "zh-Hans": "等太久没有回应，稍后再试。",
+      "en": "No response for too long. Try again in a moment.",
+      "ja": "応答がありません。少し待ってからもう一度お試しください。",
+      "ctx": "result box error"
+    },
+    "lookup.err.tls": {
+      "zh-Hans": "安全连接失败。检查一下网络或代理。",
+      "en": "Couldn't make a secure connection. Check your network or proxy.",
+      "ja": "安全な接続ができませんでした。ネットワークかプロキシを確認してください。",
+      "ctx": "result box error"
+    },
+    "lookup.err.unreachable": {
+      "zh-Hans": "连不上服务器。检查一下网络或接口地址。",
+      "en": "Can't reach the server. Check your network or the API address.",
+      "ja": "サーバーに接続できません。ネットワークか API のアドレスを確認してください。",
+      "ctx": "result box error"
+    },
     "lookup.err.unsupported": {
-      "zh-Hans": "暂不支持 %@ 的翻译",
-      "en": "Translation for %@ isn't supported yet",
-      "ja": "%@ の翻訳にはまだ対応していません",
+      "zh-Hans": "本机翻译不支持「%@」。",
+      "en": "On-device translation doesn't support “%@”.",
+      "ja": "端末内翻訳は「%@」に対応していません。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.loading_ai_translate": {
@@ -930,6 +972,12 @@
       "en": "Opening Google…",
       "ja": "Google を開いています…",
       "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.open_settings": {
+      "zh-Hans": "打开设置",
+      "en": "Open Settings",
+      "ja": "設定を開く",
+      "ctx": "button on an error that needs a key or setting"
     },
     "lookup.order.search_first": {
       "zh-Hans": "搜索在上，结果在下",
@@ -960,6 +1008,18 @@
       "en": "Replace Selection",
       "ja": "選択テキストを置換",
       "ctx": "replace button tooltip"
+    },
+    "lookup.replace_help_key": {
+      "zh-Hans": "替换原文（⌘↩）",
+      "en": "Replace Selection (⌘↩)",
+      "ja": "選択範囲を置き換え（⌘↩）",
+      "ctx": "result box button: write the result back over the selected text"
+    },
+    "lookup.running_custom": {
+      "zh-Hans": "正在生成…",
+      "en": "Working on it…",
+      "ja": "生成中…",
+      "ctx": "loading text for a user-made one-shot tool"
     },
     "lookup.running_tool": {
       "zh-Hans": "正在%@…",
@@ -1003,6 +1063,11 @@
       "ja": "オフラインで翻訳します。初めて使う言語はカードの案内に従って言語パックをダウンロードしてください。",
       "ctx": "Apple engine caption"
     },
+    "lookup.settings.apple_caption_v2": {
+      "zh-Hans": "在本机离线翻译，文字不出这台 Mac。第一次翻译某种语言时，在结果框里点「下载语言包」。",
+      "en": "Translates offline on this Mac; your text never leaves it. The first time you translate a language, click Download Pack in the result box.",
+      "ja": "この Mac 上でオフライン翻訳します。テキストは外に出ません。初めての言語は、結果ボックスで「言語パックをダウンロード」をクリックしてください。"
+    },
     "lookup.settings.apple_unavailable": {
       "zh-Hans": "Apple 本机翻译需要 macOS 15 或更高版本，当前将自动改用 Google 翻译。",
       "en": "Apple Translate requires macOS 15 or later. Google Translate will be used instead.",
@@ -1027,6 +1092,11 @@
       "ja": "⌘C でコピー、⌘P で固定、Esc で閉じます。",
       "ctx": "lookup result box shortcuts caption"
     },
+    "lookup.settings.cards_caption_v2": {
+      "zh-Hans": "⌘C 复制结果，⌘↩ 替换原文，⌘1–9 切换工具，⌘P 固定窗口，Esc 关闭。",
+      "en": "⌘C copies the result, ⌘↩ replaces the selection, ⌘1–9 switch tools, ⌘P pins the window, Esc closes.",
+      "ja": "⌘C で結果をコピー、⌘↩ で選択範囲を置き換え、⌘1–9 でツール切り替え、⌘P で固定、Esc で閉じる。"
+    },
     "lookup.settings.conflict_capture": {
       "zh-Hans": "和圈选热键撞了,换一个。",
       "en": "That's already the Circle to Search shortcut — pick another.",
@@ -1040,15 +1110,15 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.copy_fallback": {
-      "zh-Hans": "无法直接取词时自动复制读取",
-      "en": "Use Temporary Copy When Needed",
-      "ja": "取得できないときに一時コピーで読み取る",
+      "zh-Hans": "读不到选中文字时，临时复制一下",
+      "en": "Copy Briefly When Selection Can't Be Read",
+      "ja": "選択テキストを読めないときは一時的にコピー",
       "ctx": "copy fallback toggle"
     },
     "lookup.settings.copy_fallback_caption": {
-      "zh-Hans": "在 Chrome 等应用中通过临时复制获取选中文字，读取后立即还原剪贴板。",
-      "en": "For apps like Chrome that don't expose selection directly. Your clipboard is restored immediately.",
-      "ja": "Chrome など直接取得できないアプリで一時的にコピーし、直後にクリップボードを元に戻します。",
+      "zh-Hans": "有些应用（如 Chrome）不直接提供选中的文字。打开后 Ringgo 会模拟一次 ⌘C，读完马上还原剪贴板。",
+      "en": "Some apps, like Chrome, don't expose the selected text. With this on, Ringgo presses ⌘C once and puts your clipboard back right away.",
+      "ja": "Chrome など、選択テキストを直接渡さないアプリがあります。オンにすると Ringgo が一度 ⌘C を送り、読み取ったらすぐクリップボードを元に戻します。",
       "ctx": "copy fallback caption"
     },
     "lookup.settings.deepl_caption": {
@@ -1056,6 +1126,17 @@
       "en": "Keys ending in :fx use DeepL Free; all others use Pro.",
       "ja": "末尾が :fx のキーは Free 版、それ以外は Pro 版を自動で使用します。",
       "ctx": "DeepL caption"
+    },
+    "lookup.settings.deepl_caption_v2": {
+      "zh-Hans": "以 :fx 结尾的是免费版 Key，其余按专业版使用。",
+      "en": "Keys ending in :fx are Free keys; others are used as Pro.",
+      "ja": ":fx で終わるキーは Free 版、それ以外は Pro 版として使います。"
+    },
+    "lookup.settings.deepl_key_prompt": {
+      "zh-Hans": "必填",
+      "en": "Required",
+      "ja": "必須",
+      "ctx": "placeholder in API key field"
     },
     "lookup.settings.default_target": {
       "zh-Hans": "默认的目标语言",
@@ -1069,11 +1150,22 @@
       "ja": "エンジン",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
+    "lookup.settings.engine_picker": {
+      "zh-Hans": "翻译服务",
+      "en": "Service",
+      "ja": "翻訳サービス",
+      "ctx": "picker label in Translation Engine section"
+    },
     "lookup.settings.google_caption": {
       "zh-Hans": "留空使用免费翻译；填写后使用 Google Cloud 官方接口。",
       "en": "Leave blank for free translation, or enter a key for Google Cloud Translation.",
       "ja": "空欄のままなら無料翻訳、入力すると Google Cloud 公式 API を使います。",
       "ctx": "Google engine caption"
+    },
+    "lookup.settings.google_caption_v2": {
+      "zh-Hans": "不填也能用。填了 Google Cloud 的 Key 会改走官方接口，更稳定。",
+      "en": "Works without a key. With a Google Cloud key it uses the official API, which is more reliable.",
+      "ja": "キーなしでも使えます。Google Cloud のキーを入れると公式 API を使い、より安定します。"
     },
     "lookup.settings.google_key": {
       "zh-Hans": "API Key（可选）",
@@ -1081,10 +1173,16 @@
       "ja": "API キー（任意）",
       "ctx": "Google API key label"
     },
+    "lookup.settings.google_key_prompt": {
+      "zh-Hans": "留空即可免费使用",
+      "en": "Leave blank to use it free",
+      "ja": "空欄のままで無料で使えます",
+      "ctx": "placeholder in API key field"
+    },
     "lookup.settings.hotkey_caption": {
-      "zh-Hans": "选中文字后按下，直接弹出结果框；未选中文字时进入圈选。",
-      "en": "Press with text selected to open the result box; otherwise starts circling.",
-      "ja": "文字を選んで押すと結果ボックスを開きます。未選択のときは囲み検索になります。",
+      "zh-Hans": "选中文字后按，弹出结果框；没选文字时直接进入圈选。",
+      "en": "Press with text selected to open the result box. With nothing selected, it starts circling.",
+      "ja": "テキストを選択して押すと結果ボックスが開きます。何も選択していなければ、そのまま囲んで検索になります。",
       "ctx": "lookup hotkey caption"
     },
     "lookup.settings.hotkey_enabled": {
@@ -1105,17 +1203,39 @@
       "ja": "⌥S に戻す",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
+    "lookup.settings.keys_local": {
+      "zh-Hans": "Key 只存在这台 Mac 的钥匙串里。",
+      "en": "Keys are stored only in this Mac's keychain.",
+      "ja": "キーはこの Mac のキーチェーンにだけ保存されます。"
+    },
+    "lookup.settings.llm_base_url": {
+      "zh-Hans": "接口地址",
+      "en": "API Address",
+      "ja": "API のアドレス",
+      "ctx": "OpenAI-compatible base URL field"
+    },
     "lookup.settings.llm_caption": {
       "zh-Hans": "兼容 OpenAI 接口（如 OpenAI、DeepSeek、Ollama）。可用 {text} 和 {target_language}；填好后「解释 / 总结 / 润色」等一次性工具也会直接用它出字。",
       "en": "Works with OpenAI-compatible APIs (OpenAI, DeepSeek, Ollama). Supports {text} and {target_language}; also powers one-shot tools like Explain and Summarize.",
       "ja": "OpenAI 互換 API（OpenAI・DeepSeek・Ollama など）に対応。{text} と {target_language} が使え、解説・要約・推敲などの結果ボックスにも使われます。",
       "ctx": "LLM engine caption"
     },
+    "lookup.settings.llm_caption_v2": {
+      "zh-Hans": "支持 OpenAI 兼容接口（OpenAI、DeepSeek、Ollama 等）。指令里 {text} 是选中的文字，{target_language} 是目标语言。填好后，解释、总结、润色也直接用它出结果。",
+      "en": "Works with OpenAI-compatible APIs (OpenAI, DeepSeek, Ollama and more). In the prompt, {text} is the selected text and {target_language} is the target language. Once set up, Explain, Summarize and Polish use it too.",
+      "ja": "OpenAI 互換 API（OpenAI、DeepSeek、Ollama など）に対応。指示文の {text} は選択したテキスト、{target_language} は翻訳先の言語です。設定すると、説明・要約・推敲もこれで結果を出します。"
+    },
     "lookup.settings.llm_key": {
       "zh-Hans": "API Key（本地模型可留空）",
       "en": "API Key (Optional for Local Models)",
       "ja": "API キー（ローカルモデルは空欄可）",
       "ctx": "LLM key label"
+    },
+    "lookup.settings.llm_key_prompt": {
+      "zh-Hans": "本地模型可以不填",
+      "en": "Optional for local models",
+      "ja": "ローカルモデルなら空欄で可",
+      "ctx": "placeholder in API key field"
     },
     "lookup.settings.llm_model": {
       "zh-Hans": "模型",
@@ -1171,6 +1291,11 @@
       "ja": "下部の検索",
       "ctx": "picker for optional bottom Google search card"
     },
+    "lookup.settings.search_card_toggle": {
+      "zh-Hans": "结果下面附上 Google 搜索",
+      "en": "Show Google Search Below the Result",
+      "ja": "結果の下に Google 検索を表示"
+    },
     "lookup.settings.section.cards": {
       "zh-Hans": "结果框",
       "en": "Result Box",
@@ -1178,9 +1303,9 @@
       "ctx": "lookup result box section"
     },
     "lookup.settings.section.engine": {
-      "zh-Hans": "翻译引擎",
-      "en": "Translation Engine",
-      "ja": "翻訳エンジン",
+      "zh-Hans": "翻译",
+      "en": "Translation",
+      "ja": "翻訳",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.section.languages": {
@@ -1236,6 +1361,12 @@
       "en": "Translating with %@…",
       "ja": "%@ で翻訳中…",
       "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.translating_plain": {
+      "zh-Hans": "正在翻译…",
+      "en": "Translating…",
+      "ja": "翻訳中…",
+      "ctx": "loading text in the result box (engine name is in the tooltip)"
     },
     "menu.capture_now": {
       "zh-Hans": "圈选屏幕",
@@ -1393,6 +1524,12 @@
       "ja": "ピンを閉じる",
       "ctx": "F23 pin window × / context menu"
     },
+    "pin.close_key": {
+      "zh-Hans": "关闭钉图（Esc）",
+      "en": "Close Pin (Esc)",
+      "ja": "固定を閉じる（Esc）",
+      "ctx": "pin × tooltip"
+    },
     "pin.copy": {
       "zh-Hans": "复制",
       "en": "Copy",
@@ -1404,6 +1541,12 @@
       "en": "Save File",
       "ja": "ファイルに保存",
       "ctx": "F23 pin context menu"
+    },
+    "pin.save_short": {
+      "zh-Hans": "保存",
+      "en": "Save",
+      "ja": "保存",
+      "ctx": "pin context menu"
     },
     "prompt.edit_image": {
       "zh-Hans": "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:%@",
@@ -2794,11 +2937,23 @@
       "ja": "たたむ",
       "ctx": "F21 tray expanded-list collapse button"
     },
+    "tray.discard": {
+      "zh-Hans": "丢弃这张截图",
+      "en": "Discard Screenshot",
+      "ja": "このスクリーンショットを破棄",
+      "ctx": "tray card × tooltip when the shot was never saved"
+    },
     "tray.expand": {
       "zh-Hans": "展开全部",
       "en": "Show All",
       "ja": "すべて表示",
       "ctx": "F21 tray +n badge tooltip"
+    },
+    "tray.menu.close": {
+      "zh-Hans": "关闭",
+      "en": "Close",
+      "ja": "閉じる",
+      "ctx": "tray context menu"
     },
     "tray.menu.close_all": {
       "zh-Hans": "全部关闭",
@@ -2811,6 +2966,12 @@
       "en": "Close This Thumbnail",
       "ja": "このサムネイルを閉じる",
       "ctx": "F21 tray card context menu; does not delete saved files"
+    },
+    "tray.menu.copy": {
+      "zh-Hans": "复制",
+      "en": "Copy",
+      "ja": "コピー",
+      "ctx": "tray context menu"
     },
     "tray.menu.copy_all": {
       "zh-Hans": "复制全部 %d 个文件",
@@ -2854,6 +3015,12 @@
       "ja": "取り除く(ファイルはそのまま)",
       "ctx": "F21 tray card × tooltip"
     },
+    "tray.remove_saved": {
+      "zh-Hans": "关闭（文件还在）",
+      "en": "Close (File Is Kept)",
+      "ja": "閉じる（ファイルは残ります）",
+      "ctx": "tray card × tooltip when the shot is already saved"
+    },
     "tray.reveal": {
       "zh-Hans": "在 Finder 中显示",
       "en": "Reveal in Finder",
@@ -2875,6 +3042,24 @@
       "zh-Hans": "语音提问（AI Mode）",
       "en": "Voice input (AI Mode)",
       "ja": "音声で質問（AI Mode）"
+    },
+    "voice.err.button": {
+      "zh-Hans": "没找到 AI 模式页面上的麦克风按钮。",
+      "en": "Couldn't find the microphone button on the AI Mode page.",
+      "ja": "AI モードのページにマイクボタンが見つかりません。",
+      "ctx": "voice input failure"
+    },
+    "voice.err.mic": {
+      "zh-Hans": "麦克风没有打开。请在「系统设置 › 隐私与安全性 › 麦克风」里允许 Ringgo。",
+      "en": "The microphone didn't turn on. Allow Ringgo in System Settings › Privacy & Security › Microphone.",
+      "ja": "マイクがオンになりませんでした。「システム設定 › プライバシーとセキュリティ › マイク」で Ringgo を許可してください。",
+      "ctx": "voice input failure"
+    },
+    "voice.err.page": {
+      "zh-Hans": "AI 模式页面没打开，稍后再试。",
+      "en": "AI Mode didn't open. Try again in a moment.",
+      "ja": "AI モードを開けませんでした。少し待ってからもう一度お試しください。",
+      "ctx": "voice input failure"
     },
     "welcome.back": {
       "zh-Hans": "返回",
@@ -3010,16 +3195,6 @@
     }
   },
   "infoplist": {
-    "NSMicrophoneUsageDescription": {
-      "zh-Hans": "录屏时如果打开了麦克风,Ringgo 需要麦克风权限来录下你的声音。",
-      "en": "When you turn on the microphone for a screen recording, Ringgo needs microphone access to record your voice.",
-      "ja": "画面収録でマイクをオンにした場合、Ringgo はあなたの声を録音するためにマイクへのアクセスが必要です。"
-    },
-    "NSPhotoLibraryAddUsageDescription": {
-      "zh-Hans": "录制实况照片时,Ringgo 需要把它添加到「照片」里。",
-      "en": "When you record a Live Photo, Ringgo needs to add it to Photos.",
-      "ja": "Live Photos を収録したとき、Ringgo はそれを「写真」に追加する必要があります。"
-    },
     "CFBundleDisplayName": {
       "zh-Hans": "Ringgo",
       "en": "Ringgo",
@@ -3040,10 +3215,25 @@
       "en": "When a contact QR code (vCard) is scanned, Ringgo needs Contacts access to save the contact for you.",
       "ja": "連絡先の QR コード（vCard）を読み取ったときに、Ringgo が連絡先を保存するために連絡先へのアクセスが必要です。"
     },
+    "NSMicrophoneUsageDescription": {
+      "zh-Hans": "录屏时录下你的声音，或在 Google AI 模式里用语音提问时，Ringgo 需要使用麦克风。",
+      "en": "Ringgo uses the microphone to record your voice in screen recordings and when you ask Google AI Mode a question by voice.",
+      "ja": "画面収録であなたの声を録音するときや、Google AI モードに音声で質問するときに、Ringgo はマイクを使用します。"
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "zh-Hans": "录制实况照片时,Ringgo 需要把它添加到「照片」里。",
+      "en": "When you record a Live Photo, Ringgo needs to add it to Photos.",
+      "ja": "Live Photos を収録したとき、Ringgo はそれを「写真」に追加する必要があります。"
+    },
     "NSScreenCaptureUsageDescription": {
       "zh-Hans": "Ringgo 需要屏幕录制权限来截取当前屏幕,供圈选搜索使用。截图只在本机处理,不会自动上传。",
       "en": "Ringgo needs Screen Recording permission to capture the current screen for Circle to Search. Screenshots are processed on your device and are never uploaded automatically.",
       "ja": "Ringgo は「かこって検索」のために現在の画面をキャプチャする画面収録の権限が必要です。スクリーンショットはデバイス上で処理され、自動でアップロードされることはありません。"
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "zh-Hans": "在 Google AI 模式里用语音提问时，网页可能需要用到语音识别。",
+      "en": "When you ask Google AI Mode a question by voice, the page may use speech recognition.",
+      "ja": "Google AI モードに音声で質問するとき、ページが音声認識を使うことがあります。"
     }
   }
 }

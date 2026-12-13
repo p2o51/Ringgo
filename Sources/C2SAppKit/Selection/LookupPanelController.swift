@@ -3,13 +3,14 @@ import WebKit
 
 /// 划词浮窗外壳:非激活 NSPanel(来源 App 保持前台与选区),布局全部手算 frame。
 ///
-/// - Esc / ⌘W 关闭;⌘P 钉住(失焦不关);⌘C 复制译文(焦点在网页或译文里有选区时让给系统复制);
+/// - Esc / ⌘W 关闭;⌘P 钉住(失焦不关);⌘C 复制结果(焦点在网页或结果里有选区时让给系统复制);
+/// - ⌘↩ 用结果替换原文(来源可编辑时);⌘1…⌘9 切换顶部工具;
 /// - 未钉住时点别处(其他 App 或自家其他窗口)即关闭;
 /// - 出现在鼠标旁,用户拖动过就记住位置;拖边缩放记住尺寸。
 @MainActor
 final class LookupPanelController: NSObject, NSWindowDelegate {
 
-    enum KeyCommand { case close, togglePin, copy }
+    enum KeyCommand: Equatable { case close, togglePin, copy, replace, tool(Int) }
 
     let panel: LookupPanel
     private let background = NSVisualEffectView()
@@ -35,8 +36,12 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
 
     /// 关闭后回调(控制器据此收尾:回收 WebView、取消翻译)。
     var onClose: (() -> Void)?
-    /// ⌘C:返回 true = 已处理(复制了译文)。
+    /// ⌘C:返回 true = 已处理(复制了结果)。
     var onCopy: (() -> Bool)?
+    /// ⌘↩:返回 true = 已处理(用结果替换了原文)。
+    var onReplace: (() -> Bool)?
+    /// ⌘1…⌘9:切到第 n 个工具(从 0 数);返回 true = 已处理。
+    var onSelectToolIndex: ((Int) -> Bool)?
     /// 鼠标点在面板外(未钉住时关闭);测试截图时关掉。
     var closesOnOutsideClick = true
 
@@ -84,28 +89,39 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
     }
 
     /// 换上一组卡片(旧卡片先 tearDown)。cards 自上而下。
+    /// 已在窗口里的卡片视图(同一个对象)原样保留:切工具时搜索卡不重载、不闪。
     func setCards(_ cards: [(view: LookupCardView, sizing: LookupCardLayout.Sizing)]) {
-        removeAllCards()
+        removeAllCards(keeping: Set(cards.map { ObjectIdentifier($0.view) }))
         layout = LookupCardLayout(cards: cards.map { .init(id: $0.view.id, sizing: $0.sizing) },
                                   baseHeight: layout.baseHeight)
+        let single = cards.count == 1
         for (index, item) in cards.enumerated() {
             let view = item.view
-            // 先给个非零 frame:零宽时标题栏的 stack 约束会报冲突
-            view.frame = NSRect(x: layout.metrics.padding, y: toolStripHeight,
-                                width: max(1, panel.frame.width - layout.metrics.padding * 2),
-                                height: layout.metrics.titleHeight)
+            if view.superview !== root {
+                // 先给个非零 frame:零宽时标题栏的 stack 约束会报冲突
+                view.frame = NSRect(x: layout.metrics.padding, y: toolStripHeight,
+                                    width: max(1, panel.frame.width - layout.metrics.padding * 2),
+                                    height: layout.metrics.titleHeight)
+                root.addSubview(view)
+            }
+            view.isCollapsed = false
             cardViews[view.id] = view
-            root.addSubview(view)
             let id = view.id
-            view.titleBar.onClick = { [weak self] in self?.toggleCollapse(id) }
-            view.titleBar.onDoubleClick = { [weak self] in self?.toggleFill(id) }
+            // 只有一张卡时折叠 / 填满没有意义:不给箭头,单击不折叠(拖动照常)
+            view.titleBar.isCollapsible = !single
+            view.titleBar.onClick = single ? nil : { [weak self] in self?.toggleCollapse(id) }
+            view.titleBar.onDoubleClick = single ? nil : { [weak self] in self?.toggleFill(id) }
             view.titleBar.onDragEnded = { [weak self] in self?.rememberPosition() }
-            if index == 0, !showsToolStrip { installWindowControls(on: view) }
+            if index == 0, !showsToolStrip {
+                installWindowControls(on: view)
+            } else {
+                view.windowControls = []
+            }
         }
     }
 
-    func removeAllCards() {
-        for view in cardViews.values {
+    func removeAllCards(keeping kept: Set<ObjectIdentifier> = []) {
+        for view in cardViews.values where !kept.contains(ObjectIdentifier(view)) {
             (view.body as? LookupWebBody)?.tearDown()
             view.removeFromSuperview()
         }
@@ -194,6 +210,9 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
         for card in layout.cards {
             cardViews[card.id]?.isCollapsed = card.isCollapsed
         }
+        // 先按当前宽度量好短卡的自然高度再定窗口高度:否则第一次出窗用的是 0,
+        // 加载态被压扁、结果一到窗口再跳一次
+        measureFitContent(width: panel.frame.width - layout.metrics.padding * 2)
         let targetHeight = layout.windowHeight + toolStripHeight
         var frame = panel.frame
         let animate = animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && panel.isVisible
@@ -213,12 +232,7 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
         }
         let width = root.bounds.width - layout.metrics.padding * 2
         // 短卡自然高度依赖宽度:宽度变了(拖边缩放)重新量
-        for card in layout.cards where card.sizing == .fitContent {
-            if let body = cardViews[card.id]?.body as? LookupTextBody {
-                let natural = body.naturalHeight(forWidth: width)
-                if abs(natural - card.contentHeight) > 0.5 { layout.setContentHeight(natural, for: card.id) }
-            }
-        }
+        measureFitContent(width: width)
         for slot in layout.slots {
             guard let view = cardViews[slot.id] else { continue }
             let frame = NSRect(x: layout.metrics.padding, y: slot.minY + toolStripHeight, width: width, height: slot.height)
@@ -230,6 +244,16 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
                 }
             } else {
                 view.frame = frame
+            }
+        }
+    }
+
+    private func measureFitContent(width: CGFloat) {
+        guard width > 0 else { return }
+        for card in layout.cards where card.sizing == .fitContent {
+            if let body = cardViews[card.id]?.body as? LookupTextBody {
+                let natural = body.naturalHeight(forWidth: width)
+                if abs(natural - card.contentHeight) > 0.5 { layout.setContentHeight(natural, for: card.id) }
             }
         }
     }
@@ -275,6 +299,10 @@ final class LookupPanelController: NSObject, NSWindowDelegate {
                 return true
             }
             return onCopy?() ?? false
+        case .replace:
+            return onReplace?() ?? false
+        case .tool(let index):
+            return onSelectToolIndex?(index) ?? false
         }
     }
 
@@ -408,11 +436,17 @@ final class LookupPanel: NSPanel {
         let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
         if event.keyCode == 53, flags.isEmpty { return .close } // Esc
         guard flags == .command else { return nil }
-        switch event.charactersIgnoringModifiers?.lowercased() {
+        if event.keyCode == 36 || event.keyCode == 76 { return .replace } // ⌘↩ / ⌘ 小键盘 Enter
+        let chars = event.charactersIgnoringModifiers?.lowercased() ?? ""
+        switch chars {
         case "p": return .togglePin
         case "w": return .close
         case "c": return .copy
-        default: return nil
+        default:
+            // ⌘1…⌘9(按键位,不受输入法 / 键盘布局影响)
+            let digitKeyCodes: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28, 25]
+            if let index = digitKeyCodes.firstIndex(of: event.keyCode) { return .tool(index) }
+            return nil
         }
     }
 }

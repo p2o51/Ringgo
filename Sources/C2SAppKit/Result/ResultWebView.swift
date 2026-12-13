@@ -222,6 +222,8 @@ enum WebSource: Equatable {
 struct ResultWebView: NSViewRepresentable {
     let source: WebSource
     @Binding var isLoading: Bool
+    /// 面板模型:登记 WebView 句柄(语音输入)、取 AI 模式模型档位请求。编辑器侧可不传。
+    var sheetModel: ResultSheetModel? = nil
     /// Google 风控拦截(403)回调,参数 = 用户可读原因。
     var onBlocked: ((String) -> Void)?
     /// Lens 顶层导航失败回调(离线、DNS、TLS 等)。
@@ -273,10 +275,14 @@ struct ResultWebView: NSViewRepresentable {
         }
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator // target=_blank / window.open 在本视图内打开
+        context.coordinator.handle = sheetModel?.webHandle
+        sheetModel?.webHandle.attach(webView)
         return webView
     }
 
     static func dismantleNSView(_ nsView: WKWebView, coordinator: Coordinator) {
+        coordinator.modelTask?.cancel()
+        coordinator.handle?.detach(nsView)
         if let entry = coordinator.poolEntry {
             coordinator.poolEntry = nil
             WarmWebViewPool.shared.recycle(entry)
@@ -291,7 +297,17 @@ struct ResultWebView: NSViewRepresentable {
         context.coordinator.lastSource = source
         switch source {
         case .url(let url, _):
-            webView.load(URLRequest(url: url))
+            context.coordinator.modelTask?.cancel()
+            if let sheetModel, let model = sheetModel.takeAIModeModel(for: url) {
+                // 工具指定了 AI 模式档位:落地页「+」选好再由页面提交;失败回落 Hydrogen
+                context.coordinator.modelTask = Task { @MainActor [weak sheetModel] in
+                    let outcome = await AIModeModelPicker.run(url: url, model: model, in: webView)
+                    guard !Task.isCancelled else { return }
+                    sheetModel?.onAIModeModelOutcome?(outcome)
+                }
+            } else {
+                webView.load(URLRequest(url: url))
+            }
         case .lensUpload(let html, let baseURL, _):
             // 顶层表单 POST 导航上传(免 CORS),WebView 跟随 303 落到结果页
             webView.loadHTMLString(html, baseURL: baseURL)
@@ -334,9 +350,24 @@ struct ResultWebView: NSViewRepresentable {
             }
             decisionHandler(.allow)
         }
+        /// 麦克风:只给 google.com AI 模式页面(语音提问用页面自己的麦克风),其余一律拒绝。
+        @available(macOS 12.0, *)
+        func webView(_ webView: WKWebView,
+                     requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                     initiatedByFrame frame: WKFrameInfo,
+                     type: WKMediaCaptureType,
+                     decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+            decisionHandler(AIModePage.mediaCaptureDecision(originProtocol: origin.protocol,
+                                                            originHost: origin.host,
+                                                            pageURL: webView.url,
+                                                            wantsCamera: type != .microphone))
+        }
+
         var parent: ResultWebView
         var lastSource: WebSource?
         var poolEntry: WarmWebViewPool.Entry?
+        weak var handle: ResultWebViewHandle?
+        var modelTask: Task<Void, Never>?
         var contextHandler: ContextLinkBridge.Handler?
         private let appLinks = AppLinkRouter()
 

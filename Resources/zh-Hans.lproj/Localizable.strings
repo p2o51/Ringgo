@@ -1,5 +1,9 @@
 /* Ringgo — generated from Scripts/l10n/l10n.json. Do not edit by hand. */
 
+/* one-line note when picking the AI Mode model failed */
+"aimode.model.fallback" = "没能切换模型，已用默认模型回答。";
+/* one-line note under AI Mode result when the chosen model tier is locked */
+"aimode.model.locked" = "这个账号用不了所选模型，已用默认模型回答。";
 /* alert title */
 "alert.capture_failed_title" = "无法截取屏幕";
 /* alert body */
@@ -275,29 +279,41 @@
 /* LLM engine display name */
 "lookup.engine.llm" = "大模型（OpenAI 兼容）";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.auth" = "API Key 无效或没有权限";
+"lookup.err.auth" = "API Key 不对，或者没有使用权限。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.empty" = "翻译服务没有返回译文";
+"lookup.err.empty" = "服务没有返回结果。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.http" = "翻译服务返回错误(HTTP %d)";
+"lookup.err.http" = "服务出错了（HTTP %d）。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.malformed" = "无法解析翻译服务的返回结果";
+"lookup.err.malformed" = "服务返回的内容读不出来。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.missing_config" = "翻译引擎缺少配置:%@";
+"lookup.err.missing_config" = "翻译设置里还缺「%@」。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.missing_key" = "%@ 需要 API Key,请到「设置 → 划词与翻译」填写。";
+"lookup.err.missing_key" = "还没填 %@ 的 API Key。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.model_missing" = "需要先下载 %@ 的翻译模型";
+"lookup.err.model_missing" = "还没下载「%@」的语言包。";
+/* result box error, generic URL error code */
+"lookup.err.network" = "网络出错了（%d）。";
+/* result box error */
+"lookup.err.offline" = "没有网络连接。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.quota" = "请求过多或额度已用完";
+"lookup.err.quota" = "请求太频繁，或额度用完了。";
+/* result box error */
+"lookup.err.timeout" = "等太久没有回应，稍后再试。";
+/* result box error */
+"lookup.err.tls" = "安全连接失败。检查一下网络或代理。";
+/* result box error */
+"lookup.err.unreachable" = "连不上服务器。检查一下网络或接口地址。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.unsupported" = "暂不支持 %@ 的翻译";
+"lookup.err.unsupported" = "本机翻译不支持「%@」。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.loading_ai_translate" = "正在请 Google AI 模式翻译…";
 /* selection lookup (⌥S) / translation engines */
 "lookup.loading_search" = "正在打开 Google…";
+/* button on an error that needs a key or setting */
+"lookup.open_settings" = "打开设置";
 /* card order option */
 "lookup.order.search_first" = "搜索在上，结果在下";
 /* card order option */
@@ -308,6 +324,10 @@
 "lookup.prompt.ai_translate" = "将下面的文字翻译成%1$@,只输出译文:\n\n%2$@";
 /* replace button tooltip */
 "lookup.replace_help" = "替换为结果";
+/* result box button: write the result back over the selected text */
+"lookup.replace_help_key" = "替换原文（⌘↩）";
+/* loading text for a user-made one-shot tool */
+"lookup.running_custom" = "正在生成…";
 /* loading indicator for one-shot prompt tool */
 "lookup.running_tool" = "正在%@…";
 /* selection lookup (⌥S) / translation engines */
@@ -322,6 +342,7 @@
 "lookup.settings.ai_mode_caption" = "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。";
 /* Apple engine caption */
 "lookup.settings.apple_caption" = "本机离线翻译。首次使用某种语言时，按卡片提示下载系统语言包即可。";
+"lookup.settings.apple_caption_v2" = "在本机离线翻译，文字不出这台 Mac。第一次翻译某种语言时，在结果框里点「下载语言包」。";
 /* Apple engine unavailable caption */
 "lookup.settings.apple_unavailable" = "Apple 本机翻译需要 macOS 15 或更高版本，当前将自动改用 Google 翻译。";
 /* selection lookup (⌥S) / translation engines */
@@ -330,36 +351,51 @@
 "lookup.settings.card_order" = "排列顺序";
 /* lookup result box shortcuts caption */
 "lookup.settings.cards_caption" = "⌘C 复制结果，⌘P 固定窗口，Esc 关闭。";
+"lookup.settings.cards_caption_v2" = "⌘C 复制结果，⌘↩ 替换原文，⌘1–9 切换工具，⌘P 固定窗口，Esc 关闭。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.conflict_capture" = "和圈选热键撞了,换一个。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.conflict_shot" = "和截图热键撞了,换一个。";
 /* copy fallback toggle */
-"lookup.settings.copy_fallback" = "无法直接取词时自动复制读取";
+"lookup.settings.copy_fallback" = "读不到选中文字时，临时复制一下";
 /* copy fallback caption */
-"lookup.settings.copy_fallback_caption" = "在 Chrome 等应用中通过临时复制获取选中文字，读取后立即还原剪贴板。";
+"lookup.settings.copy_fallback_caption" = "有些应用（如 Chrome）不直接提供选中的文字。打开后 Ringgo 会模拟一次 ⌘C，读完马上还原剪贴板。";
 /* DeepL caption */
 "lookup.settings.deepl_caption" = "以 :fx 结尾自动使用免费版，其余使用专业版。";
+"lookup.settings.deepl_caption_v2" = "以 :fx 结尾的是免费版 Key，其余按专业版使用。";
+/* placeholder in API key field */
+"lookup.settings.deepl_key_prompt" = "必填";
 /* picker for default target language */
 "lookup.settings.default_target" = "默认的目标语言";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.engine" = "引擎";
+/* picker label in Translation Engine section */
+"lookup.settings.engine_picker" = "翻译服务";
 /* Google engine caption */
 "lookup.settings.google_caption" = "留空使用免费翻译；填写后使用 Google Cloud 官方接口。";
+"lookup.settings.google_caption_v2" = "不填也能用。填了 Google Cloud 的 Key 会改走官方接口，更稳定。";
 /* Google API key label */
 "lookup.settings.google_key" = "API Key（可选）";
+/* placeholder in API key field */
+"lookup.settings.google_key_prompt" = "留空即可免费使用";
 /* lookup hotkey caption */
-"lookup.settings.hotkey_caption" = "选中文字后按下，直接弹出结果框；未选中文字时进入圈选。";
+"lookup.settings.hotkey_caption" = "选中文字后按，弹出结果框；没选文字时直接进入圈选。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_enabled" = "启用划词热键";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_label" = "划词热键";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.hotkey_reset" = "还原为 ⌥S";
+"lookup.settings.keys_local" = "Key 只存在这台 Mac 的钥匙串里。";
+/* OpenAI-compatible base URL field */
+"lookup.settings.llm_base_url" = "接口地址";
 /* LLM engine caption */
 "lookup.settings.llm_caption" = "兼容 OpenAI 接口（如 OpenAI、DeepSeek、Ollama）。可用 {text} 和 {target_language}；填好后「解释 / 总结 / 润色」等一次性工具也会直接用它出字。";
+"lookup.settings.llm_caption_v2" = "支持 OpenAI 兼容接口（OpenAI、DeepSeek、Ollama 等）。指令里 {text} 是选中的文字，{target_language} 是目标语言。填好后，解释、总结、润色也直接用它出结果。";
 /* LLM key label */
 "lookup.settings.llm_key" = "API Key（本地模型可留空）";
+/* placeholder in API key field */
+"lookup.settings.llm_key_prompt" = "本地模型可以不填";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.llm_model" = "模型";
 /* LLM translation prompt header */
@@ -378,10 +414,11 @@
 "lookup.settings.reset_prompt" = "恢复默认";
 /* picker for optional bottom Google search card */
 "lookup.settings.search_card" = "底部搜索";
+"lookup.settings.search_card_toggle" = "结果下面附上 Google 搜索";
 /* lookup result box section */
 "lookup.settings.section.cards" = "结果框";
 /* selection lookup (⌥S) / translation engines */
-"lookup.settings.section.engine" = "翻译引擎";
+"lookup.settings.section.engine" = "翻译";
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.section.languages" = "语言";
 /* selection lookup (⌥S) / translation engines */
@@ -400,6 +437,8 @@
 "lookup.toggle_search_help" = "显示或隐藏 Google 搜索";
 /* selection lookup (⌥S) / translation engines */
 "lookup.translating" = "正在用 %@ 翻译…";
+/* loading text in the result box (engine name is in the tooltip) */
+"lookup.translating_plain" = "正在翻译…";
 /* Menu bar primary action */
 "menu.capture_now" = "圈选屏幕";
 /* menu bar action for translating selected text */
@@ -448,10 +487,14 @@
 "pin.annotate" = "标注";
 /* F23 pin window × / context menu */
 "pin.close" = "关闭钉图";
+/* pin × tooltip */
+"pin.close_key" = "关闭钉图（Esc）";
 /* F23 pin context menu */
 "pin.copy" = "复制";
 /* F23 pin context menu */
 "pin.save" = "保存文件";
+/* pin context menu */
+"pin.save_short" = "保存";
 /* Gemini prompt; %@ = user instruction */
 "prompt.edit_image" = "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:%@";
 /* Gemini prompt; %@ = target language name */
@@ -897,12 +940,18 @@
 "tray.annotate" = "标注";
 /* F21 tray expanded-list collapse button */
 "tray.collapse" = "收起";
+/* tray card × tooltip when the shot was never saved */
+"tray.discard" = "丢弃这张截图";
 /* F21 tray +n badge tooltip */
 "tray.expand" = "展开全部";
+/* tray context menu */
+"tray.menu.close" = "关闭";
 /* F21 tray card context menu; does not delete saved files */
 "tray.menu.close_all" = "全部关闭";
 /* F21 tray card context menu; does not delete saved files */
 "tray.menu.close_one" = "关闭这个缩略图";
+/* tray context menu */
+"tray.menu.copy" = "复制";
 /* F21 tray card context menu; %d = item count */
 "tray.menu.copy_all" = "复制全部 %d 个文件";
 /* F21 tray card context menu */
@@ -917,12 +966,20 @@
 "tray.preview" = "预览";
 /* F21 tray card × tooltip */
 "tray.remove" = "移除(文件不动)";
+/* tray card × tooltip when the shot is already saved */
+"tray.remove_saved" = "关闭（文件还在）";
 /* F21 tray card action tooltip (already saved) */
 "tray.reveal" = "在 Finder 中显示";
 /* F21 tray card action tooltip (not yet saved) */
 "tray.save" = "保存";
 "voice.ask_a11y" = "语音提问";
 "voice.ask_help" = "语音提问（AI Mode）";
+/* voice input failure */
+"voice.err.button" = "没找到 AI 模式页面上的麦克风按钮。";
+/* voice input failure */
+"voice.err.mic" = "麦克风没有打开。请在「系统设置 › 隐私与安全性 › 麦克风」里允许 Ringgo。";
+/* voice input failure */
+"voice.err.page" = "AI 模式页面没打开，稍后再试。";
 /* button */
 "welcome.back" = "返回";
 /* button */

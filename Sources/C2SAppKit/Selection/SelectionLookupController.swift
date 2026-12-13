@@ -45,10 +45,16 @@ public final class SelectionLookupController {
     private weak var resultTextBody: LookupTextBody?
     private weak var resultWebBody: LookupWebBody?
     private weak var resultCard: LookupCardView?
+    /// 当前结果卡是否提供「替换原文」(⌘↩ 同步)。
+    private var canReplace = false
     /// 每次新选区 +1：迟到的异步结果一律作废。
     private var generation = 0
     /// 同一选区内各一次性工具已完成的纯文本结果缓存（切回瞬显）。
     private var cachedResults: [String: String] = [:]
+    /// 当前选区的搜索卡:切换工具时原样保留(不重载网页、不闪)。
+    private var searchCardCache: (generation: Int, view: LookupCardView, body: LookupWebBody)?
+    /// 打开「设置」(缺 key / 配置时错误卡上的按钮;AppDelegate 注入)。
+    public var onOpenSettings: (() -> Void)?
 
     /// 送进翻译引擎 / 搜索的长度上限(整页误选也不至于把请求撑爆)。
     static let maxTranslateLength = 5000
@@ -101,6 +107,7 @@ public final class SelectionLookupController {
         translationTask = nil
         cancelAppleBridge()
         cachedResults.removeAll()
+        searchCardCache = nil
         self.selection = selection
 
         let text = selection.text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -131,6 +138,14 @@ public final class SelectionLookupController {
         rebuildCards(showPanel: false)
     }
 
+    /// ⌘1…⌘9:按顶部工具条顺序切换。
+    func selectTool(at index: Int) -> Bool {
+        let tools = activeToolsStore.oneShotTextTools()
+        guard selection != nil, tools.indices.contains(index) else { return false }
+        selectTool(id: tools[index].id)
+        return true
+    }
+
     /// 显示/隐藏底部的常规 Google 搜索卡（不含 AI Mode）。
     func toggleSearchCard() {
         guard selection != nil else { return }
@@ -156,6 +171,7 @@ public final class SelectionLookupController {
         resultTextBody = nil
         resultWebBody = nil
         resultCard = nil
+        canReplace = false
 
         let oneShotTools = activeToolsStore.oneShotTextTools()
         let stripItems = oneShotTools.map {
@@ -193,7 +209,7 @@ public final class SelectionLookupController {
                         title: pairTitle(req),
                         symbol: "translate",
                         toolTip: engineKind.displayName,
-                        loadingText: L10n.f("lookup.translating", "正在用 %@ 翻译…", engineKind.displayName),
+                        loadingText: L10n.t("lookup.translating_plain", "正在翻译…"),
                         allowReplace: selection.isEditable
                     )
                     primaryCard = (card, .fitContent)
@@ -215,8 +231,8 @@ public final class SelectionLookupController {
                         title: tool.name,
                         symbol: tool.icon,
                         toolTip: llm.model,
-                        loadingText: L10n.f("lookup.running_tool", "正在%@…", tool.name),
-                        allowReplace: selection.isEditable
+                        loadingText: Self.loadingText(for: tool),
+                        allowReplace: selection.isEditable && Self.resultCanReplaceSelection(tool)
                     )
                     primaryCard = (card, .fitContent)
                     if let cached = cachedResults[tool.id] {
@@ -239,9 +255,16 @@ public final class SelectionLookupController {
 
         var searchCardPair: (view: LookupCardView, sizing: LookupCardLayout.Sizing)?
         if isSearchVisible {
-            let search = makeSearchCard(query: text, generation: gen)
-            searchCardPair = (search.view, .fill)
-            pendingSearch = (search.body, search.url)
+            if let cached = searchCardCache, cached.generation == gen, cached.view.superview != nil {
+                searchCardPair = (cached.view, .fill) // 同一选区:网页原样保留
+            } else {
+                let search = makeSearchCard(query: text, generation: gen)
+                searchCardPair = (search.view, .fill)
+                pendingSearch = (search.body, search.url)
+                searchCardCache = (gen, search.view, search.body)
+            }
+        } else {
+            searchCardCache = nil
         }
 
         if let primaryCard, let searchCardPair {
@@ -308,15 +331,18 @@ public final class SelectionLookupController {
         if allowReplace {
             accessories.append(LookupCardTitleBar.iconButton(
                 symbol: "arrow.left.arrow.right.square",
-                help: L10n.t("lookup.replace_help", "替换为结果")) { [weak self] in
-                    self?.replaceSelection()
+                help: L10n.t("lookup.replace_help_key", "替换原文（⌘↩）")) { [weak self] in
+                    _ = self?.replaceSelection()
                 })
         }
+        canReplace = allowReplace
         card.accessories = accessories
-        body.onNaturalHeightChange = { [weak self, weak body] in
+        body.onNaturalHeightChange = { [weak self, weak body, weak card] in
             guard let self, let body else { return }
+            card?.accessoriesHidden = body.text == nil
             self.panelController.setContentHeight(body.naturalHeight(forWidth: self.cardWidth), for: .translation)
         }
+        card.accessoriesHidden = true
         body.setState(.loading(loadingText))
         resultTextBody = body
         resultCard = card
@@ -333,10 +359,11 @@ public final class SelectionLookupController {
                                                 aiMode: true)
             ?? URL(string: "https://www.google.com/")!
         let body = LookupWebBody(isolateAnswer: true,
-                                 loadingText: L10n.f("lookup.running_tool", "正在%@…", tool.name))
+                                 loadingText: Self.loadingText(for: tool))
         body.pendingURL = url
         body.onRevealed = { [weak self] isolated in
             guard let self, self.generation == gen else { return }
+            self.resultCard?.accessoriesHidden = !isolated // 只有隔离出回答才有可复制的正文
             self.metrics.aiTranslationRevealed = ContinuousClock.now - self.pressedAt
             lookupLog.info("lookup: one-shot answer revealed (isolated=\(isolated, privacy: .public)) at \(Self.ms(self.metrics.aiTranslationRevealed!), privacy: .public)")
         }
@@ -346,9 +373,24 @@ public final class SelectionLookupController {
                 _ = self?.copyResult()
             },
         ]
+        card.accessoriesHidden = true
         resultWebBody = body
         resultCard = card
         return (card, body, url)
+    }
+
+    /// 内置工具名都是动词(「正在解释…」);自定义工具名可能是名词,统一说「正在生成…」。
+    static func loadingText(for tool: ToolDefinition) -> String {
+        tool.isBuiltIn ? L10n.f("lookup.running_tool", "正在%@…", tool.name)
+                       : L10n.t("lookup.running_custom", "正在生成…")
+    }
+
+    /// 结果能不能拿去替换原文:翻译、润色、自定义改写可以;解释、总结是说明文字,不该覆盖原文。
+    static func resultCanReplaceSelection(_ tool: ToolDefinition) -> Bool {
+        switch tool.id {
+        case ToolDefinition.builtInTextExplainID, ToolDefinition.builtInTextSummarizeID: return false
+        default: return true
+        }
     }
 
     private func openInBrowserButton(for body: LookupWebBody, fallback: URL) -> NSButton {
@@ -371,7 +413,11 @@ public final class SelectionLookupController {
         return settings.engine
     }
 
+    /// 测试注入(截图工具):替换翻译引擎。nil = 按设置组装。
+    var engineOverride: ((TranslationEngineKind) -> TranslationEngine?)?
+
     private func makeEngine(_ kind: TranslationEngineKind) -> TranslationEngine? {
+        if let engineOverride { return engineOverride(kind) }
         if #available(macOS 15.0, *) {
             return settings.makeTextEngine(kind: kind, appleBridge: appleBridge)
         }
@@ -411,7 +457,7 @@ public final class SelectionLookupController {
                 return
             } catch {
                 guard let self, let body, !Task.isCancelled, self.generation == gen else { return }
-                let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                let message = TranslationEngineError.userMessage(for: error)
                 lookupLog.error("lookup: translation failed via \(engine.kind.rawValue, privacy: .public): \(message, privacy: .public)")
                 if case TranslationEngineError.modelNotInstalled = error {
                     body.onAction = { [weak self, weak body] in
@@ -420,10 +466,13 @@ public final class SelectionLookupController {
                                             toolID: toolID, generation: gen, download: true)
                     }
                     body.setState(.message(message, actionTitle: L10n.t("lookup.download_model", "下载语言包")))
+                } else if TranslationEngineError.needsSettings(error), self.onOpenSettings != nil {
+                    body.onAction = { [weak self] in self?.openSettings() }
+                    body.setState(.message(message, actionTitle: L10n.t("lookup.open_settings", "打开设置")))
                 } else {
                     body.onAction = { [weak self, weak body] in
                         guard let self, let body else { return }
-                        body.setState(.loading(L10n.f("lookup.translating", "正在用 %@ 翻译…", engine.kind.displayName)))
+                        body.setState(.loading(L10n.t("lookup.translating_plain", "正在翻译…")))
                         self.runTranslation(engine: engine, request: request, body: body,
                                             toolID: toolID, generation: gen)
                     }
@@ -455,10 +504,15 @@ public final class SelectionLookupController {
                 return
             } catch {
                 guard let self, let body, !Task.isCancelled, self.generation == gen else { return }
-                let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                let message = TranslationEngineError.userMessage(for: error)
+                if TranslationEngineError.needsSettings(error), self.onOpenSettings != nil {
+                    body.onAction = { [weak self] in self?.openSettings() }
+                    body.setState(.message(message, actionTitle: L10n.t("lookup.open_settings", "打开设置")))
+                    return
+                }
                 body.onAction = { [weak self, weak body] in
                     guard let self, let body else { return }
-                    body.setState(.loading(L10n.f("lookup.running_tool", "正在%@…", tool.name)))
+                    body.setState(.loading(Self.loadingText(for: tool)))
                     self.runOneShotLLMPrompt(engine: engine, prompt: prompt, body: body, tool: tool, generation: gen)
                 }
                 body.setState(.message(message, actionTitle: L10n.t("common.retry", "重试")))
@@ -511,15 +565,23 @@ public final class SelectionLookupController {
 
     func copyTranslation() -> Bool { copyResult() }
 
+    private func openSettings() {
+        panelController.close()
+        onOpenSettings?()
+    }
+
     /// 用结果替换来源 App 里的选中文字(AX 写回;不行就粘贴并还原剪贴板)。
-    func replaceSelection() {
-        guard let selection, let text = resultTextBody?.text, !text.isEmpty else { return }
+    /// 返回 false = 当前没有可替换的结果(⌘↩ 交还系统)。
+    @discardableResult
+    func replaceSelection() -> Bool {
+        guard canReplace, let selection, let text = resultTextBody?.text, !text.isEmpty else { return false }
         panelController.close()
         Task { @MainActor [reader] in
             let result = await reader.replace(selection, with: text)
             lookupLog.info("lookup: replace via \(String(describing: result), privacy: .public)")
             if result == .failed { NSSound.beep() }
         }
+        return true
     }
 
     // MARK: - 权限
@@ -555,6 +617,8 @@ public final class SelectionLookupController {
     private func makePanelController() -> LookupPanelController {
         let controller = LookupPanelController(settings: settings)
         controller.onCopy = { [weak self] in self?.copyResult() ?? false }
+        controller.onReplace = { [weak self] in self?.replaceSelection() ?? false }
+        controller.onSelectToolIndex = { [weak self] index in self?.selectTool(at: index) ?? false }
         controller.onClose = { [weak self] in
             guard let self else { return }
             self.generation &+= 1
@@ -565,6 +629,8 @@ public final class SelectionLookupController {
             self.request = nil
             self.activeToolID = nil
             self.cachedResults.removeAll()
+            self.searchCardCache = nil
+            self.canReplace = false
         }
         return controller
     }

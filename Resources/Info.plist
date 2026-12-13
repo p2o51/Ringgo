@@ -48,7 +48,9 @@
 	<key>NSContactsUsageDescription</key>
 	<string>扫描到联系人二维码(vCard)时,Ringgo 需要访问通讯录来帮你保存联系人。</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>录屏时如果打开了麦克风,Ringgo 需要麦克风权限来录下你的声音。</string>
+	<string>录屏时录下你的声音，或在 Google AI 模式里用语音提问时，Ringgo 需要使用麦克风。</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>在 Google AI 模式里用语音提问时，网页可能需要用到语音识别。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>录制实况照片时,Ringgo 需要把它添加到「照片」里。</string>
 	<key>NSHighResolutionCapable</key>

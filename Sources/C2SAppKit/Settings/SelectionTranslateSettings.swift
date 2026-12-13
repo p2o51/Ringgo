@@ -172,10 +172,15 @@ public final class SelectionTranslateSettings: ObservableObject {
         return host == "localhost" || host == "127.0.0.1" || host == "::1" || host.hasSuffix(".local")
     }
 
+    /// 测试注入:替换网络引擎的 HTTP 传输(截图 / 计时工具用罐装响应,不走网络)。nil = 真实网络。
+    var transportOverride: HTTPTransport?
+
     func makeLLMEngine() -> LLMTranslationEngine? {
         guard hasConfiguredLLM else { return nil }
-        return LLMTranslationEngine(baseURL: llmBaseURL, apiKey: apiKey(for: .llm),
-                                    model: llmModel, promptTemplate: llmPrompt)
+        var engine = LLMTranslationEngine(baseURL: llmBaseURL, apiKey: apiKey(for: .llm),
+                                          model: llmModel, promptTemplate: llmPrompt)
+        if let transportOverride { engine.transport = transportOverride }
+        return engine
     }
 
     /// 钥匙串里的 key(空 = 未设置)。
@@ -208,12 +213,18 @@ public final class SelectionTranslateSettings: ObservableObject {
     func makeNetworkEngine(kind: TranslationEngineKind) -> TranslationEngine? {
         switch kind {
         case .google:
-            return GoogleTranslateEngine(apiKey: apiKey(for: .google))
+            var engine = GoogleTranslateEngine(apiKey: apiKey(for: .google))
+            if let transportOverride { engine.transport = transportOverride }
+            return engine
         case .deepl:
-            return DeepLEngine(apiKey: apiKey(for: .deepl))
+            var engine = DeepLEngine(apiKey: apiKey(for: .deepl))
+            if let transportOverride { engine.transport = transportOverride }
+            return engine
         case .llm:
-            return LLMTranslationEngine(baseURL: llmBaseURL, apiKey: apiKey(for: .llm),
-                                        model: llmModel, promptTemplate: llmPrompt)
+            var engine = LLMTranslationEngine(baseURL: llmBaseURL, apiKey: apiKey(for: .llm),
+                                              model: llmModel, promptTemplate: llmPrompt)
+            if let transportOverride { engine.transport = transportOverride }
+            return engine
         case .apple:
             return nil
         }
