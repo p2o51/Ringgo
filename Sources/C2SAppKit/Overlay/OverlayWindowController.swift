@@ -29,10 +29,16 @@ final class OverlayToolbarState: ObservableObject {
     @Published var targetCode: String = ""
     /// 图片选区「编辑」内联输入展开中（提到状态层供 Esc 分层收起，避免一次 Esc 直接关掉整张覆盖层）。
     @Published var imageEditExpanded = false
+    /// 整屏未圈选时按 `3` 进入的「编辑整屏」输入态（Esc 优先收起）。
+    @Published var fullScreenEditMode = false
     /// 贴身提问框是否处于键盘焦点（打字态）：命令态下为 false，空格与 1–9 直达语音和预设工具。
     @Published var askFieldFocused = false
+    /// 底部全屏提问框是否处于键盘焦点（打字态）。
+    @Published var bottomFieldFocused = false
     /// 贴身提问框底层原生 NSTextField 弱引用，供键盘事件监听器同步切换焦点以保留中文/日文输入法首键。
     weak var askTextField: NSTextField?
+    /// 底部全屏提问框底层原生 NSTextField 弱引用。
+    weak var bottomAskTextField: NSTextField?
     /// 顶部轻提示（⌘C 复制确认、语音报错、AI Mode 模型降级提示）。
     @Published var toast: OverlayToast?
     private var toastTask: Task<Void, Never>?
@@ -67,8 +73,11 @@ final class OverlayToolbarState: ObservableObject {
         toastTask = nil
         toast = nil
         imageEditExpanded = false
+        fullScreenEditMode = false
         askFieldFocused = false
+        bottomFieldFocused = false
         askTextField = nil
+        bottomAskTextField = nil
     }
 }
 
@@ -112,6 +121,11 @@ public final class OverlayWindowController {
         public var onVisualizeImage: () -> Void = {}
         /// 迷你工具条「编辑」指令提交(图片选区:内联输入框回车,nano banana 编辑)。
         public var onSubmitImageEdit: (String) -> Void = { _ in }
+        /// 未圈选时整屏图片工具快捷回调（macOS 15 以下翻译兜底、可视化、编辑、自定义图片工具）。
+        public var onTranslateScreen: () -> Void = {}
+        public var onVisualizeScreen: () -> Void = {}
+        public var onSubmitScreenEdit: (String) -> Void = { _ in }
+        public var onCustomScreenTool: (ToolDefinition) -> Void = { _ in }
         /// 自定义文字/图片工具动作。
         public var onCustomTool: (ToolDefinition) -> Void = { _ in }
         /// 点击结果面板模式 chip × 退出工具模式。
@@ -301,6 +315,7 @@ public final class OverlayWindowController {
                                    oneShotAppleBridgeBox: oneShotAppleBridgeBox,
                                    reduceEffects: reduceEffects,
                                    onAskAboutScreen: callbacks.onAskAboutScreen,
+                                   onSubmitScreenEdit: callbacks.onSubmitScreenEdit,
                                    onAskAboutSelection: callbacks.onAskAboutSelection,
                                    onVoiceInputScreen: callbacks.onVoiceInputScreen,
                                    onVoiceInputSelection: callbacks.onVoiceInputSelection,
@@ -531,11 +546,21 @@ public final class OverlayWindowController {
         if toolbarState.askFieldFocused {
             toolbarState.askFieldFocused = false
         }
+        if toolbarState.bottomFieldFocused {
+            toolbarState.bottomFieldFocused = false
+        }
+        if toolbarState.fullScreenEditMode {
+            toolbarState.fullScreenEditMode = false
+        }
     }
 
     @discardableResult
     private func focusAskBar() -> Bool {
-        guard let window, let field = toolbarState.askTextField else { return false }
+        let isSelection = (viewModel.miniToolbarKind != nil)
+        guard let window,
+              let field = isSelection ? toolbarState.askTextField : toolbarState.bottomAskTextField else {
+            return false
+        }
         let ok = window.makeFirstResponder(field)
         if ok {
             // 保留已有提问草稿：将光标落到末尾，避免默认全选把已打到一半的问题冲掉。
@@ -543,42 +568,74 @@ public final class OverlayWindowController {
                 let end = (field.stringValue as NSString).length
                 editor.selectedRange = NSRange(location: end, length: 0)
             }
-            if !toolbarState.askFieldFocused {
-                toolbarState.askFieldFocused = true
+            if isSelection {
+                if !toolbarState.askFieldFocused { toolbarState.askFieldFocused = true }
+            } else {
+                if !toolbarState.bottomFieldFocused { toolbarState.bottomFieldFocused = true }
             }
         }
         return ok
     }
 
+    private func toggleFullScreenTranslation() {
+        if #available(macOS 15.0, *),
+           let controller = translationBox as? TranslationController {
+            let lines = viewModel.allVisualLines.map { (rect: $0.rect, text: $0.text) }
+            controller.toggle(lines: lines, targetCode: toolbarState.currentTarget.id)
+        } else {
+            callbacks.onTranslateScreen()
+        }
+    }
+
     private func dispatchToolShortcut(index: Int) {
-        guard let kind = viewModel.miniToolbarKind,
-              let toolsStore else { return }
-        let targetKind: ToolTargetKind = (kind == .text) ? .text : .image
-        let ordered = toolsStore.tools(for: targetKind)
+        guard let toolsStore else { return }
+        if let kind = viewModel.miniToolbarKind {
+            let targetKind: ToolTargetKind = (kind == .text) ? .text : .image
+            let ordered = toolsStore.tools(for: targetKind)
+            guard index >= 0, index < ordered.count else { return }
+            let tool = ordered[index]
+            Haptics.confirm()
+            switch kind {
+            case .text:
+                switch tool.id {
+                case ToolDefinition.builtInTextTranslateID:
+                    callbacks.onToggleTranslateSelection()
+                case ToolDefinition.builtInTextVisualizeID:
+                    callbacks.onToggleVisualizeSelection()
+                default:
+                    callbacks.onCustomTool(tool)
+                }
+            case .image:
+                switch tool.id {
+                case ToolDefinition.builtInImageTranslateID:
+                    callbacks.onTranslateImage()
+                case ToolDefinition.builtInImageVisualizeID:
+                    callbacks.onVisualizeImage()
+                case ToolDefinition.builtInImageEditID:
+                    toolbarState.imageEditExpanded = true
+                default:
+                    callbacks.onCustomTool(tool)
+                }
+            }
+            return
+        }
+
+        // 未圈选（全屏待命态）：1–9 按图片工具顺序直接对整屏生效
+        guard case .none = viewModel.state else { return }
+        let ordered = toolsStore.tools(for: .image)
         guard index >= 0, index < ordered.count else { return }
         let tool = ordered[index]
         Haptics.confirm()
-        switch kind {
-        case .text:
-            switch tool.id {
-            case ToolDefinition.builtInTextTranslateID:
-                callbacks.onToggleTranslateSelection()
-            case ToolDefinition.builtInTextVisualizeID:
-                callbacks.onToggleVisualizeSelection()
-            default:
-                callbacks.onCustomTool(tool)
-            }
-        case .image:
-            switch tool.id {
-            case ToolDefinition.builtInImageTranslateID:
-                callbacks.onTranslateImage()
-            case ToolDefinition.builtInImageVisualizeID:
-                callbacks.onVisualizeImage()
-            case ToolDefinition.builtInImageEditID:
-                toolbarState.imageEditExpanded = true
-            default:
-                callbacks.onCustomTool(tool)
-            }
+        switch tool.id {
+        case ToolDefinition.builtInImageTranslateID:
+            toggleFullScreenTranslation()
+        case ToolDefinition.builtInImageVisualizeID:
+            callbacks.onVisualizeScreen()
+        case ToolDefinition.builtInImageEditID:
+            toolbarState.fullScreenEditMode = true
+            _ = focusAskBar()
+        default:
+            callbacks.onCustomScreenTool(tool)
         }
     }
 
@@ -593,10 +650,15 @@ public final class OverlayWindowController {
                 }
                 let firstResponder = self.window?.firstResponder
                 let editor = firstResponder as? NSTextView
+                let canRunCommands: Bool = {
+                    if self.viewModel.miniToolbarKind != nil { return true }
+                    if case .none = self.viewModel.state { return true }
+                    return false
+                }()
                 let keyContext = OverlayKeyContext(
                     mode: self.mode,
-                    hasSelection: self.viewModel.miniToolbarKind != nil,
-                    imageEditExpanded: self.toolbarState.imageEditExpanded,
+                    canRunCommands: canRunCommands,
+                    imageEditExpanded: self.toolbarState.imageEditExpanded || self.toolbarState.fullScreenEditMode,
                     voiceActive: self.sheetModel.voiceState == .preparing || self.sheetModel.voiceState == .listening,
                     hasDetailURL: self.sheetModel.detailURL != nil,
                     inTextEditor: editor != nil,
@@ -613,6 +675,7 @@ public final class OverlayWindowController {
                     consume = true
                 case .collapseImageEdit:
                     self.toolbarState.imageEditExpanded = false
+                    self.toolbarState.fullScreenEditMode = false
                     self.resignTextFocusIfNeeded()
                     consume = true
                 case .stopVoice:
@@ -643,7 +706,11 @@ public final class OverlayWindowController {
                     }
                 case .toggleVoice:
                     Haptics.confirm()
-                    self.callbacks.onVoiceInputSelection()
+                    if self.viewModel.miniToolbarKind != nil {
+                        self.callbacks.onVoiceInputSelection()
+                    } else {
+                        self.callbacks.onVoiceInputScreen()
+                    }
                     consume = true
                 case .triggerTool(let index):
                     self.dispatchToolShortcut(index: index)

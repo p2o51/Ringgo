@@ -48,12 +48,18 @@
 "bottombar.dictation_a11y" = "Start Dictation";
 /* mic button help */
 "bottombar.dictation_help" = "Dictation (enable in System Settings)";
+/* BottomToolbar placeholder when editing full screen via key 3 */
+"bottombar.edit_placeholder" = "Describe how to edit this full screen…";
 "bottombar.search_placeholder" = "Search the screen, or ask a question…";
+/* BottomToolbar placeholder in full-screen command mode */
+"bottombar.search_placeholder_cmd" = "Ask about full screen (Tab)…";
 /* Bottom toolbar promote session lang to global default */
 "bottombar.set_default_lang" = "Set \"%@\" as Default";
 /* translate button a11y label, %@ = target language name */
 "bottombar.translate_a11y" = "Translate the whole screen to %@";
 "bottombar.translate_help" = "Translate the whole screen (%@); hover to switch target language";
+/* tooltip for circular full-screen translate button showing shortcut 1 */
+"bottombar.translate_help_key" = "Translate full screen (%@, Press 1); hover to change target language";
 /* error description (detail appended after) */
 "capture.err.failed" = "Screen capture failed.";
 /* error description */

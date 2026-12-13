@@ -48,12 +48,18 @@
 "bottombar.dictation_a11y" = "开始听写";
 /* mic button help */
 "bottombar.dictation_help" = "听写(需在系统设置开启)";
+/* BottomToolbar placeholder when editing full screen via key 3 */
+"bottombar.edit_placeholder" = "描述要怎么改这张全屏截图…";
 "bottombar.search_placeholder" = "搜索屏幕内容，或直接提问…";
+/* BottomToolbar placeholder in full-screen command mode */
+"bottombar.search_placeholder_cmd" = "直接打字对整屏提问（Tab 聚焦）…";
 /* Bottom toolbar promote session lang to global default */
 "bottombar.set_default_lang" = "将「%@」设为默认";
 /* translate button a11y label, %@ = target language name */
 "bottombar.translate_a11y" = "翻译整屏为%@";
 "bottombar.translate_help" = "翻译整屏（%@）；悬停可切换目标语言";
+/* tooltip for circular full-screen translate button showing shortcut 1 */
+"bottombar.translate_help_key" = "翻译整屏（%@，按 1）；悬停可切换目标语言";
 /* error description (detail appended after) */
 "capture.err.failed" = "截屏失败。";
 /* error description */

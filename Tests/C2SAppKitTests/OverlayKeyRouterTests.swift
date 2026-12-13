@@ -4,7 +4,7 @@ import XCTest
 
 final class OverlayKeyRouterTests: XCTestCase {
 
-    private func commandModeContext(hasSelection: Bool = true,
+    private func commandModeContext(canRunCommands: Bool = true,
                                     inTextEditor: Bool = false,
                                     editorHasMarkedText: Bool = false,
                                     editorHasSelection: Bool = false,
@@ -15,7 +15,7 @@ final class OverlayKeyRouterTests: XCTestCase {
                                     canCopySelection: Bool = true) -> OverlayKeyContext {
         OverlayKeyContext(
             mode: .search,
-            hasSelection: hasSelection,
+            canRunCommands: canRunCommands,
             imageEditExpanded: imageEditExpanded,
             voiceActive: voiceActive,
             hasDetailURL: hasDetailURL,
@@ -47,12 +47,24 @@ final class OverlayKeyRouterTests: XCTestCase {
         )
     }
 
-    func testSpacePassesThroughWhenTypingOrNoSelection() {
+    func testSpacePassesThroughWhenTypingOrBrushing() {
         let space = OverlayKeyInput(keyCode: 49, characters: " ", charactersIgnoringModifiers: " ")
         XCTAssertEqual(OverlayKeyRouter.route(input: space, context: commandModeContext(inTextEditor: true)), .passthrough)
         XCTAssertEqual(OverlayKeyRouter.route(input: space, context: commandModeContext(inWebView: true)), .passthrough)
         XCTAssertEqual(OverlayKeyRouter.route(input: space, context: commandModeContext(imageEditExpanded: true)), .passthrough)
-        XCTAssertEqual(OverlayKeyRouter.route(input: space, context: commandModeContext(hasSelection: false)), .passthrough)
+        XCTAssertEqual(OverlayKeyRouter.route(input: space, context: commandModeContext(canRunCommands: false)), .passthrough)
+    }
+
+    func testFullScreenNoSelectionSupportsSpaceDigitsTabAndTypeToAsk() {
+        // Full-screen command mode: no selection to copy (canCopySelection = false), commands enabled
+        let fullScreenCtx = commandModeContext(canRunCommands: true, canCopySelection: false)
+        XCTAssertEqual(OverlayKeyRouter.route(input: .init(keyCode: 49, characters: " ", charactersIgnoringModifiers: " "), context: fullScreenCtx), .toggleVoice)
+        XCTAssertEqual(OverlayKeyRouter.route(input: .init(keyCode: 18, characters: "1", charactersIgnoringModifiers: "1"), context: fullScreenCtx), .triggerTool(0))
+        XCTAssertEqual(OverlayKeyRouter.route(input: .init(keyCode: 20, characters: "3", charactersIgnoringModifiers: "3"), context: fullScreenCtx), .triggerTool(2))
+        XCTAssertEqual(OverlayKeyRouter.route(input: .init(keyCode: 48, characters: "\t", charactersIgnoringModifiers: "\t"), context: fullScreenCtx), .focusAskBar)
+        XCTAssertEqual(OverlayKeyRouter.route(input: .init(keyCode: 6, characters: "z", charactersIgnoringModifiers: "z"), context: fullScreenCtx), .focusAskBarAndForward)
+        // ⌘C with nothing selected passes through rather than trying to copy
+        XCTAssertEqual(OverlayKeyRouter.route(input: .init(keyCode: 8, characters: "c", charactersIgnoringModifiers: "c", modifiers: [.command]), context: fullScreenCtx), .passthrough)
     }
 
     func testDigits1Through9TriggerPresetToolsInCommandMode() {
@@ -168,7 +180,7 @@ final class OverlayKeyRouterTests: XCTestCase {
     func testShotModeRouting() {
         let shotCtx = OverlayKeyContext(
             mode: .shot,
-            hasSelection: false,
+            canRunCommands: false,
             imageEditExpanded: false,
             voiceActive: false,
             hasDetailURL: false,

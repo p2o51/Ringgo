@@ -48,12 +48,18 @@
 "bottombar.dictation_a11y" = "音声入力を開始";
 /* mic button help */
 "bottombar.dictation_help" = "音声入力（システム設定で有効化）";
+/* BottomToolbar placeholder when editing full screen via key 3 */
+"bottombar.edit_placeholder" = "この画面をどう編集するか入力…";
 "bottombar.search_placeholder" = "画面を検索、またはそのまま質問…";
+/* BottomToolbar placeholder in full-screen command mode */
+"bottombar.search_placeholder_cmd" = "画面全体に質問（Tab）…";
 /* Bottom toolbar promote session lang to global default */
 "bottombar.set_default_lang" = "「%@」をデフォルトにする";
 /* translate button a11y label, %@ = target language name */
 "bottombar.translate_a11y" = "全画面を %@ に翻訳";
 "bottombar.translate_help" = "画面全体を翻訳（%@）。ホバーで翻訳先言語を切り替え";
+/* tooltip for circular full-screen translate button showing shortcut 1 */
+"bottombar.translate_help_key" = "画面全体を翻訳（%@、1 キー）；ホバーで翻訳先言語を変更";
 /* error description (detail appended after) */
 "capture.err.failed" = "画面のキャプチャに失敗しました。";
 /* error description */

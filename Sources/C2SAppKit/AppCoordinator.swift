@@ -69,6 +69,7 @@ public final class AppCoordinator: ObservableObject {
         let pillText: String?
         let chip: QueryModeChip?
         let aiMode: Bool
+        var model: AIModeModel = .default
     }
     private var pendingLensPrompt: PendingLensPrompt?
     /// 当前 prompt 模式(翻译/可视化/编辑;nil = 普通搜索)。决定搜索框
@@ -416,6 +417,8 @@ public final class AppCoordinator: ObservableObject {
                 self.voiceStartedForSelection = false
                 if forSelection {
                     self.askAboutSelection(spoken)
+                } else {
+                    self.askAboutScreen(spoken)
                 }
             case .idle, .failed:
                 self.voiceStartedForSelection = false
@@ -430,6 +433,10 @@ public final class AppCoordinator: ObservableObject {
         cb.onTranslateImage = { [weak self] in self?.toggleImageTranslation() }
         cb.onVisualizeImage = { [weak self] in self?.toggleImageVisualization() }
         cb.onSubmitImageEdit = { [weak self] text in self?.performImageEdit(instruction: text) }
+        cb.onTranslateScreen = { [weak self] in self?.translateFullScreenViaAI() }
+        cb.onVisualizeScreen = { [weak self] in self?.visualizeFullScreen() }
+        cb.onSubmitScreenEdit = { [weak self] text in self?.editFullScreen(instruction: text) }
+        cb.onCustomScreenTool = { [weak self] tool in self?.runFullScreenCustomTool(tool) }
         cb.onCustomTool = { [weak self] tool in self?.toggleCustomTool(tool) }
         cb.onClearPromptMode = { [weak self] in self?.clearPromptMode() }
         cb.onShootSelection = { [weak self] rect in self?.shootSelection(overlayRect: rect) }
@@ -1115,15 +1122,15 @@ public final class AppCoordinator: ObservableObject {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         switch promptMode {
-        case .translate where lastImageSearchRect == nil:
+        case .translate where lastImageSearchRect == nil && lastLensThumbnail == nil:
             // 文字翻译模式:编辑药丸原文后回车 = 重译新文本(模式保持)
             performSelectionTranslation(of: trimmed)
             return
-        case .visualize where lastImageSearchRect == nil:
+        case .visualize where lastImageSearchRect == nil && lastLensThumbnail == nil:
             // 文字可视化模式:编辑原文后回车 = 重新可视化(模式保持)
             performSelectionVisualization(of: trimmed)
             return
-        case .custom(let id) where lastImageSearchRect == nil:
+        case .custom(let id) where lastImageSearchRect == nil && lastLensThumbnail == nil:
             if let tool = settings.tools.tool(id: id) {
                 lastTextQuery = trimmed
                 promptMode = nil
@@ -1230,25 +1237,30 @@ public final class AppCoordinator: ObservableObject {
         overlay.updateBarcode(result)
     }
 
-    /// 底部工具条「整屏提问」(安卓同款):整张截图发 Lens,结果页(vsrid)就绪后
-    /// 自动以 multisearch 追加提问文字 —— 图+文 AI 问答。
-    private func askAboutScreen(_ question: String) {
+    /// 底部工具条「整屏提问」与全屏图片工具共用入口：整张截图发 Lens，结果页(vsrid)就绪后
+    /// 自动以 multisearch 追加提问/指令 —— 图+文 AI 问答（支持可选 modeChip 与模型档位）。
+    private func askAboutScreen(_ question: String,
+                                pillText: String? = nil,
+                                chip: QueryModeChip? = nil,
+                                model: AIModeModel = .default) {
         guard let cap = currentCapture else { return }
         let q = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return }
+        let displayQuery = pillText ?? (chip == nil ? q : nil)
         lastTextQuery = nil
         lastImageSearchRect = nil
-        promptMode = nil
+        promptMode = chip?.mode
         lensSessionURL = nil // 新上传 = 新会话
         baseLensURL = nil
         // 统一走 Google AI Mode（与编辑器提问对齐，消除「同叫提问、不同结果面」的割裂）
-        pendingLensPrompt = PendingLensPrompt(query: q, pillText: q, chip: nil, aiMode: true)
+        pendingLensPrompt = PendingLensPrompt(query: q, pillText: displayQuery,
+                                              chip: chip, aiMode: true, model: model)
         lastLensThumbnail = nil
         lensAttempt += 1
         let attempt = lensAttempt
         let image = cap.image
         lensPreparationTask?.cancel()
-        overlay.showResult(.loading(query: q), query: q)
+        overlay.showResult(.loading(query: displayQuery), query: displayQuery, chip: chip)
         lensPreparationTask = Task.detached(priority: .userInitiated) { [weak self] in
             do {
                 guard let processed = LensService.downscaled(image, maxDimension: LensService.maxImageDimension) else {
@@ -1259,35 +1271,84 @@ public final class AppCoordinator: ObservableObject {
                 guard !Task.isCancelled else { return }
                 await self?.finishScreenQuestionPreparation(payload: payload,
                                                             thumbnail: thumbnail,
-                                                            query: q,
+                                                            query: displayQuery,
+                                                            chip: chip,
                                                             attempt: attempt)
             } catch {
                 guard !Task.isCancelled else { return }
-                await self?.failScreenQuestionPreparation(error, query: q, attempt: attempt)
+                await self?.failScreenQuestionPreparation(error,
+                                                          question: q,
+                                                          pillText: pillText,
+                                                          displayQuery: displayQuery,
+                                                          chip: chip,
+                                                          model: model,
+                                                          attempt: attempt)
             }
         }
     }
 
+    private func translateFullScreenViaAI() {
+        let targetName = currentTranslationTargetName()
+        let prompt = L10n.f("prompt.translate_image",
+                            "请把这张图片里的所有文字翻译成%@,按原文的结构和顺序输出译文。", targetName)
+        let model = settings.tools.tool(id: ToolDefinition.builtInImageTranslateID)?.model ?? .default
+        askAboutScreen(prompt,
+                       pillText: nil,
+                       chip: QueryModeChip(mode: .translate, icon: "translate",
+                                           label: L10n.f("chip.translate", "翻译 · %@", targetName)),
+                       model: model)
+    }
+
+    private func visualizeFullScreen() {
+        let prompt = L10n.t("prompt.visualize_image",
+                            "请可视化这张图片的内容:适合数据或结构就生成可视化图表(信息图/流程图/对比表等),更适合画面就用 nano banana 生成一张新图片来呈现。")
+        let model = settings.tools.tool(id: ToolDefinition.builtInImageVisualizeID)?.model ?? .default
+        askAboutScreen(prompt, pillText: nil, chip: Self.visualizeChip, model: model)
+    }
+
+    private func editFullScreen(instruction: String) {
+        let q = instruction.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return }
+        let prompt = L10n.f("prompt.edit_image",
+                            "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:%@", q)
+        let model = settings.tools.tool(id: ToolDefinition.builtInImageEditID)?.model ?? .default
+        askAboutScreen(prompt, pillText: q, chip: Self.editChip, model: model)
+    }
+
+    private func runFullScreenCustomTool(_ tool: ToolDefinition) {
+        let targetName = currentTranslationTargetName()
+        let prompt = tool.renderPrompt(selection: "", targetLanguage: targetName)
+        let chip = QueryModeChip(mode: .custom(tool.id), icon: tool.icon, label: tool.name)
+        askAboutScreen(prompt, pillText: nil, chip: chip, model: tool.model)
+    }
+
     private func finishScreenQuestionPreparation(payload: LensUploadPayload,
                                                  thumbnail: CGImage?,
-                                                 query: String,
+                                                 query: String?,
+                                                 chip: QueryModeChip?,
                                                  attempt: Int) {
         guard phase == .overlayActive, lensAttempt == attempt,
               lastImageSearchRect == nil else { return }
         lensPreparationTask = nil
         lastLensThumbnail = thumbnail
-        overlay.showResult(.lensUpload(payload), query: query, queryImage: thumbnail)
+        overlay.showResult(.lensUpload(payload), query: query, queryImage: thumbnail, chip: chip)
     }
 
-    private func failScreenQuestionPreparation(_ error: Error, query: String, attempt: Int) {
+    private func failScreenQuestionPreparation(_ error: Error,
+                                               question: String,
+                                               pillText: String?,
+                                               displayQuery: String?,
+                                               chip: QueryModeChip?,
+                                               model: AIModeModel,
+                                               attempt: Int) {
         guard phase == .overlayActive, lensAttempt == attempt,
               lastImageSearchRect == nil else { return }
         lensPreparationTask = nil
         let message = (error as? LocalizedError)?.errorDescription
             ?? L10n.t("error.image_search_failed", "图像搜索失败,请重试。")
         overlay.showResult(.error(message: message, retry: { [weak self] in
-            self?.askAboutScreen(query)
-        }, login: nil), query: query, queryImage: lastLensThumbnail)
+            self?.askAboutScreen(question, pillText: pillText, chip: chip, model: model)
+        }, login: nil), query: displayQuery, queryImage: lastLensThumbnail, chip: chip)
     }
 
     /// 面板页面 URL 变化:带 vsrid 的 Lens 结果页 = 当前圈图会话的真源
@@ -1308,6 +1369,7 @@ public final class AppCoordinator: ObservableObject {
         else { return }
         pendingLensPrompt = nil
         lastTextQuery = pending.pillText
+        overlay.requestAIModeModel(pending.model, for: multisearch)
         overlay.showResult(.web(multisearch), query: pending.pillText,
                            queryImage: lastLensThumbnail, chip: pending.chip)
     }

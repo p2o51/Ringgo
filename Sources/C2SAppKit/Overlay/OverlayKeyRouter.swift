@@ -32,7 +32,8 @@ struct OverlayKeyInput: Equatable {
 /// 圈选覆盖层当前所处的交互与焦点状态。
 struct OverlayKeyContext: Equatable {
     let mode: OverlayMode
-    let hasSelection: Bool
+    /// 是否有可用的命令态目标（未圈选全屏态 OR 已圈选文字/图片态；仅拖拽画笔中为 false）。
+    let canRunCommands: Bool
     let imageEditExpanded: Bool
     let voiceActive: Bool
     let hasDetailURL: Bool
@@ -118,12 +119,12 @@ enum OverlayKeyRouter {
             return .passthrough
         }
 
-        // 4. 以下仅在已有文字/图片选区时生效（未圈选时由底部搜索框照常接管）。
-        guard context.hasSelection else {
+        // 4. 以下在整屏待命态与选区态均生效（仅正在拖拽画笔中暂停命令路由）。
+        guard context.canRunCommands else {
             return .passthrough
         }
 
-        // 4a. ⌘1–⌘9：与 ⌥S 划词浮窗保持一致，即便光标已在贴身提问框内也可直接切工具。
+        // 4a. ⌘1–⌘9：与 ⌥S 划词浮窗保持一致，即便光标已在提问框内也可直接切工具。
         if significantMods == .command, !hasShift, !context.imageEditExpanded,
            let toolIndex = digitToolIndex(input.charactersIgnoringModifiers) {
             return input.isRepeat ? .consumeSilent : .triggerTool(toolIndex)

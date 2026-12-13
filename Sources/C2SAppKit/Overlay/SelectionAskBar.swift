@@ -158,7 +158,7 @@ struct SelectionAskBar: View {
 
 // MARK: - 原生 NSTextField 桥接（支持覆盖层事件监听器同步聚焦 + 中/日文输入法首键直通）
 
-private final class AskFocusableTextField: NSTextField {
+final class AskFocusableTextField: NSTextField {
     var onFocusChanged: ((Bool) -> Void)?
 
     override func becomeFirstResponder() -> Bool {
@@ -180,9 +180,10 @@ private final class AskFocusableTextField: NSTextField {
     }
 }
 
-private struct OverlayAskNSTextField: NSViewRepresentable {
+struct OverlayAskNSTextField: NSViewRepresentable {
     @Binding var text: String
     let placeholder: String
+    var fontSize: CGFloat = 13.5
     let onRegister: (NSTextField) -> Void
     let onUnregister: (NSTextField) -> Void
     let onFocusChanged: (Bool) -> Void
@@ -198,7 +199,7 @@ private struct OverlayAskNSTextField: NSViewRepresentable {
         field.isBezeled = false
         field.drawsBackground = false
         field.focusRingType = .none
-        field.font = .systemFont(ofSize: 13.5)
+        field.font = .systemFont(ofSize: fontSize)
         field.textColor = .labelColor
         field.usesSingleLineMode = true
         field.cell?.isScrollable = true
@@ -220,6 +221,9 @@ private struct OverlayAskNSTextField: NSViewRepresentable {
         context.coordinator.parent = self
         nsView.onFocusChanged = { [weak coordinator = context.coordinator] focused in
             coordinator?.parent.onFocusChanged(focused)
+        }
+        if nsView.font?.pointSize != fontSize {
+            nsView.font = .systemFont(ofSize: fontSize)
         }
         onRegister(nsView)
         applyPlaceholder(placeholder, to: nsView)
@@ -247,7 +251,7 @@ private struct OverlayAskNSTextField: NSViewRepresentable {
         field.placeholderAttributedString = NSAttributedString(
             string: string,
             attributes: [
-                .font: NSFont.systemFont(ofSize: 13.5),
+                .font: NSFont.systemFont(ofSize: fontSize),
                 .foregroundColor: NSColor.placeholderTextColor
             ]
         )

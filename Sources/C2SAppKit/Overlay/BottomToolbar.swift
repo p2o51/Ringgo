@@ -1,12 +1,13 @@
 import AppKit
 import SwiftUI
 
-/// 底部工具条 v2(2026-07-03 参照 Spotlight 形态重做):
-/// 左 = 玻璃搜索药丸(放大镜 + 输入框 + 听写麦克风),右 = **独立圆形翻译按钮**。
-/// 呼出即聚焦输入框(Spotlight 同款;用户点别处自然让位);
-/// hover 翻译圆钮 → 上方弹语言菜单(离开有 180ms 宽限,菜单本体也算 hover 区)。
+/// 底部工具条 v3：
+/// 左 = 玻璃搜索药丸(放大镜 / 编辑标签 + 原生输入框 + 语音麦克风),右 = 独立圆形整屏翻译按钮。
+/// 默认保持命令态不抢焦点，与圈选态规则完全统一：
+/// 空格语音问整屏、1–9 跑整屏图片工具、Tab/回车聚焦、直接敲字母即对整屏提问（原生支持中/日文输入法首键）。
 struct BottomToolbar: View {
     let containerWidth: CGFloat
+    @ObservedObject var toolbarState: OverlayToolbarState
     let languages: [TranslationLanguageOption]
     let currentTarget: TranslationLanguageOption
     let isSessionLanguageOverridden: Bool
@@ -14,6 +15,7 @@ struct BottomToolbar: View {
     var voiceState: ResultVoiceInput.State = .idle
     let reduceEffects: Bool
     var onSubmitQuestion: (String) -> Void
+    var onSubmitScreenEdit: (String) -> Void
     var onPickTarget: (TranslationLanguageOption) -> Void
     var onSetDefaultTarget: ((TranslationLanguageOption) -> Void)?
     var onTranslate: () -> Void
@@ -21,18 +23,33 @@ struct BottomToolbar: View {
 
     @State private var question = ""
     @State private var micHovered = false
-    @FocusState private var fieldFocused: Bool
     @State private var menuVisible = false
     @State private var hideTask: Task<Void, Never>?
 
     private static let barHeight: CGFloat = 52
 
+    private var isFocused: Bool { toolbarState.bottomFieldFocused }
+    private var isEditingScreen: Bool { toolbarState.fullScreenEditMode }
+
     private var pillWidth: CGFloat {
-        max(260, min(480, containerWidth - 220))
+        max(300, min(500, containerWidth - 220))
     }
 
     private var canSubmit: Bool {
         !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var showSpaceHint: Bool {
+        !isFocused && !isEditingScreen && voiceState != .preparing && voiceState != .listening
+    }
+
+    private var placeholder: String {
+        if isEditingScreen {
+            return L10n.t("bottombar.edit_placeholder", "描述要怎么改这张全屏截图…")
+        }
+        return isFocused
+            ? L10n.t("bottombar.search_placeholder", "搜索屏幕内容，或直接提问…")
+            : L10n.t("bottombar.search_placeholder_cmd", "直接打字对整屏提问（Tab 聚焦）…")
     }
 
     private var voiceHelp: String {
@@ -42,7 +59,9 @@ struct BottomToolbar: View {
         case .listening:
             return L10n.t("voice.listening_help", "正在收音（点按停止）")
         default:
-            return L10n.t("voice.ask_help", "语音提问（AI Mode）")
+            return showSpaceHint
+                ? L10n.t("voice.ask_space_help", "语音提问（按空格开始，AI Mode）")
+                : L10n.t("voice.ask_help", "语音提问（AI Mode）")
         }
     }
 
@@ -65,10 +84,6 @@ struct BottomToolbar: View {
         .animation(reduceEffects ? .easeInOut(duration: 0.15)
                                  : .spring(response: 0.28, dampingFraction: 0.82),
                    value: menuVisible)
-        .onAppear {
-            // 呼出即聚焦(异步一拍等覆盖层窗口成 key)
-            DispatchQueue.main.async { fieldFocused = true }
-        }
         .onDisappear { hideTask?.cancel() }
     }
 
@@ -76,20 +91,61 @@ struct BottomToolbar: View {
 
     private var searchPill: some View {
         HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(fieldFocused ? Color.accentColor : .secondary)
-            TextField(L10n.t("bottombar.search_placeholder", "搜索屏幕内容，或直接提问…"), text: $question)
-                .textFieldStyle(.plain)
-                .font(.system(size: 15))
-                .focused($fieldFocused)
-                .onSubmit(submit)
+            if isEditingScreen {
+                Button {
+                    toolbarState.fullScreenEditMode = false
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "wand.and.stars")
+                            .font(.system(size: 11.5, weight: .semibold))
+                        Text(L10n.t("common.edit", "编辑"))
+                            .font(.system(size: 12, weight: .semibold))
+                        Image(systemName: "xmark")
+                            .font(.system(size: 9, weight: .bold))
+                            .opacity(0.75)
+                    }
+                    .foregroundStyle(Color.accentColor)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.accentColor.opacity(0.14), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .help(L10n.t("common.cancel", "取消"))
+            } else {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(isFocused ? Color.accentColor : .secondary)
+            }
+
+            OverlayAskNSTextField(
+                text: $question,
+                placeholder: placeholder,
+                fontSize: 15,
+                onRegister: { field in
+                    toolbarState.bottomAskTextField = field
+                },
+                onUnregister: { field in
+                    if toolbarState.bottomAskTextField === field {
+                        toolbarState.bottomAskTextField = nil
+                        toolbarState.bottomFieldFocused = false
+                    }
+                },
+                onFocusChanged: { focused in
+                    if toolbarState.bottomFieldFocused != focused {
+                        toolbarState.bottomFieldFocused = focused
+                    }
+                },
+                onSubmit: submit
+            )
+            .frame(maxWidth: .infinity)
+
             Button(action: onVoiceInput) {
-                Group {
+                HStack(spacing: 4) {
                     if voiceState == .preparing {
                         ProgressView()
                             .controlSize(.small)
                             .scaleEffect(0.7)
+                            .frame(width: 16, height: 16)
                     } else {
                         Image(systemName: "mic.fill")
                             .font(.system(size: 14, weight: .medium))
@@ -99,16 +155,24 @@ struct BottomToolbar: View {
                                     : (micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                             )
                     }
+                    if showSpaceHint {
+                        Text(L10n.t("voice.space_badge", "空格"))
+                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                            .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                    }
                 }
-                .frame(width: 28, height: 28)
+                .padding(.horizontal, showSpaceHint ? 8 : 0)
+                .frame(minWidth: 28, minHeight: 28)
                 .background(
-                    Circle().fill(
+                    Capsule().fill(
                         voiceState == .listening
                             ? Color.red.opacity(0.16)
-                            : Color.primary.opacity(micHovered ? 0.09 : 0)
+                            : (showSpaceHint
+                               ? Color.primary.opacity(micHovered ? 0.11 : 0.06)
+                               : Color.primary.opacity(micHovered ? 0.09 : 0))
                     )
                 )
-                .contentShape(Circle())
+                .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .onHover { micHovered = $0 }
@@ -131,31 +195,49 @@ struct BottomToolbar: View {
         .toolbarGlass(in: Capsule())
         .overlay(
             Capsule().strokeBorder(
-                fieldFocused ? Color.accentColor.opacity(0.6) : Color(nsColor: .separatorColor),
-                lineWidth: fieldFocused ? 1 : 0.5
+                isFocused ? Color.accentColor.opacity(0.6) : Color(nsColor: .separatorColor),
+                lineWidth: isFocused ? 1 : 0.5
             )
         )
         .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
         .animation(reduceEffects ? nil : .easeOut(duration: 0.14), value: canSubmit)
-        .animation(reduceEffects ? nil : .easeOut(duration: 0.12), value: fieldFocused)
+        .animation(reduceEffects ? nil : .easeOut(duration: 0.12), value: isFocused)
+        .animation(reduceEffects ? nil : .easeOut(duration: 0.12), value: isEditingScreen)
     }
 
     private func submit() {
         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
+        let editing = isEditingScreen
         question = ""
-        onSubmitQuestion(text)
+        if editing {
+            toolbarState.fullScreenEditMode = false
+            onSubmitScreenEdit(text)
+        } else {
+            onSubmitQuestion(text)
+        }
     }
 
     // MARK: - 圆形翻译按钮(参考图的独立圆钮形态)
 
     private var translateButton: some View {
         Button(action: onTranslate) {
-            Image(systemName: "translate")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(translationAvailable ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
-                .frame(width: Self.barHeight, height: Self.barHeight)
-                .contentShape(Circle())
+            ZStack(alignment: .bottomTrailing) {
+                Image(systemName: "translate")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(translationAvailable ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
+                    .frame(width: Self.barHeight, height: Self.barHeight)
+                if translationAvailable {
+                    Text("1")
+                        .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 15, minHeight: 15)
+                        .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        .offset(x: -7, y: -6)
+                        .opacity(isFocused ? 0.25 : 0.9)
+                }
+            }
+            .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .toolbarGlass(in: Circle())
@@ -163,7 +245,7 @@ struct BottomToolbar: View {
         .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
         .disabled(!translationAvailable)
         .help(translationAvailable
-              ? L10n.f("bottombar.translate_help", "翻译整屏（%@）；悬停可切换目标语言", currentTarget.displayName)
+              ? L10n.f("bottombar.translate_help_key", "翻译整屏（%@，按 1）；悬停可切换目标语言", currentTarget.displayName)
               : L10n.t("common.needs_macos15", "需要 macOS 15 或更高版本"))
         .accessibilityLabel(L10n.f("bottombar.translate_a11y", "翻译整屏为%@", currentTarget.displayName))
         .onHover(perform: hoverChanged)

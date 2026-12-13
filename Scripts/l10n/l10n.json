@@ -153,10 +153,22 @@
       "ja": "音声入力（システム設定で有効化）",
       "ctx": "mic button help"
     },
+    "bottombar.edit_placeholder": {
+      "zh-Hans": "描述要怎么改这张全屏截图…",
+      "en": "Describe how to edit this full screen…",
+      "ja": "この画面をどう編集するか入力…",
+      "ctx": "BottomToolbar placeholder when editing full screen via key 3"
+    },
     "bottombar.search_placeholder": {
       "zh-Hans": "搜索屏幕内容，或直接提问…",
       "en": "Search the screen, or ask a question…",
       "ja": "画面を検索、またはそのまま質問…"
+    },
+    "bottombar.search_placeholder_cmd": {
+      "zh-Hans": "直接打字对整屏提问（Tab 聚焦）…",
+      "en": "Ask about full screen (Tab)…",
+      "ja": "画面全体に質問（Tab）…",
+      "ctx": "BottomToolbar placeholder in full-screen command mode"
     },
     "bottombar.set_default_lang": {
       "zh-Hans": "将「%@」设为默认",
@@ -174,6 +186,12 @@
       "zh-Hans": "翻译整屏（%@）；悬停可切换目标语言",
       "en": "Translate the whole screen (%@); hover to switch target language",
       "ja": "画面全体を翻訳（%@）。ホバーで翻訳先言語を切り替え"
+    },
+    "bottombar.translate_help_key": {
+      "zh-Hans": "翻译整屏（%@，按 1）；悬停可切换目标语言",
+      "en": "Translate full screen (%@, Press 1); hover to change target language",
+      "ja": "画面全体を翻訳（%@、1 キー）；ホバーで翻訳先言語を変更",
+      "ctx": "tooltip for circular full-screen translate button showing shortcut 1"
     },
     "capture.err.failed": {
       "zh-Hans": "截屏失败。",

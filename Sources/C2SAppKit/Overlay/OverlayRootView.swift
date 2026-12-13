@@ -16,6 +16,7 @@ struct OverlayRootView: View {
     let oneShotAppleBridgeBox: Any?
     let reduceEffects: Bool
     var onAskAboutScreen: (String) -> Void = { _ in }
+    var onSubmitScreenEdit: (String) -> Void = { _ in }
     var onAskAboutSelection: (String) -> Void = { _ in }
     var onVoiceInputScreen: () -> Void = {}
     var onVoiceInputSelection: () -> Void = {}
@@ -395,6 +396,7 @@ struct OverlayRootView: View {
         if case .none = viewModel.state {
             BottomToolbar(
                 containerWidth: size.width,
+                toolbarState: toolbarState,
                 languages: toolbarState.languages,
                 currentTarget: toolbarState.currentTarget,
                 isSessionLanguageOverridden: toolbarState.isSessionOverridden,
@@ -402,6 +404,7 @@ struct OverlayRootView: View {
                 voiceState: sheetModel.voiceState,
                 reduceEffects: reduceEffects || reduceMotion,
                 onSubmitQuestion: onAskAboutScreen,
+                onSubmitScreenEdit: onSubmitScreenEdit,
                 onPickTarget: { onPickTranslationTarget($0.id) },
                 onSetDefaultTarget: { onSetDefaultTranslationTarget($0.id) },
                 onTranslate: { toggleFullTranslation() },
@@ -454,7 +457,9 @@ struct OverlayRootView: View {
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.coordinateSpaceName))
                     .onChanged { value in
-                        if toolbarState.askFieldFocused {
+                        if toolbarState.askFieldFocused
+                            || toolbarState.bottomFieldFocused
+                            || toolbarState.fullScreenEditMode {
                             onReturnToCommandFocus()
                         }
                         viewModel.dragChanged(location: value.location, start: value.startLocation)
