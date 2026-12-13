@@ -1,5 +1,9 @@
 import AppKit
 import WebKit
+import os
+
+/// 语音 / 模型档位的诊断日志(notice 级,`log show --predicate 'subsystem == "dev.ringgo.Ringgo" AND category == "voice"'` 可查)。
+let voiceLog = Logger(subsystem: "dev.ringgo.Ringgo", category: "voice")
 import C2SCore
 
 // MARK: - AI 模式页面自带输入框的原生遥控(语音 + 模型档位)
@@ -424,6 +428,7 @@ public final class ResultVoiceInput {
     }
 
     private func begin(loadIfNeeded: Bool) {
+        voiceLog.notice("voice begin url=\(self.webView?.url?.absoluteString ?? "nil", privacy: .public) loadIfNeeded=\(loadIfNeeded)")
         state = .preparing
         task = Task { @MainActor [weak self] in
             guard let self, let webView = self.webView else { return }
@@ -431,13 +436,16 @@ public final class ResultVoiceInput {
             if loadIfNeeded, !onLanding {
                 await AIModePage.loadLanding(in: webView)
             }
-            guard await AIModePage.waitForComposer(in: webView, timeout: 10), !Task.isCancelled else {
+            let composerReady = await AIModePage.waitForComposer(in: webView, timeout: 10)
+            voiceLog.notice("voice composer ready=\(composerReady) url=\(webView.url?.absoluteString ?? "nil", privacy: .public)")
+            guard composerReady, !Task.isCancelled else {
                 if !Task.isCancelled { self.finish(.failed(.pageNotReady)) }
                 return
             }
             self.startURL = webView.url
             self.observe(webView)
             let result = await AIModePage.call(webView, "clickMic()")
+            voiceLog.notice("voice clickMic → \(result ?? "nil", privacy: .public) capture=\(webView.microphoneCaptureState.rawValue)")
             guard !Task.isCancelled else { return }
             guard result == "clicked" else {
                 self.finish(.failed(.micButtonNotFound))
@@ -462,6 +470,7 @@ public final class ResultVoiceInput {
     }
 
     private func captureStateChanged(_ capture: WKMediaCaptureState) {
+        voiceLog.notice("voice capture state=\(capture.rawValue) (0 none,1 active,2 muted) voiceState=\(String(describing: self.state), privacy: .public)")
         switch capture {
         case .active:
             heardSomething = true
@@ -493,6 +502,7 @@ public final class ResultVoiceInput {
     }
 
     private func finish(_ final: State) {
+        voiceLog.notice("voice finish → \(String(describing: final), privacy: .public)")
         timeout?.cancel()
         captureObservation = nil
         urlObservation = nil

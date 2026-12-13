@@ -357,10 +357,12 @@ struct ResultWebView: NSViewRepresentable {
                      initiatedByFrame frame: WKFrameInfo,
                      type: WKMediaCaptureType,
                      decisionHandler: @escaping (WKPermissionDecision) -> Void) {
-            decisionHandler(AIModePage.mediaCaptureDecision(originProtocol: origin.protocol,
-                                                            originHost: origin.host,
-                                                            pageURL: webView.url,
-                                                            wantsCamera: type != .microphone))
+            let decision = AIModePage.mediaCaptureDecision(originProtocol: origin.protocol,
+                                                           originHost: origin.host,
+                                                           pageURL: webView.url,
+                                                           wantsCamera: type != .microphone)
+            voiceLog.notice("media capture request origin=\(origin.protocol, privacy: .public)://\(origin.host, privacy: .public) mainFrame=\(frame.isMainFrame) frame=\(frame.request.url?.host ?? "nil", privacy: .public) page=\(webView.url?.absoluteString ?? "nil", privacy: .public) type=\(type.rawValue) → \(decision == .grant ? "grant" : "deny", privacy: .public)")
+            decisionHandler(decision)
         }
 
         var parent: ResultWebView
