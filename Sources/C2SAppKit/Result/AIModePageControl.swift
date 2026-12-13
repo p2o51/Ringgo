@@ -200,6 +200,8 @@ public enum AIModePage {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
             if Task.isCancelled { return false }
+            // 人机验证页:不会有输入框,别干等(由页面本身让用户完成验证)
+            if webView.url?.path.hasPrefix("/sorry") == true { return false }
             let stale = await withCheckedContinuation { continuation in
                 webView.evaluateJavaScript("window.__c2sStale === 1") { result, _ in
                     continuation.resume(returning: (result as? Bool) ?? false)
