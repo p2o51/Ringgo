@@ -972,3 +972,13 @@
 "selection_ask.submit_help" = "AI モードで質問（⏎）";
 /* contextual AI Mode ask bar submit accessibility label */
 "selection_ask.submit_a11y" = "質問を送信";
+/* one-line note under AI Mode result when the chosen model tier is locked */
+"aimode.model.locked" = "このアカウントでは選んだモデルを使えないため、標準モデルで回答しました。";
+/* one-line note when picking the AI Mode model failed */
+"aimode.model.fallback" = "モデルを切り替えられなかったため、標準モデルで回答しました。";
+/* voice input failure */
+"voice.err.page" = "AI モードを開けませんでした。少し待ってからもう一度お試しください。";
+/* voice input failure */
+"voice.err.button" = "AI モードのページにマイクボタンが見つかりません。";
+/* voice input failure */
+"voice.err.mic" = "マイクがオンになりませんでした。「システム設定 › プライバシーとセキュリティ › マイク」で Ringgo を許可してください。";

@@ -2924,13 +2924,43 @@
       "en": "Send Question",
       "ja": "質問を送信",
       "ctx": "contextual AI Mode ask bar submit accessibility label"
+    },
+    "aimode.model.locked": {
+      "zh-Hans": "这个账号用不了所选模型，已用默认模型回答。",
+      "en": "This account can't use that model, so the default model answered.",
+      "ja": "このアカウントでは選んだモデルを使えないため、標準モデルで回答しました。",
+      "ctx": "one-line note under AI Mode result when the chosen model tier is locked"
+    },
+    "aimode.model.fallback": {
+      "zh-Hans": "没能切换模型，已用默认模型回答。",
+      "en": "Couldn't switch models, so the default model answered.",
+      "ja": "モデルを切り替えられなかったため、標準モデルで回答しました。",
+      "ctx": "one-line note when picking the AI Mode model failed"
+    },
+    "voice.err.page": {
+      "zh-Hans": "AI 模式页面没打开，稍后再试。",
+      "en": "AI Mode didn't open. Try again in a moment.",
+      "ja": "AI モードを開けませんでした。少し待ってからもう一度お試しください。",
+      "ctx": "voice input failure"
+    },
+    "voice.err.button": {
+      "zh-Hans": "没找到 AI 模式页面上的麦克风按钮。",
+      "en": "Couldn't find the microphone button on the AI Mode page.",
+      "ja": "AI モードのページにマイクボタンが見つかりません。",
+      "ctx": "voice input failure"
+    },
+    "voice.err.mic": {
+      "zh-Hans": "麦克风没有打开。请在「系统设置 › 隐私与安全性 › 麦克风」里允许 Ringgo。",
+      "en": "The microphone didn't turn on. Allow Ringgo in System Settings › Privacy & Security › Microphone.",
+      "ja": "マイクがオンになりませんでした。「システム設定 › プライバシーとセキュリティ › マイク」で Ringgo を許可してください。",
+      "ctx": "voice input failure"
     }
   },
   "infoplist": {
     "NSMicrophoneUsageDescription": {
-      "zh-Hans": "录屏时如果打开了麦克风,Ringgo 需要麦克风权限来录下你的声音。",
-      "en": "When you turn on the microphone for a screen recording, Ringgo needs microphone access to record your voice.",
-      "ja": "画面収録でマイクをオンにした場合、Ringgo はあなたの声を録音するためにマイクへのアクセスが必要です。"
+      "zh-Hans": "录屏时录下你的声音，或在 Google AI 模式里用语音提问时，Ringgo 需要使用麦克风。",
+      "en": "Ringgo uses the microphone to record your voice in screen recordings and when you ask Google AI Mode a question by voice.",
+      "ja": "画面収録であなたの声を録音するときや、Google AI モードに音声で質問するときに、Ringgo はマイクを使用します。"
     },
     "NSPhotoLibraryAddUsageDescription": {
       "zh-Hans": "录制实况照片时,Ringgo 需要把它添加到「照片」里。",
@@ -2961,6 +2991,11 @@
       "zh-Hans": "Ringgo 需要屏幕录制权限来截取当前屏幕,供圈选搜索使用。截图只在本机处理,不会自动上传。",
       "en": "Ringgo needs Screen Recording permission to capture the current screen for Circle to Search. Screenshots are processed on your device and are never uploaded automatically.",
       "ja": "Ringgo は「かこって検索」のために現在の画面をキャプチャする画面収録の権限が必要です。スクリーンショットはデバイス上で処理され、自動でアップロードされることはありません。"
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "zh-Hans": "在 Google AI 模式里用语音提问时，网页可能需要用到语音识别。",
+      "en": "When you ask Google AI Mode a question by voice, the page may use speech recognition.",
+      "ja": "Google AI モードに音声で質問するとき、ページが音声認識を使うことがあります。"
     }
   }
 }

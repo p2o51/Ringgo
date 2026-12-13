@@ -1,6 +1,8 @@
 import AppKit
 import SwiftUI
 import Foundation
+import WebKit
+import C2SCore
 
 /// 结果面板数据模型(OverlayWindowController 持有并驱动)。
 @MainActor
@@ -43,7 +45,87 @@ public final class ResultSheetModel: ObservableObject {
     @Published public var detailURL: URL?
     /// 同一链接再次点击也要重载。
     @Published public var detailToken = 0
-    public init() {}
+
+    // MARK: 语音输入 / AI 模式模型档位(页面自带界面,见 AIModePageControl.swift)
+
+    /// 面板当前 WebView(没有网页内容时为 nil)。
+    public let webHandle = ResultWebViewHandle()
+    /// 语音提问状态:🎤 按钮据此显示「正在听」等。
+    @Published public private(set) var voiceState: ResultVoiceInput.State = .idle
+    /// 语音状态变化(提交时参数里带识别出的问题)。
+    public var onVoiceStateChange: ((ResultVoiceInput.State) -> Void)?
+    /// 下一次加载这条 AI 模式 URL 时要用的模型档位(只对 URL 完全一致的那次加载生效)。
+    public private(set) var aiModeModelRequest: (url: URL, model: AIModeModel)?
+    /// 档位切换结果;`outcome.note` 非 nil 时可以显示一行轻提示。
+    public var onAIModeModelOutcome: ((AIModeModelPicker.Outcome) -> Void)?
+
+    private var voiceSession: ResultVoiceInput?
+    private var voicePending = false
+
+    public init() {
+        webHandle.onAttach = { [weak self] webView in
+            guard let self, self.voicePending else { return }
+            self.voicePending = false
+            self.beginVoice(in: webView, loadIfNeeded: false)
+        }
+        webHandle.onDetach = { [weak self] in
+            self?.stopVoiceInput()
+        }
+    }
+
+    /// 用 AI 模式页面自己的麦克风提问。面板里已有网页 → 就地打开 AI 模式落地页并点麦克风;
+    /// 面板还没显示网页 → 先显示落地页,WebView 就绪后自动开始。
+    /// 状态经 `voiceState` / `onVoiceStateChange` 发布;提交后药丸里会显示识别出的问题。
+    public func startVoiceInput() {
+        stopVoiceInput()
+        if let webView = webHandle.webView {
+            // 面板里已有网页:就地换成落地页(会话自己加载并等输入框就绪)
+            beginVoice(in: webView, loadIfNeeded: true)
+            return
+        }
+        voicePending = true
+        setVoiceState(.preparing)
+        detailURL = nil
+        modeChip = nil
+        queryImage = nil
+        query = nil
+        loadToken += 1
+        content = .web(AIModePage.landingURL())
+    }
+
+    /// 结束语音会话(不影响页面里已经开始的提问)。
+    public func stopVoiceInput() {
+        voicePending = false
+        voiceSession?.cancel()
+        voiceSession = nil
+        if voiceState == .preparing || voiceState == .listening { setVoiceState(.idle) }
+    }
+
+    /// 让下一次加载 `url`(AI 模式文字提问)用指定档位。Hydrogen / 默认 = 清掉请求。
+    public func requestAIModeModel(_ model: AIModeModel, for url: URL) {
+        aiModeModelRequest = AIModeModelPicker.pageName(model) == nil ? nil : (url, model)
+    }
+
+    /// ResultWebView 加载 `url` 前调用:取走与它匹配的档位请求(一次性)。
+    func takeAIModeModel(for url: URL) -> AIModeModel? {
+        guard let request = aiModeModelRequest, request.url == url else { return nil }
+        aiModeModelRequest = nil
+        return request.model
+    }
+
+    private func beginVoice(in webView: WKWebView, loadIfNeeded: Bool) {
+        voiceSession = ResultVoiceInput.start(in: webView, loadIfNeeded: loadIfNeeded) { [weak self] state in
+            self?.setVoiceState(state)
+        }
+        setVoiceState(voiceSession?.state ?? .idle)
+    }
+
+    private func setVoiceState(_ state: ResultVoiceInput.State) {
+        guard voiceState != state else { return }
+        voiceState = state
+        if case .submitted(let text) = state { query = text }
+        onVoiceStateChange?(state)
+    }
 }
 
 /// ui-style §4.6(v3,2026-07-03):**手机屏幕比例的独立悬浮面板**。
@@ -367,6 +449,7 @@ struct ResultSheetView: View {
                     // 风控 403 / 网络失败只对 Lens 链路走恢复路径;普通网页照常
                     ResultWebView(source: source,
                                   isLoading: $webLoading,
+                                  sheetModel: model,
                                   onBlocked: isLensContent ? { model.onLensBlocked?($0) } : nil,
                                   onFailure: isLensContent ? { model.onLensFailure?($0) } : nil,
                                   onURLChange: { url in

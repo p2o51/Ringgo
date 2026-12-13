@@ -972,3 +972,13 @@
 "selection_ask.submit_help" = "向 AI Mode 提问（⏎）";
 /* contextual AI Mode ask bar submit accessibility label */
 "selection_ask.submit_a11y" = "发送提问";
+/* one-line note under AI Mode result when the chosen model tier is locked */
+"aimode.model.locked" = "这个账号用不了所选模型，已用默认模型回答。";
+/* one-line note when picking the AI Mode model failed */
+"aimode.model.fallback" = "没能切换模型，已用默认模型回答。";
+/* voice input failure */
+"voice.err.page" = "AI 模式页面没打开，稍后再试。";
+/* voice input failure */
+"voice.err.button" = "没找到 AI 模式页面上的麦克风按钮。";
+/* voice input failure */
+"voice.err.mic" = "麦克风没有打开。请在「系统设置 › 隐私与安全性 › 麦克风」里允许 Ringgo。";

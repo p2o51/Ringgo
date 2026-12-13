@@ -972,3 +972,13 @@
 "selection_ask.submit_help" = "Ask in AI Mode (⏎)";
 /* contextual AI Mode ask bar submit accessibility label */
 "selection_ask.submit_a11y" = "Send Question";
+/* one-line note under AI Mode result when the chosen model tier is locked */
+"aimode.model.locked" = "This account can't use that model, so the default model answered.";
+/* one-line note when picking the AI Mode model failed */
+"aimode.model.fallback" = "Couldn't switch models, so the default model answered.";
+/* voice input failure */
+"voice.err.page" = "AI Mode didn't open. Try again in a moment.";
+/* voice input failure */
+"voice.err.button" = "Couldn't find the microphone button on the AI Mode page.";
+/* voice input failure */
+"voice.err.mic" = "The microphone didn't turn on. Allow Ringgo in System Settings › Privacy & Security › Microphone.";
