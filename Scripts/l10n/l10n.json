@@ -2373,11 +2373,23 @@
       "ja": "選択テキストを置換",
       "ctx": "replace button tooltip"
     },
+    "lookup.replace_help_key": {
+      "zh-Hans": "替换原文（⌘↩）",
+      "en": "Replace Selection (⌘↩)",
+      "ja": "選択範囲を置き換え（⌘↩）",
+      "ctx": "result box button: write the result back over the selected text"
+    },
     "lookup.translating": {
       "zh-Hans": "正在用 %@ 翻译…",
       "en": "Translating with %@…",
       "ja": "%@ で翻訳中…",
       "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.translating_plain": {
+      "zh-Hans": "正在翻译…",
+      "en": "Translating…",
+      "ja": "翻訳中…",
+      "ctx": "loading text in the result box (engine name is in the tooltip)"
     },
     "lookup.auto_detect": {
       "zh-Hans": "自动检测",
@@ -2396,6 +2408,12 @@
       "en": "Download Pack",
       "ja": "言語パックを入手",
       "ctx": "Apple Translate download button"
+    },
+    "lookup.open_settings": {
+      "zh-Hans": "打开设置",
+      "en": "Open Settings",
+      "ja": "設定を開く",
+      "ctx": "button on an error that needs a key or setting"
     },
     "lookup.copied": {
       "zh-Hans": "已复制",
@@ -2476,58 +2494,88 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.missing_key": {
-      "zh-Hans": "%@ 需要 API Key,请到「设置 → 划词与翻译」填写。",
-      "en": "%@ needs an API key. Add it in Settings → Selection & Translation.",
-      "ja": "%@ には API キーが必要です。「設定 → 選択テキストと翻訳」で入力してください。",
+      "zh-Hans": "还没填 %@ 的 API Key。",
+      "en": "No API key for %@ yet.",
+      "ja": "%@ の API キーがまだ入力されていません。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.missing_config": {
-      "zh-Hans": "翻译引擎缺少配置:%@",
-      "en": "The translation engine is missing a setting: %@",
-      "ja": "翻訳エンジンの設定が不足しています:%@",
+      "zh-Hans": "翻译设置里还缺「%@」。",
+      "en": "Translation settings are missing “%@”.",
+      "ja": "翻訳の設定に「%@」がありません。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.auth": {
-      "zh-Hans": "API Key 无效或没有权限",
-      "en": "The API key is invalid or not authorized",
-      "ja": "API キーが無効か、権限がありません",
+      "zh-Hans": "API Key 不对，或者没有使用权限。",
+      "en": "The API key is wrong or doesn't have access.",
+      "ja": "API キーが正しくないか、利用権限がありません。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.quota": {
-      "zh-Hans": "请求过多或额度已用完",
-      "en": "Too many requests or quota exceeded",
-      "ja": "リクエストが多すぎるか、利用枠を超えました",
+      "zh-Hans": "请求太频繁，或额度用完了。",
+      "en": "Too many requests, or the quota has run out.",
+      "ja": "リクエストが多すぎるか、利用枠を使い切りました。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.http": {
-      "zh-Hans": "翻译服务返回错误(HTTP %d)",
-      "en": "The translation service returned an error (HTTP %d)",
-      "ja": "翻訳サービスがエラーを返しました(HTTP %d)",
+      "zh-Hans": "服务出错了（HTTP %d）。",
+      "en": "The service returned an error (HTTP %d).",
+      "ja": "サービスでエラーが発生しました（HTTP %d）。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.malformed": {
-      "zh-Hans": "无法解析翻译服务的返回结果",
-      "en": "Couldn't read the translation service's response",
-      "ja": "翻訳サービスの応答を解析できませんでした",
+      "zh-Hans": "服务返回的内容读不出来。",
+      "en": "Couldn't read the service's response.",
+      "ja": "サービスの応答を読み取れませんでした。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.empty": {
-      "zh-Hans": "翻译服务没有返回译文",
-      "en": "The translation service returned no translation",
-      "ja": "翻訳サービスから訳文が返されませんでした",
+      "zh-Hans": "服务没有返回结果。",
+      "en": "The service didn't return anything.",
+      "ja": "サービスから結果が返ってきませんでした。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.model_missing": {
-      "zh-Hans": "需要先下载 %@ 的翻译模型",
-      "en": "The %@ translation model needs to be downloaded first",
-      "ja": "先に %@ の翻訳モデルをダウンロードする必要があります",
+      "zh-Hans": "还没下载「%@」的语言包。",
+      "en": "The language pack for “%@” isn't downloaded yet.",
+      "ja": "「%@」の言語パックがまだダウンロードされていません。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.err.unsupported": {
-      "zh-Hans": "暂不支持 %@ 的翻译",
-      "en": "Translation for %@ isn't supported yet",
-      "ja": "%@ の翻訳にはまだ対応していません",
+      "zh-Hans": "本机翻译不支持「%@」。",
+      "en": "On-device translation doesn't support “%@”.",
+      "ja": "端末内翻訳は「%@」に対応していません。",
       "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.offline": {
+      "zh-Hans": "没有网络连接。",
+      "en": "You're offline.",
+      "ja": "インターネットに接続されていません。",
+      "ctx": "result box error"
+    },
+    "lookup.err.timeout": {
+      "zh-Hans": "等太久没有回应，稍后再试。",
+      "en": "No response for too long. Try again in a moment.",
+      "ja": "応答がありません。少し待ってからもう一度お試しください。",
+      "ctx": "result box error"
+    },
+    "lookup.err.unreachable": {
+      "zh-Hans": "连不上服务器。检查一下网络或接口地址。",
+      "en": "Can't reach the server. Check your network or the API address.",
+      "ja": "サーバーに接続できません。ネットワークか API のアドレスを確認してください。",
+      "ctx": "result box error"
+    },
+    "lookup.err.tls": {
+      "zh-Hans": "安全连接失败。检查一下网络或代理。",
+      "en": "Couldn't make a secure connection. Check your network or proxy.",
+      "ja": "安全な接続ができませんでした。ネットワークかプロキシを確認してください。",
+      "ctx": "result box error"
+    },
+    "lookup.err.network": {
+      "zh-Hans": "网络出错了（%d）。",
+      "en": "Network error (%d).",
+      "ja": "ネットワークエラー（%d）。",
+      "ctx": "result box error, generic URL error code"
     },
     "lookup.search_kind.ai_mode": {
       "zh-Hans": "Google AI 模式",
@@ -2846,6 +2894,12 @@
       "en": "Running %@…",
       "ja": "%@を実行中…",
       "ctx": "loading indicator for one-shot prompt tool"
+    },
+    "lookup.running_custom": {
+      "zh-Hans": "正在生成…",
+      "en": "Working on it…",
+      "ja": "生成中…",
+      "ctx": "loading text for a user-made one-shot tool"
     },
     "settings.tools.output_style_label": {
       "zh-Hans": "结果样式",

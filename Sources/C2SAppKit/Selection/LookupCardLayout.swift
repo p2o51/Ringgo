@@ -10,7 +10,7 @@ enum LookupCardID: String, Hashable, Sendable {
 
 /// 「一张半」卡片布局状态机(纯值类型,可单测;AppKit 视图只按它算出的高度摆放)。
 ///
-/// - 上方短卡高度贴合内容(有上限,超出在卡内滚动);
+/// - 上方短卡高度贴合内容(与长卡同窗时上限半高;独占窗口时上限为基准高度,超出在卡内滚动);
 /// - AI 模式翻译卡固定约半高(两张网页卡各自滚动,不抢触控板);
 /// - 最下方长卡吃掉剩余高度;
 /// - 单击标题栏 = 折叠成一行预览 / 展开;双击 = 这张填满、其余折叠;
@@ -99,7 +99,13 @@ struct LookupCardLayout: Equatable {
         if card.isCollapsed { return metrics.titleHeight }
         switch card.sizing {
         case .fitContent:
-            let cap = max(metrics.titleHeight, (baseHeight * metrics.maxFitFraction).rounded())
+            // 与别的展开卡同窗时封顶半高;独占窗口(其余卡都折叠 / 只有它)时可以长到基准高度,
+            // 长译文不必在半个窗口里滚动
+            let sharesWindow = cards.contains { $0.id != card.id && !$0.isCollapsed }
+            let othersHeight = CGFloat(cards.filter { $0.id != card.id }.count) * metrics.titleHeight
+            let cap = sharesWindow
+                ? max(metrics.titleHeight, (baseHeight * metrics.maxFitFraction).rounded())
+                : max(metrics.titleHeight, baseAvailable - othersHeight)
             return min(metrics.titleHeight + card.contentHeight.rounded(.up), cap)
         case .fixedFraction(let fraction):
             return max(metrics.titleHeight * 2, (baseAvailable * fraction).rounded())

@@ -74,28 +74,64 @@ enum TranslationEngineError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .missingAPIKey(let kind):
-            return L10n.f("lookup.err.missing_key", "%@ 需要 API Key,请到「设置 → 划词与翻译」填写。", kind.displayName)
+            return L10n.f("lookup.err.missing_key", "还没填 %@ 的 API Key。", kind.displayName)
         case .missingConfiguration(let what):
-            return L10n.f("lookup.err.missing_config", "翻译引擎缺少配置:%@", what)
+            return L10n.f("lookup.err.missing_config", "翻译设置里还缺「%@」。", what)
         case .http(let status, let message):
-            let detail = message.map { ": \($0)" } ?? ""
+            let detail = message.map { "\n\($0)" } ?? ""
             switch status {
             case 401, 403:
-                return L10n.t("lookup.err.auth", "API Key 无效或没有权限") + detail
+                return L10n.t("lookup.err.auth", "API Key 不对，或者没有使用权限。") + detail
             case 429, 456:
-                return L10n.t("lookup.err.quota", "请求过多或额度已用完") + detail
+                return L10n.t("lookup.err.quota", "请求太频繁，或额度用完了。") + detail
             default:
-                return L10n.f("lookup.err.http", "翻译服务返回错误(HTTP %d)", status) + detail
+                return L10n.f("lookup.err.http", "服务出错了（HTTP %d）。", status) + detail
             }
         case .malformedResponse:
-            return L10n.t("lookup.err.malformed", "无法解析翻译服务的返回结果")
+            return L10n.t("lookup.err.malformed", "服务返回的内容读不出来。")
         case .emptyResult:
-            return L10n.t("lookup.err.empty", "翻译服务没有返回译文")
+            return L10n.t("lookup.err.empty", "服务没有返回结果。")
         case .modelNotInstalled(let desc):
-            return L10n.f("lookup.err.model_missing", "需要先下载 %@ 的翻译模型", desc)
+            return L10n.f("lookup.err.model_missing", "还没下载「%@」的语言包。", desc)
         case .unsupported(let desc):
-            return L10n.f("lookup.err.unsupported", "暂不支持 %@ 的翻译", desc)
+            return L10n.f("lookup.err.unsupported", "本机翻译不支持「%@」。", desc)
         }
+    }
+
+    /// 去设置里改才能好(缺 key、缺配置、key 无效)。
+    var needsSettings: Bool {
+        switch self {
+        case .missingAPIKey, .missingConfiguration: return true
+        case .http(let status, _): return status == 401 || status == 403
+        default: return false
+        }
+    }
+
+    /// 任意错误 → 一句人话(网络错误不再显示「NSURLErrorDomain 错误 -1009」)。
+    static func userMessage(for error: Error) -> String {
+        if let urlError = error as? URLError {
+            switch urlError.code {
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
+                return L10n.t("lookup.err.offline", "没有网络连接。")
+            case .timedOut:
+                return L10n.t("lookup.err.timeout", "等太久没有回应，稍后再试。")
+            case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
+                return L10n.t("lookup.err.unreachable", "连不上服务器。检查一下网络或接口地址。")
+            case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
+                 .serverCertificateNotYetValid, .serverCertificateHasUnknownRoot, .clientCertificateRejected:
+                return L10n.t("lookup.err.tls", "安全连接失败。检查一下网络或代理。")
+            default:
+                return L10n.f("lookup.err.network", "网络出错了（%d）。", urlError.code.rawValue)
+            }
+        }
+        if let engineError = error as? TranslationEngineError, let text = engineError.errorDescription {
+            return text
+        }
+        return (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+    }
+
+    static func needsSettings(_ error: Error) -> Bool {
+        (error as? TranslationEngineError)?.needsSettings ?? false
     }
 }
 

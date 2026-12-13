@@ -767,7 +767,7 @@ public final class AppCoordinator: ObservableObject {
 
         let loadingMsg = downloadModel
             ? L10n.t("lookup.downloading_model", "正在下载语言包…")
-            : L10n.f("lookup.translating", "正在用 %@ 翻译…", engine.kind.displayName)
+            : L10n.t("lookup.translating_plain", "正在翻译…")
         overlay.showResult(
             .oneShot(OneShotResultContent(title: pairLabel,
                                           icon: "translate",
@@ -809,7 +809,7 @@ public final class AppCoordinator: ObservableObject {
                 guard let self, !Task.isCancelled,
                       self.phase == .overlayActive,
                       self.oneShotGeneration == gen else { return }
-                let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                let message = TranslationEngineError.userMessage(for: error)
                 if case TranslationEngineError.modelNotInstalled = error {
                     self.overlay.showResult(
                         .oneShot(OneShotResultContent(
@@ -939,7 +939,7 @@ public final class AppCoordinator: ObservableObject {
                 .oneShot(OneShotResultContent(title: tool.name,
                                               icon: tool.icon,
                                               subtitle: llm.model,
-                                              body: .loading(L10n.f("lookup.running_tool", "正在%@…", tool.name)))),
+                                              body: .loading(SelectionLookupController.loadingText(for: tool)))),
                 query: selectionText,
                 chip: chip
             )
@@ -970,7 +970,7 @@ public final class AppCoordinator: ObservableObject {
                     guard let self, !Task.isCancelled,
                           self.phase == .overlayActive,
                           self.oneShotGeneration == gen else { return }
-                    let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                    let message = TranslationEngineError.userMessage(for: error)
                     self.overlay.showResult(
                         .oneShot(OneShotResultContent(
                             title: tool.name,

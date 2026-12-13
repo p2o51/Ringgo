@@ -252,3 +252,20 @@ final class CannedTransport: HTTPTransport, @unchecked Sendable {
         return (body, response)
     }
 }
+
+final class TranslationErrorMessageTests: XCTestCase {
+    func testNetworkErrorsReadLikePeople() {
+        let offline = TranslationEngineError.userMessage(for: URLError(.notConnectedToInternet))
+        XCTAssertFalse(offline.contains("NSURLErrorDomain"))
+        XCTAssertFalse(offline.contains("-1009"))
+        XCTAssertNotEqual(offline, TranslationEngineError.userMessage(for: URLError(.cannotConnectToHost)))
+        XCTAssertFalse(TranslationEngineError.userMessage(for: URLError(.timedOut)).contains("NSURLErrorDomain"))
+    }
+
+    func testSettingsErrorsOfferSettings() {
+        XCTAssertTrue(TranslationEngineError.needsSettings(TranslationEngineError.missingAPIKey(.deepl)))
+        XCTAssertTrue(TranslationEngineError.needsSettings(TranslationEngineError.http(status: 401, message: nil)))
+        XCTAssertFalse(TranslationEngineError.needsSettings(TranslationEngineError.http(status: 500, message: nil)))
+        XCTAssertFalse(TranslationEngineError.needsSettings(URLError(.notConnectedToInternet)))
+    }
+}

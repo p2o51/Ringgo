@@ -788,14 +788,20 @@
 "lookup.copy_help" = "Copy Result (⌘C)";
 /* replace button tooltip */
 "lookup.replace_help" = "Replace Selection";
+/* result box button: write the result back over the selected text */
+"lookup.replace_help_key" = "Replace Selection (⌘↩)";
 /* selection lookup (⌥S) / translation engines */
 "lookup.translating" = "Translating with %@…";
+/* loading text in the result box (engine name is in the tooltip) */
+"lookup.translating_plain" = "Translating…";
 /* selection lookup (⌥S) / translation engines */
 "lookup.auto_detect" = "Detected";
 /* Apple Translate download status */
 "lookup.downloading_model" = "Downloading language pack…";
 /* Apple Translate download button */
 "lookup.download_model" = "Download Pack";
+/* button on an error that needs a key or setting */
+"lookup.open_settings" = "Open Settings";
 /* selection lookup (⌥S) / translation engines */
 "lookup.copied" = "Copied";
 /* selection lookup (⌥S) / translation engines */
@@ -823,23 +829,33 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.engine.ai_mode" = "Google AI Mode";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.missing_key" = "%@ needs an API key. Add it in Settings → Selection & Translation.";
+"lookup.err.missing_key" = "No API key for %@ yet.";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.missing_config" = "The translation engine is missing a setting: %@";
+"lookup.err.missing_config" = "Translation settings are missing “%@”.";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.auth" = "The API key is invalid or not authorized";
+"lookup.err.auth" = "The API key is wrong or doesn't have access.";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.quota" = "Too many requests or quota exceeded";
+"lookup.err.quota" = "Too many requests, or the quota has run out.";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.http" = "The translation service returned an error (HTTP %d)";
+"lookup.err.http" = "The service returned an error (HTTP %d).";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.malformed" = "Couldn't read the translation service's response";
+"lookup.err.malformed" = "Couldn't read the service's response.";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.empty" = "The translation service returned no translation";
+"lookup.err.empty" = "The service didn't return anything.";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.model_missing" = "The %@ translation model needs to be downloaded first";
+"lookup.err.model_missing" = "The language pack for “%@” isn't downloaded yet.";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.unsupported" = "Translation for %@ isn't supported yet";
+"lookup.err.unsupported" = "On-device translation doesn't support “%@”.";
+/* result box error */
+"lookup.err.offline" = "You're offline.";
+/* result box error */
+"lookup.err.timeout" = "No response for too long. Try again in a moment.";
+/* result box error */
+"lookup.err.unreachable" = "Can't reach the server. Check your network or the API address.";
+/* result box error */
+"lookup.err.tls" = "Couldn't make a secure connection. Check your network or proxy.";
+/* result box error, generic URL error code */
+"lookup.err.network" = "Network error (%d).";
 /* selection lookup (⌥S) / translation engines */
 "lookup.search_kind.ai_mode" = "Google AI Mode";
 /* searchCard option: regular Google search */
@@ -946,6 +962,8 @@
 "lookup.toggle_search_help" = "Show or Hide Google Search";
 /* loading indicator for one-shot prompt tool */
 "lookup.running_tool" = "Running %@…";
+/* loading text for a user-made one-shot tool */
+"lookup.running_custom" = "Working on it…";
 /* tool output style picker */
 "settings.tools.output_style_label" = "Result Style";
 /* ToolOutputStyle.oneShot label */

@@ -788,14 +788,20 @@
 "lookup.copy_help" = "結果をコピー（⌘C）";
 /* replace button tooltip */
 "lookup.replace_help" = "選択テキストを置換";
+/* result box button: write the result back over the selected text */
+"lookup.replace_help_key" = "選択範囲を置き換え（⌘↩）";
 /* selection lookup (⌥S) / translation engines */
 "lookup.translating" = "%@ で翻訳中…";
+/* loading text in the result box (engine name is in the tooltip) */
+"lookup.translating_plain" = "翻訳中…";
 /* selection lookup (⌥S) / translation engines */
 "lookup.auto_detect" = "自動検出";
 /* Apple Translate download status */
 "lookup.downloading_model" = "言語パックをダウンロード中…";
 /* Apple Translate download button */
 "lookup.download_model" = "言語パックを入手";
+/* button on an error that needs a key or setting */
+"lookup.open_settings" = "設定を開く";
 /* selection lookup (⌥S) / translation engines */
 "lookup.copied" = "コピーしました";
 /* selection lookup (⌥S) / translation engines */
@@ -823,23 +829,33 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.engine.ai_mode" = "Google AI モード";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.missing_key" = "%@ には API キーが必要です。「設定 → 選択テキストと翻訳」で入力してください。";
+"lookup.err.missing_key" = "%@ の API キーがまだ入力されていません。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.missing_config" = "翻訳エンジンの設定が不足しています:%@";
+"lookup.err.missing_config" = "翻訳の設定に「%@」がありません。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.auth" = "API キーが無効か、権限がありません";
+"lookup.err.auth" = "API キーが正しくないか、利用権限がありません。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.quota" = "リクエストが多すぎるか、利用枠を超えました";
+"lookup.err.quota" = "リクエストが多すぎるか、利用枠を使い切りました。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.http" = "翻訳サービスがエラーを返しました(HTTP %d)";
+"lookup.err.http" = "サービスでエラーが発生しました（HTTP %d）。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.malformed" = "翻訳サービスの応答を解析できませんでした";
+"lookup.err.malformed" = "サービスの応答を読み取れませんでした。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.empty" = "翻訳サービスから訳文が返されませんでした";
+"lookup.err.empty" = "サービスから結果が返ってきませんでした。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.model_missing" = "先に %@ の翻訳モデルをダウンロードする必要があります";
+"lookup.err.model_missing" = "「%@」の言語パックがまだダウンロードされていません。";
 /* selection lookup (⌥S) / translation engines */
-"lookup.err.unsupported" = "%@ の翻訳にはまだ対応していません";
+"lookup.err.unsupported" = "端末内翻訳は「%@」に対応していません。";
+/* result box error */
+"lookup.err.offline" = "インターネットに接続されていません。";
+/* result box error */
+"lookup.err.timeout" = "応答がありません。少し待ってからもう一度お試しください。";
+/* result box error */
+"lookup.err.unreachable" = "サーバーに接続できません。ネットワークか API のアドレスを確認してください。";
+/* result box error */
+"lookup.err.tls" = "安全な接続ができませんでした。ネットワークかプロキシを確認してください。";
+/* result box error, generic URL error code */
+"lookup.err.network" = "ネットワークエラー（%d）。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.search_kind.ai_mode" = "Google AI モード";
 /* searchCard option: regular Google search */
@@ -946,6 +962,8 @@
 "lookup.toggle_search_help" = "Google 検索を表示／非表示";
 /* loading indicator for one-shot prompt tool */
 "lookup.running_tool" = "%@を実行中…";
+/* loading text for a user-made one-shot tool */
+"lookup.running_custom" = "生成中…";
 /* tool output style picker */
 "settings.tools.output_style_label" = "表示形式";
 /* ToolOutputStyle.oneShot label */

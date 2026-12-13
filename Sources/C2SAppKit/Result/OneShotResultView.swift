@@ -77,6 +77,7 @@ struct OneShotResultView: View {
     private var bodyArea: some View {
         switch content.body {
         case .loading(let message):
+            // 结果常在 100ms 内到达:先留白,过 0.25s 还没到才出转圈,避免一闪而过
             HStack(spacing: 8) {
                 ProgressView()
                     .controlSize(.small)
@@ -85,6 +86,7 @@ struct OneShotResultView: View {
                     .foregroundStyle(.secondary)
             }
             .padding(14)
+            .modifier(DelayedAppearance(delay: LookupTextBody.loadingIndicatorDelay))
         case .text(let text):
             ScrollView {
                 Text(text)
@@ -192,5 +194,21 @@ private struct OneShotIsolatedWebRepresentable: NSViewRepresentable {
 
     static func dismantleNSView(_ nsView: LookupWebBody, coordinator: Coordinator) {
         nsView.tearDown()
+    }
+}
+
+/// 延迟出现(加载提示用):在 `delay` 内内容就被换掉,就一直不显示。
+private struct DelayedAppearance: ViewModifier {
+    let delay: TimeInterval
+    @State private var visible = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(visible ? 1 : 0)
+            .task {
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: 0.12)) { visible = true }
+            }
     }
 }

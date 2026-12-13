@@ -71,8 +71,9 @@ final class LookupToolStripView: NSView {
 
         pillButtons.removeAll()
         var views: [NSView] = []
-        for item in items {
+        for (index, item) in items.enumerated() {
             let btn = makePillButton(item: item, active: item.id == activeToolID)
+            btn.toolTip = index < 9 ? "\(item.title)（⌘\(index + 1)）" : item.title
             pillButtons[item.id] = btn
             views.append(btn)
         }
@@ -217,8 +218,11 @@ final class LookupCardView: NSView {
     /// 浮窗级控件(钉住、关闭),只放在最上面那张卡。
     var windowControls: [NSView] = [] { didSet { refreshAccessories() } }
 
+    /// 结果还没到(加载中 / 出错)时收起复制、替换等按钮:没有东西可复制,不摆空按钮。
+    var accessoriesHidden = false { didSet { if oldValue != accessoriesHidden { refreshAccessories() } } }
+
     private func refreshAccessories() {
-        titleBar.setAccessories(accessories + windowControls)
+        titleBar.setAccessories((accessoriesHidden ? [] : accessories) + windowControls)
     }
 
     init(id: LookupCardID, title: String, symbol: String, body: NSView) {
@@ -283,6 +287,14 @@ final class LookupCardTitleBar: NSView {
     private var title: String
     private var mouseDownEvent: NSEvent?
     private var didDrag = false
+
+    /// 只有一张卡时为 false:不显示折叠箭头,单击 / 双击不折叠(拖动照常)。
+    var isCollapsible = true {
+        didSet {
+            chevron.isHidden = !isCollapsible
+            setAccessibilityRole(isCollapsible ? .button : .group)
+        }
+    }
 
     init(title: String, symbol: String) {
         self.title = title
@@ -400,7 +412,7 @@ final class LookupCardTitleBar: NSView {
 
     override func mouseUp(with event: NSEvent) {
         defer { mouseDownEvent = nil }
-        guard !didDrag else { return }
+        guard !didDrag, isCollapsible else { return }
         // 单击立刻折叠/展开;双击的第二下再「填满」(结果与第一下无关,无需延迟判定)
         if event.clickCount >= 2 {
             onDoubleClick?()
@@ -410,6 +422,7 @@ final class LookupCardTitleBar: NSView {
     }
 
     override func accessibilityPerformPress() -> Bool {
+        guard isCollapsible else { return false }
         onClick?()
         return true
     }
@@ -468,6 +481,9 @@ final class LookupTextBody: NSView {
     private let actionButton: NSButton
     private static let inset = NSSize(width: 12, height: 8)
     static let font = NSFont.systemFont(ofSize: 15)
+    /// 结果在这段时间内到达就直接出字,不闪一下「正在…」(本机翻译 / 近端接口常在 100ms 内)。
+    static let loadingIndicatorDelay: TimeInterval = 0.25
+    private var loadingToken = 0
 
     override init(frame: NSRect) {
         actionButton = NSButton(title: "", target: nil, action: nil)
@@ -524,13 +540,20 @@ final class LookupTextBody: NSView {
 
     func setState(_ newState: State) {
         state = newState
+        loadingToken &+= 1
         switch newState {
         case .loading(let message):
             scrollView.isHidden = true
-            spinner.startAnimation(nil)
             statusLabel.stringValue = message
-            statusLabel.isHidden = false
+            statusLabel.isHidden = true
             actionButton.isHidden = true
+            // 先留一行空位,过一小会儿还没结果才出转圈和提示
+            let token = loadingToken
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.loadingIndicatorDelay) { [weak self] in
+                guard let self, self.loadingToken == token, case .loading = self.state else { return }
+                self.spinner.startAnimation(nil)
+                self.statusLabel.isHidden = false
+            }
         case .text(let value):
             spinner.stopAnimation(nil)
             statusLabel.isHidden = true
@@ -556,7 +579,8 @@ final class LookupTextBody: NSView {
         case .text(let value):
             return Self.textHeight(value, width: width)
         case .loading:
-            return 40
+            // 与一行结果同高:短结果到达时窗口不跳
+            return Self.oneLineHeight
         case .message(let message, let actionTitle):
             let labelWidth = max(40, width - Self.inset.width * 2)
             let rect = (message as NSString).boundingRect(
@@ -566,6 +590,8 @@ final class LookupTextBody: NSView {
             return ceil(rect.height) + Self.inset.height * 2 + (actionTitle == nil ? 0 : 30)
         }
     }
+
+    static let oneLineHeight: CGFloat = textHeight("Ag", width: 400)
 
     static func textHeight(_ text: String, width: CGFloat) -> CGFloat {
         let storage = NSTextStorage(string: text, attributes: [.font: font])
@@ -584,9 +610,10 @@ final class LookupTextBody: NSView {
         scrollView.frame = bounds
         textView.frame.size.width = scrollView.contentSize.width
         let inset = Self.inset
-        spinner.frame = NSRect(x: inset.width, y: 12, width: 16, height: 16)
+        let lineMidY = Self.oneLineHeight / 2
+        spinner.frame = NSRect(x: inset.width, y: lineMidY - 8, width: 16, height: 16)
         if case .loading = state {
-            statusLabel.frame = NSRect(x: inset.width + 24, y: 12, width: bounds.width - inset.width * 2 - 24, height: 18)
+            statusLabel.frame = NSRect(x: inset.width + 24, y: lineMidY - 9, width: bounds.width - inset.width * 2 - 24, height: 18)
         } else {
             let labelHeight = max(18, bounds.height - inset.height * 2 - (actionButton.isHidden ? 0 : 30))
             statusLabel.frame = NSRect(x: inset.width, y: inset.height, width: bounds.width - inset.width * 2,
@@ -744,6 +771,15 @@ final class LookupWebBody: NSView, WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         installIsolation(in: webView)
+        // 人机验证 / 登录 / consent 页上没有回答可隔离:马上露出来让用户处理,不干等超时
+        if isolateAnswer, !Self.isAnswerPage(webView.url) { reveal(isolated: false) }
+    }
+
+    /// 能隔离出回答的页面 = google.com/search(非 /sorry)。
+    static func isAnswerPage(_ url: URL?) -> Bool {
+        guard let url, let host = url.host?.lowercased() else { return true } // about:blank 等过渡页不算
+        guard url.scheme?.hasPrefix("http") == true else { return true }
+        return (host == "www.google.com" || host == "google.com") && url.path == "/search"
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

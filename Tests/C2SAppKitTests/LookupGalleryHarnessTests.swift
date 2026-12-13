@@ -39,6 +39,7 @@ final class LookupGalleryHarnessTests: XCTestCase {
         settings.transportOverride = transport
         controller = SelectionLookupController(settings: settings)
         controller.panelController.closesOnOutsideClick = false
+        controller.onOpenSettings = {}
     }
 
     override func tearDownWithError() throws {

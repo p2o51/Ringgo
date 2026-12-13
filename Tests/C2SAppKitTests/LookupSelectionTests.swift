@@ -203,6 +203,11 @@ final class LookupPanelTests: XCTestCase {
         XCTAssertNil(LookupPanel.command(for: key("p", keyCode: 35, flags: [])))
         XCTAssertEqual(LookupPanel.command(for: key("c", keyCode: 8, flags: [.command, .capsLock])), .copy,
                        "大写锁定不影响")
+        XCTAssertEqual(LookupPanel.command(for: key("\r", keyCode: 36, flags: .command)), .replace)
+        XCTAssertNil(LookupPanel.command(for: key("\r", keyCode: 36, flags: [])), "单按回车不替换")
+        XCTAssertEqual(LookupPanel.command(for: key("1", keyCode: 18, flags: .command)), .tool(0))
+        XCTAssertEqual(LookupPanel.command(for: key("&", keyCode: 18, flags: .command)), .tool(0), "按键位,法语布局也行")
+        XCTAssertEqual(LookupPanel.command(for: key("9", keyCode: 25, flags: .command)), .tool(8))
     }
 
     func testPlacementNearMouseStaysOnScreen() {
@@ -280,5 +285,17 @@ final class SelectionTranslateSettingsTests: XCTestCase {
         XCTAssertEqual(store.secret(for: "unit"), "value-2")
         XCTAssertTrue(store.setSecret("", for: "unit"), "空串 = 删除")
         XCTAssertNil(store.secret(for: "unit"))
+    }
+}
+
+final class LookupCardLayoutSoloTests: XCTestCase {
+    func testSoloShortCardMayGrowToBaseHeight() {
+        let metrics = LookupCardLayout.Metrics()
+        var layout = LookupCardLayout(cards: [.init(id: .translation, sizing: .fitContent)], baseHeight: 600)
+        layout.setContentHeight(2000, for: .translation)
+        XCTAssertEqual(layout.windowHeight, 600, "独占窗口的长译文用满基准高度,不封顶半高")
+        XCTAssertEqual(layout.heights[0], 600 - metrics.padding * 2)
+        layout.setContentHeight(40, for: .translation)
+        XCTAssertEqual(layout.windowHeight, metrics.padding * 2 + metrics.titleHeight + 40, "短译文贴合内容")
     }
 }
