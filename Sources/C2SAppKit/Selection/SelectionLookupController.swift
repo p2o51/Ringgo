@@ -371,7 +371,11 @@ public final class SelectionLookupController {
         return settings.engine
     }
 
+    /// 测试注入(截图工具):替换翻译引擎。nil = 按设置组装。
+    var engineOverride: ((TranslationEngineKind) -> TranslationEngine?)?
+
     private func makeEngine(_ kind: TranslationEngineKind) -> TranslationEngine? {
+        if let engineOverride { return engineOverride(kind) }
         if #available(macOS 15.0, *) {
             return settings.makeTextEngine(kind: kind, appleBridge: appleBridge)
         }

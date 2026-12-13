@@ -165,6 +165,8 @@ public final class QuickAccessTray: ObservableObject {
     }
     /// v2(2026-07-17 用户拍板):悬停中的卡片升到最上层——被压住的图也点得到。
     @Published var hoveredCardID: UUID?
+    /// 截图工具用:这张卡出现时直接按「悬停中」渲染(真实鼠标不可控)。
+    var previewHoverID: UUID?
 
     static let visibleStackCount = 5
     /// 完整编码图累计常驻上限；超限时保留托盘项与缩略图，只把较旧原图溢写磁盘。
@@ -857,6 +859,7 @@ private struct TrayCardView: View {
         }
         .animation(motionReduced ? nil : .easeOut(duration: 0.16), value: hovering)
         .frame(width: Self.size.width, height: Self.size.height)
+        .onAppear { if tray.previewHoverID == item.id { hovering = true } }
         .onHover { isHovering in
             hovering = isHovering
             // 升顶信号(v2):进 = 记我;出 = 只清自己(别把别张刚设的清掉)
