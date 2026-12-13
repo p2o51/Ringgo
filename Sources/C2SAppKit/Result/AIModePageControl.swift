@@ -404,8 +404,28 @@ public final class ResultVoiceInput {
     /// 说完(麦克风关了)后等页面提交的时间。
     static let submitGrace: TimeInterval = 4
 
+    /// 看不见的桌面版落地页(`startHidden`);nil = 直接操作传进来的 WebView。
+    private var capture: VoiceCapturePage?
+    private var listenPoll: Task<Void, Never>?
+
     private init(webView: WKWebView) {
         self.webView = webView
+    }
+
+    /// 在看不见的桌面版 AI 模式页上开始一次语音提问(结果面板用 iPhone UA,那里没有麦克风按钮)。
+    /// 识别出的问题以 `.submitted(问题)` 交给调用方,由调用方带上下文去问;面板页面不动。
+    @discardableResult
+    public static func startHidden(host: NSView, onStateChange: ((State) -> Void)? = nil) -> ResultVoiceInput {
+        let page = VoiceCapturePage(host: host)
+        let session = ResultVoiceInput(webView: page.webView)
+        session.capture = page
+        session.onStateChange = onStateChange
+        page.onQuery = { [weak session] query in
+            guard let session, session.state == .preparing || session.state == .listening else { return }
+            session.finish(.submitted(query))
+        }
+        session.begin(loadIfNeeded: true)
+        return session
     }
 
     /// 在 `webView` 里开始一次语音提问。`loadIfNeeded = false`:调用方已在加载落地页,只等它就绪。
@@ -424,6 +444,10 @@ public final class ResultVoiceInput {
         timeout?.cancel()
         captureObservation = nil
         urlObservation = nil
+        listenPoll?.cancel()
+        listenPoll = nil
+        capture?.tearDown()
+        capture = nil
         if state == .preparing || state == .listening { state = .idle }
     }
 
@@ -451,7 +475,8 @@ public final class ResultVoiceInput {
                 self.finish(.failed(.micButtonNotFound))
                 return
             }
-            self.armTimeout(Self.micStartTimeout) { [weak self] in
+            if self.capture != nil { self.pollListening(webView) }
+            self.armTimeout(self.capture != nil ? Self.micStartTimeout + 8 : Self.micStartTimeout) { [weak self] in
                 guard let self, self.state == .preparing else { return }
                 self.finish(.failed(.micUnavailable))
             }
@@ -494,6 +519,27 @@ public final class ResultVoiceInput {
         finish(.submitted(query))
     }
 
+    /// 网页语音识别不一定反映在 `microphoneCaptureState` 上:输入框里出现识别中的文字也算在听。
+    private func pollListening(_ webView: WKWebView) {
+        listenPoll = Task { @MainActor [weak self, weak webView] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                guard let self, let webView, self.state == .preparing || self.state == .listening else { return }
+                let text = await withCheckedContinuation { continuation in
+                    webView.evaluateJavaScript("(function(){var t=Array.prototype.slice.call(document.querySelectorAll('textarea')).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0;})[0];return t?t.value:'';})()") { result, _ in
+                        continuation.resume(returning: (result as? String) ?? "")
+                    }
+                }
+                if !text.isEmpty, self.state == .preparing {
+                    voiceLog.notice("voice hearing (composer has text)")
+                    self.timeout?.cancel()
+                    self.heardSomething = true
+                    self.state = .listening
+                }
+            }
+        }
+    }
+
     private func armTimeout(_ seconds: TimeInterval, _ action: @escaping @MainActor () -> Void) {
         timeout?.cancel()
         let work = DispatchWorkItem { MainActor.assumeIsolated { action() } }
@@ -503,6 +549,12 @@ public final class ResultVoiceInput {
 
     private func finish(_ final: State) {
         voiceLog.notice("voice finish → \(String(describing: final), privacy: .public)")
+        listenPoll?.cancel()
+        listenPoll = nil
+        if let page = capture {
+            capture = nil
+            DispatchQueue.main.async { page.tearDown() }
+        }
         timeout?.cancel()
         captureObservation = nil
         urlObservation = nil

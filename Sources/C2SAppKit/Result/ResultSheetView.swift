@@ -73,24 +73,27 @@ public final class ResultSheetModel: ObservableObject {
         }
     }
 
-    /// 用 AI 模式页面自己的麦克风提问。面板里已有网页 → 就地打开 AI 模式落地页并点麦克风;
-    /// 面板还没显示网页 → 先显示落地页,WebView 就绪后自动开始。
+    /// 用 AI 模式页面自己的麦克风提问:在看不见的桌面版落地页上点麦克风(见 `VoiceCapturePage`),
+    /// 识别出的问题交给调用方去问。
     /// 状态经 `voiceState` / `onVoiceStateChange` 发布;提交后药丸里会显示识别出的问题。
     public func startVoiceInput() {
         stopVoiceInput()
-        if let webView = webHandle.webView {
-            // 面板里已有网页:就地换成落地页(会话自己加载并等输入框就绪)
-            beginVoice(in: webView, loadIfNeeded: true)
+        // 面板是 iPhone UA,手机版 AI 模式页没有麦克风:在看不见的桌面版页面上听,
+        // 识别出的问题经 `.submitted` 交给调用方带上下文去问(面板当前页面不动)。
+        guard let host = webHandle.webView?.superview ?? Self.visibleHostView() else {
+            setVoiceState(.failed(.pageNotReady))
             return
         }
-        voicePending = true
-        setVoiceState(.preparing)
-        detailURL = nil
-        modeChip = nil
-        queryImage = nil
-        query = nil
-        loadToken += 1
-        content = .web(AIModePage.landingURL())
+        voiceSession = ResultVoiceInput.startHidden(host: host) { [weak self] state in
+            self?.setVoiceState(state)
+        }
+        setVoiceState(voiceSession?.state ?? .idle)
+    }
+
+    /// 当前可见窗口的内容视图(圈选覆盖层 / 编辑器),给看不见的语音页面落脚。
+    private static func visibleHostView() -> NSView? {
+        if let view = NSApp.keyWindow?.contentView { return view }
+        return NSApp.windows.first { $0.isVisible && $0.contentView != nil }?.contentView
     }
 
     /// 结束语音会话(不影响页面里已经开始的提问)。
