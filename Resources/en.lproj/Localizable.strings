@@ -471,6 +471,8 @@
 /* F24 mini-toolbar button: turn current selection into a full screenshot product (clipboard+tray+save), overlay stays */
 "minitoolbar.shoot" = "Capture";
 "minitoolbar.shoot_help" = "Open in annotation editor";
+/* tooltip format for mini toolbar action button with 1-9 shortcut */
+"minitoolbar.shortcut_help_fmt" = "%@ (Press %d)";
 /* a11y label for edit submit button */
 "minitoolbar.submit_edit_a11y" = "Submit edit instruction";
 /* chip: switch selection type text→image */
@@ -590,8 +592,12 @@
 "result.page_not_loaded" = "Page hasn’t loaded yet";
 /* contextual AI Mode ask bar placeholder for image selection */
 "selection_ask.placeholder_image" = "Ask about this image…";
+/* SelectionAskBar placeholder in command mode for image selection */
+"selection_ask.placeholder_image_cmd" = "Ask about image (Tab)…";
 /* contextual AI Mode ask bar placeholder for text selection */
 "selection_ask.placeholder_text" = "Ask about this text…";
+/* SelectionAskBar placeholder in command mode for text selection */
+"selection_ask.placeholder_text_cmd" = "Ask about text (Tab)…";
 /* contextual AI Mode ask bar submit accessibility label */
 "selection_ask.submit_a11y" = "Send Question";
 "selection_ask.submit_help" = "Send question (⏎)";
@@ -817,10 +823,10 @@
 "settings.tools.add_custom" = "New Custom Tool…";
 /* Tools built-in badge */
 "settings.tools.builtin_badge" = "Built-in";
-/* tools image caption */
-"settings.tools.caption_image" = "Available for image selections and in the annotation editor.";
-/* tools text caption */
-"settings.tools.caption_text" = "Available for text selections. Supports {selection} and {target_language}.";
+/* Tools settings caption for image tools */
+"settings.tools.caption_image" = "Press 1–9 after selecting an image to run these tools, or Space for voice. Also available in the annotation editor.";
+/* Tools settings caption for text tools */
+"settings.tools.caption_text" = "Press 1–9 after selecting text to run these tools, or Space for voice. Templates support {selection} and {target_language}.";
 /* Tools delete menu item */
 "settings.tools.delete" = "Delete";
 /* Tools duplicate menu item */
@@ -974,6 +980,8 @@
 "tray.save" = "Save";
 "voice.ask_a11y" = "Voice input";
 "voice.ask_help" = "Voice input (AI Mode)";
+/* tooltip for mic button in SelectionAskBar when Space shortcut is active */
+"voice.ask_space_help" = "Voice ask (Space, AI Mode)";
 /* voice input failure */
 "voice.err.button" = "Couldn't find the microphone button on the AI Mode page.";
 /* voice input failure */
@@ -982,6 +990,8 @@
 "voice.err.page" = "AI Mode didn't open. Try again in a moment.";
 "voice.listening_help" = "Listening… (click to stop)";
 "voice.preparing_help" = "Opening voice input (click to cancel)";
+/* compact Space keycap hint beside mic button in selection command mode */
+"voice.space_badge" = "Space";
 /* button */
 "welcome.back" = "Back";
 /* button */

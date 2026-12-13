@@ -471,6 +471,8 @@
 /* F24 mini-toolbar button: turn current selection into a full screenshot product (clipboard+tray+save), overlay stays */
 "minitoolbar.shoot" = "撮影";
 "minitoolbar.shoot_help" = "注釈エディタで開く";
+/* tooltip format for mini toolbar action button with 1-9 shortcut */
+"minitoolbar.shortcut_help_fmt" = "%@（%d キー）";
 /* a11y label for edit submit button */
 "minitoolbar.submit_edit_a11y" = "編集内容を送信";
 /* chip: switch selection type text→image */
@@ -590,8 +592,12 @@
 "result.page_not_loaded" = "ページがまだ読み込まれていません";
 /* contextual AI Mode ask bar placeholder for image selection */
 "selection_ask.placeholder_image" = "この画像について質問…";
+/* SelectionAskBar placeholder in command mode for image selection */
+"selection_ask.placeholder_image_cmd" = "この画像について質問（Tab）…";
 /* contextual AI Mode ask bar placeholder for text selection */
 "selection_ask.placeholder_text" = "この文章について質問…";
+/* SelectionAskBar placeholder in command mode for text selection */
+"selection_ask.placeholder_text_cmd" = "この文字について質問（Tab）…";
 /* contextual AI Mode ask bar submit accessibility label */
 "selection_ask.submit_a11y" = "質問を送信";
 "selection_ask.submit_help" = "質問を送信（⏎）";
@@ -817,10 +823,10 @@
 "settings.tools.add_custom" = "カスタムツールを作成…";
 /* Tools built-in badge */
 "settings.tools.builtin_badge" = "組み込み";
-/* tools image caption */
-"settings.tools.caption_image" = "画像の選択時や注釈エディタで使えます。";
-/* tools text caption */
-"settings.tools.caption_text" = "テキスト選択時に使えます。{selection}（選択文字）と {target_language}（翻訳先言語）に対応。";
+/* Tools settings caption for image tools */
+"settings.tools.caption_image" = "画像選択後に 1–9 キーで直接実行、Space で音声質問できます。注釈エディタでも使えます。";
+/* Tools settings caption for text tools */
+"settings.tools.caption_text" = "テキスト選択後に 1–9 キーで直接実行、Space で音声質問できます。{selection} と {target_language} が使えます。";
 /* Tools delete menu item */
 "settings.tools.delete" = "削除";
 /* Tools duplicate menu item */
@@ -974,6 +980,8 @@
 "tray.save" = "保存";
 "voice.ask_a11y" = "音声で質問";
 "voice.ask_help" = "音声で質問（AI Mode）";
+/* tooltip for mic button in SelectionAskBar when Space shortcut is active */
+"voice.ask_space_help" = "音声で質問（Space、AI Mode）";
 /* voice input failure */
 "voice.err.button" = "AI モードのページにマイクボタンが見つかりません。";
 /* voice input failure */
@@ -982,6 +990,8 @@
 "voice.err.page" = "AI モードを開けませんでした。少し待ってからもう一度お試しください。";
 "voice.listening_help" = "聞き取り中…（クリックで停止）";
 "voice.preparing_help" = "音声入力を準備中（クリックでキャンセル）";
+/* compact Space keycap hint beside mic button in selection command mode */
+"voice.space_badge" = "Space";
 /* button */
 "welcome.back" = "戻る";
 /* button */

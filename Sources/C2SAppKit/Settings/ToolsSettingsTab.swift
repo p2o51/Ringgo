@@ -14,7 +14,14 @@ struct ToolsSettingsTab: View {
         lookupSettings.makeLLMEngine() != nil
     }
 
+    private var shortcutIndexByID: [String: Int] {
+        Dictionary(
+            uniqueKeysWithValues: tools.tools(for: selectedTarget).prefix(9).enumerated().map { ($0.element.id, $0.offset + 1) }
+        )
+    }
+
     var body: some View {
+        let shortcuts = shortcutIndexByID
         Form {
             Section {
                 Picker(L10n.t("settings.tools.kind_label", "类型"), selection: $selectedTarget) {
@@ -24,8 +31,8 @@ struct ToolsSettingsTab: View {
                 .pickerStyle(.segmented)
 
                 Text(selectedTarget == .text
-                     ? L10n.t("settings.tools.caption_text", "选中文字后可用。支持 {selection}（选中文字）和 {target_language}（目标语言）。")
-                     : L10n.t("settings.tools.caption_image", "选中图片或在标注编辑器中可用。"))
+                     ? L10n.t("settings.tools.caption_text", "选中文字后按数字键 1–9 可直达下列工具，按空格语音提问。模板支持 {selection} 和 {target_language}。")
+                     : L10n.t("settings.tools.caption_image", "圈选图片后按数字键 1–9 可直达下列工具，按空格语音提问，也在标注编辑器中可用。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -35,6 +42,7 @@ struct ToolsSettingsTab: View {
                 ForEach(tools.builtInTools(for: selectedTarget)) { tool in
                     ToolRowView(
                         tool: tool,
+                        shortcutNumber: shortcuts[tool.id],
                         usesCustomLLM: tool.target == .text && tool.outputStyle == .oneShot && hasCustomLLM,
                         onSelectModel: { tools.setModel($0, for: tool.id) },
                         onTogglePinned: { tools.setPinned($0, for: tool.id) },
@@ -60,6 +68,7 @@ struct ToolsSettingsTab: View {
                     ForEach(customList) { tool in
                         ToolRowView(
                             tool: tool,
+                            shortcutNumber: shortcuts[tool.id],
                             usesCustomLLM: tool.target == .text && tool.outputStyle == .oneShot && hasCustomLLM,
                             onSelectModel: { tools.setModel($0, for: tool.id) },
                             onTogglePinned: { tools.setPinned($0, for: tool.id) },
@@ -113,6 +122,7 @@ struct ToolsSettingsTab: View {
 
 private struct ToolRowView: View {
     let tool: ToolDefinition
+    let shortcutNumber: Int?
     let usesCustomLLM: Bool
     let onSelectModel: (AIModeModel) -> Void
     let onTogglePinned: (Bool) -> Void
@@ -140,6 +150,14 @@ private struct ToolRowView: View {
                 HStack(spacing: 6) {
                     Text(tool.name)
                         .font(.system(size: 13, weight: .medium))
+                    if let shortcutNumber {
+                        Text("\(shortcutNumber)")
+                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.secondary)
+                            .frame(minWidth: 16, minHeight: 16)
+                            .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                            .help(L10n.f("minitoolbar.shortcut_help_fmt", "%@（按 %d）", tool.name, shortcutNumber))
+                    }
                     if tool.isBuiltIn {
                         Text(L10n.t("settings.tools.builtin_badge", "内置"))
                             .font(.system(size: 10, weight: .medium))

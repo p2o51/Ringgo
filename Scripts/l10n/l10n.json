@@ -1468,6 +1468,12 @@
       "en": "Open in annotation editor",
       "ja": "注釈エディタで開く"
     },
+    "minitoolbar.shortcut_help_fmt": {
+      "zh-Hans": "%@（按 %d）",
+      "en": "%@ (Press %d)",
+      "ja": "%@（%d キー）",
+      "ctx": "tooltip format for mini toolbar action button with 1-9 shortcut"
+    },
     "minitoolbar.submit_edit_a11y": {
       "zh-Hans": "提交编辑指令",
       "en": "Submit edit instruction",
@@ -1839,11 +1845,23 @@
       "ja": "この画像について質問…",
       "ctx": "contextual AI Mode ask bar placeholder for image selection"
     },
+    "selection_ask.placeholder_image_cmd": {
+      "zh-Hans": "对这张图提问（Tab 聚焦）…",
+      "en": "Ask about image (Tab)…",
+      "ja": "この画像について質問（Tab）…",
+      "ctx": "SelectionAskBar placeholder in command mode for image selection"
+    },
     "selection_ask.placeholder_text": {
       "zh-Hans": "对这段文字提问…",
       "en": "Ask about this text…",
       "ja": "この文章について質問…",
       "ctx": "contextual AI Mode ask bar placeholder for text selection"
+    },
+    "selection_ask.placeholder_text_cmd": {
+      "zh-Hans": "对这段文字提问（Tab 聚焦）…",
+      "en": "Ask about text (Tab)…",
+      "ja": "この文字について質問（Tab）…",
+      "ctx": "SelectionAskBar placeholder in command mode for text selection"
     },
     "selection_ask.submit_a11y": {
       "zh-Hans": "发送提问",
@@ -2543,16 +2561,16 @@
       "ctx": "Tools built-in badge"
     },
     "settings.tools.caption_image": {
-      "zh-Hans": "选中图片或在标注编辑器中可用。",
-      "en": "Available for image selections and in the annotation editor.",
-      "ja": "画像の選択時や注釈エディタで使えます。",
-      "ctx": "tools image caption"
+      "zh-Hans": "圈选图片后按数字键 1–9 可直达下列工具，按空格语音提问，也在标注编辑器中可用。",
+      "en": "Press 1–9 after selecting an image to run these tools, or Space for voice. Also available in the annotation editor.",
+      "ja": "画像選択後に 1–9 キーで直接実行、Space で音声質問できます。注釈エディタでも使えます。",
+      "ctx": "Tools settings caption for image tools"
     },
     "settings.tools.caption_text": {
-      "zh-Hans": "选中文字后可用。支持 {selection}（选中文字）和 {target_language}（目标语言）。",
-      "en": "Available for text selections. Supports {selection} and {target_language}.",
-      "ja": "テキスト選択時に使えます。{selection}（選択文字）と {target_language}（翻訳先言語）に対応。",
-      "ctx": "tools text caption"
+      "zh-Hans": "选中文字后按数字键 1–9 可直达下列工具，按空格语音提问。模板支持 {selection} 和 {target_language}。",
+      "en": "Press 1–9 after selecting text to run these tools, or Space for voice. Templates support {selection} and {target_language}.",
+      "ja": "テキスト選択後に 1–9 キーで直接実行、Space で音声質問できます。{selection} と {target_language} が使えます。",
+      "ctx": "Tools settings caption for text tools"
     },
     "settings.tools.delete": {
       "zh-Hans": "删除",
@@ -3043,6 +3061,12 @@
       "en": "Voice input (AI Mode)",
       "ja": "音声で質問（AI Mode）"
     },
+    "voice.ask_space_help": {
+      "zh-Hans": "语音提问（按空格开始，AI Mode）",
+      "en": "Voice ask (Space, AI Mode)",
+      "ja": "音声で質問（Space、AI Mode）",
+      "ctx": "tooltip for mic button in SelectionAskBar when Space shortcut is active"
+    },
     "voice.err.button": {
       "zh-Hans": "没找到 AI 模式页面上的麦克风按钮。",
       "en": "Couldn't find the microphone button on the AI Mode page.",
@@ -3070,6 +3094,12 @@
       "zh-Hans": "正在打开语音输入（点按取消）",
       "en": "Opening voice input (click to cancel)",
       "ja": "音声入力を準備中（クリックでキャンセル）"
+    },
+    "voice.space_badge": {
+      "zh-Hans": "空格",
+      "en": "Space",
+      "ja": "Space",
+      "ctx": "compact Space keycap hint beside mic button in selection command mode"
     },
     "welcome.back": {
       "zh-Hans": "返回",

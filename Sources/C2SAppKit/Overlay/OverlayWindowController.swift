@@ -29,6 +29,10 @@ final class OverlayToolbarState: ObservableObject {
     @Published var targetCode: String = ""
     /// 图片选区「编辑」内联输入展开中（提到状态层供 Esc 分层收起，避免一次 Esc 直接关掉整张覆盖层）。
     @Published var imageEditExpanded = false
+    /// 贴身提问框是否处于键盘焦点（打字态）：命令态下为 false，空格与 1–9 直达语音和预设工具。
+    @Published var askFieldFocused = false
+    /// 贴身提问框底层原生 NSTextField 弱引用，供键盘事件监听器同步切换焦点以保留中文/日文输入法首键。
+    weak var askTextField: NSTextField?
     /// 顶部轻提示（⌘C 复制确认、语音报错、AI Mode 模型降级提示）。
     @Published var toast: OverlayToast?
     private var toastTask: Task<Void, Never>?
@@ -63,6 +67,8 @@ final class OverlayToolbarState: ObservableObject {
         toastTask = nil
         toast = nil
         imageEditExpanded = false
+        askFieldFocused = false
+        askTextField = nil
     }
 }
 
@@ -149,6 +155,7 @@ public final class OverlayWindowController {
     private let shotViewModel = ShotSelectionViewModel()
     private var keyMonitor: Any?
     private var callbacks = Callbacks()
+    private var toolsStore: ToolsStore?
     private var context: DisplayContext?
     private var reduceEffects = false
     private let toolbarState = OverlayToolbarState()
@@ -236,6 +243,7 @@ public final class OverlayWindowController {
                         onSetDefaultTranslationTarget: @escaping (String) -> Void = { _ in }) {
         self.mode = .search
         self.callbacks = callbacks
+        self.toolsStore = tools
         self.context = capture.context
         self.reduceEffects = reduceEffects
         self.toolbarState.defaultTargetCode = translationTargetCode
@@ -313,7 +321,10 @@ public final class OverlayWindowController {
                                    onSubmitImageEdit: callbacks.onSubmitImageEdit,
                                    onCustomTool: callbacks.onCustomTool,
                                    onShootSelection: callbacks.onShootSelection,
-                                   onRightClickCanvas: rightClickAction)
+                                   onRightClickCanvas: rightClickAction,
+                                   onReturnToCommandFocus: { [weak self] in
+                                       self?.resignTextFocusIfNeeded()
+                                   })
         mountAndShow(root: AnyView(root), screenFrame: capture.context.screenFrame)
     }
 
@@ -446,6 +457,7 @@ public final class OverlayWindowController {
         sheetModel.content = .hidden
         sheetModel.query = nil
         sheetModel.queryImage = nil
+        toolsStore = nil
         context = nil
 
         guard let window else { return }
@@ -497,7 +509,7 @@ public final class OverlayWindowController {
         reduceEffects || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
-    // MARK: - 键盘:ESC 取消、⌘C 复制选中文本(均吃掉事件防蜂鸣)
+    // MARK: - 键盘路由：Esc 分层、⌘C、空格语音、1–9 预设工具、Tab/回车聚焦与直接打字提问
 
     /// firstResponder 是否落在某个 WKWebView 内(沿 superview 链上溯)。
     /// WKWebView 聚焦时 window.firstResponder 是它内部的 WKContentView,
@@ -511,57 +523,111 @@ public final class OverlayWindowController {
         return false
     }
 
+    private func resignTextFocusIfNeeded() {
+        guard let window, let hostingView else { return }
+        if window.firstResponder !== hostingView {
+            window.makeFirstResponder(hostingView)
+        }
+        if toolbarState.askFieldFocused {
+            toolbarState.askFieldFocused = false
+        }
+    }
+
+    @discardableResult
+    private func focusAskBar() -> Bool {
+        guard let window, let field = toolbarState.askTextField else { return false }
+        let ok = window.makeFirstResponder(field)
+        if ok {
+            // 保留已有提问草稿：将光标落到末尾，避免默认全选把已打到一半的问题冲掉。
+            if let editor = field.currentEditor() as? NSTextView {
+                let end = (field.stringValue as NSString).length
+                editor.selectedRange = NSRange(location: end, length: 0)
+            }
+            if !toolbarState.askFieldFocused {
+                toolbarState.askFieldFocused = true
+            }
+        }
+        return ok
+    }
+
+    private func dispatchToolShortcut(index: Int) {
+        guard let kind = viewModel.miniToolbarKind,
+              let toolsStore else { return }
+        let targetKind: ToolTargetKind = (kind == .text) ? .text : .image
+        let ordered = toolsStore.tools(for: targetKind)
+        guard index >= 0, index < ordered.count else { return }
+        let tool = ordered[index]
+        Haptics.confirm()
+        switch kind {
+        case .text:
+            switch tool.id {
+            case ToolDefinition.builtInTextTranslateID:
+                callbacks.onToggleTranslateSelection()
+            case ToolDefinition.builtInTextVisualizeID:
+                callbacks.onToggleVisualizeSelection()
+            default:
+                callbacks.onCustomTool(tool)
+            }
+        case .image:
+            switch tool.id {
+            case ToolDefinition.builtInImageTranslateID:
+                callbacks.onTranslateImage()
+            case ToolDefinition.builtInImageVisualizeID:
+                callbacks.onVisualizeImage()
+            case ToolDefinition.builtInImageEditID:
+                toolbarState.imageEditExpanded = true
+            default:
+                callbacks.onCustomTool(tool)
+            }
+        }
+    }
+
     private func installKeyMonitor() {
         guard keyMonitor == nil else { return }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event -> NSEvent? in
             var consume = false
             MainActor.assumeIsolated {
                 guard let self, self.isPresenting else { return }
-                if event.keyCode == 53 { // ESC：分层退场（先收编辑输入框 / 停止语音 / 详情页，再退出覆盖层）
-                    if self.mode == .search {
-                        if self.toolbarState.imageEditExpanded {
-                            self.toolbarState.imageEditExpanded = false
-                            consume = true
-                            return
-                        }
-                        if self.sheetModel.voiceState == .preparing || self.sheetModel.voiceState == .listening {
-                            self.sheetModel.stopVoiceInput()
-                            consume = true
-                            return
-                        }
-                        if self.sheetModel.detailURL != nil {
-                            self.sheetModel.detailURL = nil
-                            consume = true
-                            return
-                        }
-                    }
+                if let eventWindow = event.window, let overlayWindow = self.window, eventWindow !== overlayWindow {
+                    return
+                }
+                let firstResponder = self.window?.firstResponder
+                let editor = firstResponder as? NSTextView
+                let keyContext = OverlayKeyContext(
+                    mode: self.mode,
+                    hasSelection: self.viewModel.miniToolbarKind != nil,
+                    imageEditExpanded: self.toolbarState.imageEditExpanded,
+                    voiceActive: self.sheetModel.voiceState == .preparing || self.sheetModel.voiceState == .listening,
+                    hasDetailURL: self.sheetModel.detailURL != nil,
+                    inTextEditor: editor != nil,
+                    editorHasMarkedText: editor?.hasMarkedText() == true,
+                    editorHasSelection: (editor?.selectedRange().length ?? 0) > 0,
+                    inWebView: Self.responderIsInWebView(firstResponder),
+                    canCopySelection: self.viewModel.selectedText != nil || self.viewModel.rectSelection != nil
+                )
+                let action = OverlayKeyRouter.route(input: OverlayKeyInput(event: event), context: keyContext)
+                switch action {
+                case .passthrough:
+                    return
+                case .consumeSilent:
+                    consume = true
+                case .collapseImageEdit:
+                    self.toolbarState.imageEditExpanded = false
+                    self.resignTextFocusIfNeeded()
+                    consume = true
+                case .stopVoice:
+                    self.sheetModel.stopVoiceInput()
+                    consume = true
+                case .closeDetail:
+                    self.sheetModel.detailURL = nil
+                    consume = true
+                case .dismiss:
                     self.callbacks.onDismiss()
                     consume = true
-                    return
-                }
-                // F20 截图模式:⏎(Return/小键盘 Enter)= 当前屏全屏快门;⌘C 不适用
-                if self.mode == .shot {
-                    if event.keyCode == 36 || event.keyCode == 76 {
-                        self.shotViewModel.fireFullScreen()
-                        consume = true
-                    }
-                    return
-                }
-                if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-                   event.charactersIgnoringModifiers?.lowercased() == "c" {
-                    // 输入框聚焦**且确有选中内容**才放行系统复制(用户在复制输入框文本)。
-                    // 只判聚焦不行:底部提问框呼出即聚焦、常驻 firstResponder,
-                    // 空选择也放行会把「复制选区文字」整个吞掉(⌘C 落进空输入框,毫无动静)。
-                    if let editor = self.window?.firstResponder as? NSTextView,
-                       editor.selectedRange().length > 0 {
-                        return
-                    }
-                    // 结果面板 WebView 聚焦 → ⌘C 归 WebView(复制网页/AI Mode 回答的选中文本)。
-                    // WebView 聚焦时 firstResponder 是它内部的 WKContentView(非 NSTextView),
-                    // 不放行会被下面的选区复制劫持 → 用户在结果里选中文字却复制不到。
-                    if Self.responderIsInWebView(self.window?.firstResponder) {
-                        return
-                    }
+                case .fireShotFullScreen:
+                    self.shotViewModel.fireFullScreen()
+                    consume = true
+                case .copySelection:
                     if let text = self.viewModel.selectedText {
                         let pasteboard = NSPasteboard.general
                         pasteboard.clearContents()
@@ -575,6 +641,22 @@ public final class OverlayWindowController {
                         self.toolbarState.showToast(L10n.t("overlay.copied_image", "已复制图片"))
                         consume = true
                     }
+                case .toggleVoice:
+                    Haptics.confirm()
+                    self.callbacks.onVoiceInputSelection()
+                    consume = true
+                case .triggerTool(let index):
+                    self.dispatchToolShortcut(index: index)
+                    consume = true
+                case .focusAskBar:
+                    if self.focusAskBar() {
+                        consume = true
+                    }
+                case .focusAskBarAndForward:
+                    // 同步切焦点到原生 NSTextField 后返回原事件（consume = false），
+                    // 由 AppKit 直接派发给刚就位的字段编辑器与系统输入法（不吞中/日文拼音首键）。
+                    _ = self.focusAskBar()
+                    consume = false
                 }
             }
             return consume ? nil : event

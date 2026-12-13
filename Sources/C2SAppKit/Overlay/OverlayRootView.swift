@@ -32,6 +32,8 @@ struct OverlayRootView: View {
     var onShootSelection: (CGRect) -> Void = { _ in }
     /// 画布右键 = 退出(同 Esc);nil = 设置里关掉了「右键退出」。
     var onRightClickCanvas: (() -> Void)? = nil
+    /// 用户开始画布圈选或刚完成选区时退回命令态焦点（确保空格语音 / 1–9 工具键立即可用）。
+    var onReturnToCommandFocus: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -84,6 +86,11 @@ struct OverlayRootView: View {
         .coordinateSpace(name: Self.coordinateSpaceName)
         .onChange(of: viewModel.rectSelection) { _, _ in
             toolbarState.imageEditExpanded = false // 换框/调框 = 新意图,编辑输入收起
+        }
+        .onChange(of: viewModel.miniToolbarKind) { _, newKind in
+            if newKind != nil {
+                onReturnToCommandFocus()
+            }
         }
     }
 
@@ -242,12 +249,17 @@ struct OverlayRootView: View {
             let targetKind: ToolTargetKind = (kind == .text) ? .text : .image
             let pinnedCustom = tools.pinnedCustomTools(for: targetKind)
             let overflowCustom = tools.overflowCustomTools(for: targetKind)
+            let orderedTools = tools.tools(for: targetKind)
+            let shortcutMap: [String: Int] = Dictionary(
+                uniqueKeysWithValues: orderedTools.prefix(9).enumerated().map { ($0.element.id, $0.offset + 1) }
+            )
             let showAskBar = !(kind == .image && toolbarState.imageEditExpanded)
             let toolbarSize = SelectionMiniToolbar.estimatedSize(
                 for: kind,
                 editExpanded: kind == .image && toolbarState.imageEditExpanded,
                 pinnedCustomTools: pinnedCustom,
-                hasOverflowMenu: !overflowCustom.isEmpty)
+                hasOverflowMenu: !overflowCustom.isEmpty,
+                shortcutIndexByToolID: shortcutMap)
             // 摆位按「工具条 + 贴身提问框 + 二维码卡片」整体尺寸算，同时避开已展开的结果面板
             let unitSize = combinedMiniToolbarSize(toolbar: toolbarSize,
                                                    showAskBar: showAskBar,
@@ -261,10 +273,12 @@ struct OverlayRootView: View {
 
             VStack(alignment: .trailing, spacing: 8) {
                 miniToolbarBar(kind: kind, bounds: bounds,
-                               pinnedCustom: pinnedCustom, overflowCustom: overflowCustom)
+                               pinnedCustom: pinnedCustom, overflowCustom: overflowCustom,
+                               shortcutMap: shortcutMap)
                 if showAskBar {
                     SelectionAskBar(
                         kind: kind,
+                        toolbarState: toolbarState,
                         voiceState: sheetModel.voiceState,
                         reduceEffects: motionReduced,
                         onSubmit: onAskAboutSelection,
@@ -308,8 +322,10 @@ struct OverlayRootView: View {
     @ViewBuilder private func miniToolbarBar(kind: MiniToolbarKind,
                                              bounds: CGRect,
                                              pinnedCustom: [ToolDefinition],
-                                             overflowCustom: [ToolDefinition]) -> some View {
+                                             overflowCustom: [ToolDefinition],
+                                             shortcutMap: [String: Int]) -> some View {
         let activeMode = sheetModel.modeChip?.mode
+        let showHints = !toolbarState.askFieldFocused
         switch kind {
         case .text:
             SelectionMiniToolbar(
@@ -320,6 +336,8 @@ struct OverlayRootView: View {
                 onVisualize: { onToggleVisualizeSelection() },
                 pinnedCustomTools: pinnedCustom,
                 overflowCustomTools: overflowCustom,
+                shortcutIndexByToolID: shortcutMap,
+                showShortcutHints: showHints,
                 onCustomTool: onCustomTool,
                 onShoot: { if let rect = viewModel.shotRect { onShootSelection(rect) } },
                 onSwitchToImage: { viewModel.switchSelectionToImage() })
@@ -335,6 +353,8 @@ struct OverlayRootView: View {
                 onEditSubmit: { onSubmitImageEdit($0) },
                 pinnedCustomTools: pinnedCustom,
                 overflowCustomTools: overflowCustom,
+                shortcutIndexByToolID: shortcutMap,
+                showShortcutHints: showHints,
                 onCustomTool: onCustomTool,
                 onShoot: { if let rect = viewModel.shotRect { onShootSelection(rect) } },
                 onSwitchToText: {
@@ -434,6 +454,9 @@ struct OverlayRootView: View {
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.coordinateSpaceName))
                     .onChanged { value in
+                        if toolbarState.askFieldFocused {
+                            onReturnToCommandFocus()
+                        }
                         viewModel.dragChanged(location: value.location, start: value.startLocation)
                     }
                     .onEnded { value in

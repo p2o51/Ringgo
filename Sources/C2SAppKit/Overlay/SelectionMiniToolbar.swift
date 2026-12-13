@@ -26,6 +26,10 @@ struct SelectionMiniToolbar: View {
     /// 用户自定义工具：前 2 个置顶展示在工具条上，其余收进「⋯」菜单。
     var pinnedCustomTools: [ToolDefinition] = []
     var overflowCustomTools: [ToolDefinition] = []
+    /// 工具 ID → 1–9 数字快捷键编号（与「设置 › 工具」顺序严格一致）。
+    var shortcutIndexByToolID: [String: Int] = [:]
+    /// 是否处于命令态（在贴身提问框打字时柔化键帽提示，避免误导）。
+    var showShortcutHints: Bool = true
     var onCustomTool: ((ToolDefinition) -> Void)?
 
     /// F24 📸:退出覆盖层并把选区送进截图标注编辑器（带右侧搜索/AI 面板）。nil = 不显示。
@@ -70,6 +74,8 @@ struct SelectionMiniToolbar: View {
         static let screenMargin: CGFloat = 8     // 屏幕边缘留白
         /// SF 图标估算宽(12pt medium 符号 ~14pt,留 1pt 余量)。
         static let iconWidth: CGFloat = 15
+        /// 数字快捷键微键帽宽（4pt 间距 + 16pt 键帽）。
+        static let shortcutBadgeWidth: CGFloat = 20
         /// 编辑内联输入框宽 / 提交按钮区宽(图标 16 + 左右 padding)。
         static let editFieldWidth: CGFloat = 210
         static let editSubmitWidth: CGFloat = 26
@@ -85,14 +91,16 @@ struct SelectionMiniToolbar: View {
         let font = NSFont.systemFont(ofSize: Metrics.fontSize, weight: .medium)
         return ceil((text as NSString).size(withAttributes: [.font: font]).width)
     }
-    private static func buttonWidth(_ title: String) -> CGFloat {
+    private static func buttonWidth(_ title: String, hasShortcut: Bool = false) -> CGFloat {
         Metrics.iconWidth + Metrics.iconTextSpacing + textWidth(title)
+            + (hasShortcut ? Metrics.shortcutBadgeWidth : 0)
             + Metrics.buttonPaddingH * 2
     }
-    private static let translateButtonWidth = buttonWidth(L10n.t("common.translate", "翻译"))
-    private static let visualizeButtonWidth = buttonWidth(L10n.t("common.visualize", "可视化"))
-    private static let editButtonWidth = buttonWidth(L10n.t("common.edit", "编辑"))
-    private static let shootButtonWidth = buttonWidth(L10n.t("minitoolbar.shoot", "截图"))
+    private static let translateButtonWidth = buttonWidth(L10n.t("common.translate", "翻译"), hasShortcut: true)
+    private static let visualizeButtonWidth = buttonWidth(L10n.t("common.visualize", "可视化"), hasShortcut: true)
+    private static let editButtonWidth = buttonWidth(L10n.t("common.edit", "编辑"), hasShortcut: true)
+    private static let editExpandedButtonWidth = buttonWidth(L10n.t("common.edit", "编辑"), hasShortcut: false)
+    private static let shootButtonWidth = buttonWidth(L10n.t("minitoolbar.shoot", "截图"), hasShortcut: false)
     private static let switchToImageChipWidth = Metrics.iconWidth + Metrics.iconTextSpacing
         + textWidth(L10n.t("minitoolbar.switch_to_image", "改选图片"))
         + Metrics.paddingH * 2 + Metrics.switchChipGap
@@ -135,6 +143,15 @@ struct SelectionMiniToolbar: View {
         .accessibilityLabel(L10n.t("minitoolbar.a11y", "选区工具条"))
     }
 
+    private struct TextBarItem: Identifiable {
+        let id: String
+        let icon: String
+        let title: String
+        let shortcut: Int?
+        let highlighted: Bool
+        let action: () -> Void
+    }
+
     private var visiblePinnedTools: [ToolDefinition] {
         Array(pinnedCustomTools.prefix(2))
     }
@@ -143,37 +160,65 @@ struct SelectionMiniToolbar: View {
         Array(pinnedCustomTools.dropFirst(2)) + overflowCustomTools
     }
 
+    /// 文字工具条按钮按「设置 › 工具」与 1–9 快捷键顺序升序排列，保证键帽从左到右单调递增（如 1 翻译、2 解释、3 总结、5 可视化）。
+    private var orderedTextBarItems: [TextBarItem] {
+        var items: [TextBarItem] = []
+        if let onTranslate {
+            let id = ToolDefinition.builtInTextTranslateID
+            items.append(TextBarItem(id: id,
+                                     icon: "translate",
+                                     title: L10n.t("common.translate", "翻译"),
+                                     shortcut: shortcutIndexByToolID[id],
+                                     highlighted: activeMode == .translate,
+                                     action: onTranslate))
+        }
+        if let onVisualize {
+            let id = ToolDefinition.builtInTextVisualizeID
+            items.append(TextBarItem(id: id,
+                                     icon: "chart.bar.xaxis",
+                                     title: L10n.t("common.visualize", "可视化"),
+                                     shortcut: shortcutIndexByToolID[id],
+                                     highlighted: activeMode == .visualize,
+                                     action: onVisualize))
+        }
+        if let onCustomTool {
+            for tool in visiblePinnedTools {
+                items.append(TextBarItem(id: tool.id,
+                                         icon: tool.icon,
+                                         title: tool.name,
+                                         shortcut: shortcutIndexByToolID[tool.id],
+                                         highlighted: activeMode == .custom(tool.id),
+                                         action: { onCustomTool(tool) }))
+            }
+        }
+        return items.sorted { lhs, rhs in
+            (lhs.shortcut ?? Int.max) < (rhs.shortcut ?? Int.max)
+        }
+    }
+
     private var actionCapsule: some View {
         // v4:严格分文字工具与图片工具；支持用户自定义 Prompt 芯片与「⋯」溢出菜单；复制统一走 ⌘C
         HStack(spacing: 0) {
             switch kind {
             case .text:
-                if let onTranslate {
-                    toolbarButton(icon: "translate", title: L10n.t("common.translate", "翻译"),
-                                  action: onTranslate, highlighted: activeMode == .translate)
+                let textItems = orderedTextBarItems
+                ForEach(Array(textItems.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { divider }
+                    toolbarButton(icon: item.icon,
+                                  title: item.title,
+                                  shortcutNumber: item.shortcut,
+                                  action: item.action,
+                                  highlighted: item.highlighted)
                 }
-                if onTranslate != nil, onVisualize != nil { divider }
-                if let onVisualize {
-                    toolbarButton(icon: "chart.bar.xaxis", title: L10n.t("common.visualize", "可视化"),
-                                  action: onVisualize, highlighted: activeMode == .visualize)
+                if let onCustomTool, !menuOverflowTools.isEmpty {
+                    if !textItems.isEmpty { divider }
+                    overflowToolsMenu(tools: menuOverflowTools, onPick: onCustomTool)
                 }
-                if let onCustomTool {
-                    ForEach(visiblePinnedTools) { tool in
-                        divider
-                        toolbarButton(icon: tool.icon, title: tool.name,
-                                      action: { onCustomTool(tool) },
-                                      highlighted: activeMode == .custom(tool.id))
-                    }
-                    if !menuOverflowTools.isEmpty {
-                        divider
-                        overflowToolsMenu(tools: menuOverflowTools, onPick: onCustomTool)
-                    }
-                }
-                if onShoot != nil { divider }
-                if let onShoot {
+                if onShoot != nil {
+                    if !textItems.isEmpty || (onCustomTool != nil && !menuOverflowTools.isEmpty) { divider }
                     toolbarButton(icon: "camera", title: L10n.t("minitoolbar.shoot", "截图"),
                                   help: L10n.t("minitoolbar.shoot_help", "在标注编辑器中打开"),
-                                  action: onShoot)
+                                  action: onShoot!)
                 }
             case .image:
                 if editExpanded.wrappedValue, onEditSubmit != nil {
@@ -188,18 +233,21 @@ struct SelectionMiniToolbar: View {
                     // 防补刀晚到把工具条翻成文字面、清掉 Lens 挂起/编辑草稿
                     if let onTranslate {
                         toolbarButton(icon: "translate", title: L10n.t("common.translate", "翻译"),
+                                      shortcutNumber: shortcutIndexByToolID[ToolDefinition.builtInImageTranslateID],
                                       action: supersedingSwitch(onTranslate),
                                       highlighted: activeMode == .translate)
                     }
                     if onTranslate != nil, onVisualize != nil { divider }
                     if let onVisualize {
                         toolbarButton(icon: "chart.bar.xaxis", title: L10n.t("common.visualize", "可视化"),
+                                      shortcutNumber: shortcutIndexByToolID[ToolDefinition.builtInImageVisualizeID],
                                       action: supersedingSwitch(onVisualize),
                                       highlighted: activeMode == .visualize)
                     }
                     if onVisualize != nil, onEditSubmit != nil { divider }
                     if onEditSubmit != nil {
                         toolbarButton(icon: "wand.and.stars", title: L10n.t("common.edit", "编辑"),
+                                      shortcutNumber: shortcutIndexByToolID[ToolDefinition.builtInImageEditID],
                                       action: supersedingSwitch { editExpanded.wrappedValue = true },
                                       highlighted: activeMode == .editImage)
                     }
@@ -207,6 +255,7 @@ struct SelectionMiniToolbar: View {
                         ForEach(visiblePinnedTools) { tool in
                             divider
                             toolbarButton(icon: tool.icon, title: tool.name,
+                                          shortcutNumber: shortcutIndexByToolID[tool.id],
                                           action: supersedingSwitch { onCustomTool(tool) },
                                           highlighted: activeMode == .custom(tool.id))
                         }
@@ -338,16 +387,26 @@ struct SelectionMiniToolbar: View {
 
     // MARK: - 子视图
 
-    /// 按钮 = SF 图标 + 小字,悬停淡底 + 按压微缩;平时中性前景色(克制),
+    /// 按钮 = SF 图标 + 小字 + 可选数字快捷键键帽,悬停淡底 + 按压微缩;平时中性前景色(克制),
     /// 模式进行中 = accent 前景 + semibold(按钮级高亮,见 body 注释)。
     private func toolbarButton(icon: String, title: String,
+                               shortcutNumber: Int? = nil,
                                help: String? = nil,
                                action: @escaping () -> Void,
                                highlighted: Bool = false) -> some View {
-        MiniToolbarActionButton(
+        let resolvedHelp: String? = {
+            if let help { return help }
+            if let shortcutNumber {
+                return L10n.f("minitoolbar.shortcut_help_fmt", "%@（按 %d）", title, shortcutNumber)
+            }
+            return nil
+        }()
+        return MiniToolbarActionButton(
             icon: icon,
             title: title,
-            help: help,
+            shortcutNumber: shortcutNumber,
+            showShortcutHints: showShortcutHints,
+            help: resolvedHelp,
             highlighted: highlighted,
             fontSize: Metrics.fontSize,
             iconTextSpacing: Metrics.iconTextSpacing,
@@ -399,10 +458,16 @@ struct SelectionMiniToolbar: View {
                                    onPick: @escaping (ToolDefinition) -> Void) -> some View {
         Menu {
             ForEach(tools) { tool in
+                let menuTitle: String = {
+                    if let num = shortcutIndexByToolID[tool.id] {
+                        return "\(num)  \(tool.name)"
+                    }
+                    return tool.name
+                }()
                 Button {
                     onPick(tool)
                 } label: {
-                    Label(tool.name, systemImage: tool.icon)
+                    Label(menuTitle, systemImage: tool.icon)
                 }
             }
         } label: {
@@ -434,20 +499,22 @@ struct SelectionMiniToolbar: View {
     static func estimatedSize(for kind: MiniToolbarKind,
                               editExpanded: Bool = false,
                               pinnedCustomTools: [ToolDefinition] = [],
-                              hasOverflowMenu: Bool = false) -> CGSize {
+                              hasOverflowMenu: Bool = false,
+                              shortcutIndexByToolID: [String: Int] = [:]) -> CGSize {
         let extraPinned = Array(pinnedCustomTools.prefix(2))
         let extraWidth: CGFloat = extraPinned.reduce(0) { sum, tool in
-            sum + Metrics.hairline + buttonWidth(tool.name)
+            let hasShortcut = shortcutIndexByToolID[tool.id] != nil
+            return sum + Metrics.hairline + buttonWidth(tool.name, hasShortcut: hasShortcut)
         } + (hasOverflowMenu || pinnedCustomTools.count > 2 ? (Metrics.hairline + 34) : 0)
 
         let width: CGFloat
         switch kind {
-        case .text:  // [改选图片] [翻译][可视化][自定义…][截图]
+        case .text:  // [改选图片] [翻译][解释][总结][可视化][⋯][截图]
             width = switchToImageChipWidth + Metrics.paddingH * 2
                 + translateButtonWidth + visualizeButtonWidth + shootButtonWidth
                 + Metrics.hairline * 2 + extraWidth
         case .image where editExpanded: // [编辑][指令输入][↑](chip 隐藏,📸 隐藏)
-            width = Metrics.paddingH * 2 + editButtonWidth + Metrics.hairline
+            width = Metrics.paddingH * 2 + editExpandedButtonWidth + Metrics.hairline
                 + Metrics.editFieldLeadingGap + Metrics.editFieldWidth + Metrics.editSubmitWidth
         case .image: // [改选文字] [翻译][可视化][编辑][自定义…][截图]
             width = switchToTextChipWidth + Metrics.paddingH * 2
@@ -552,6 +619,8 @@ struct SelectionMiniToolbar: View {
 private struct MiniToolbarActionButton: View {
     let icon: String
     let title: String
+    let shortcutNumber: Int?
+    let showShortcutHints: Bool
     let help: String?
     let highlighted: Bool
     let fontSize: CGFloat
@@ -568,6 +637,22 @@ private struct MiniToolbarActionButton: View {
                     .font(.system(size: fontSize, weight: highlighted ? .semibold : .medium))
                 Text(title)
                     .font(.system(size: fontSize, weight: highlighted ? .semibold : .medium))
+                if let shortcutNumber {
+                    Text("\(shortcutNumber)")
+                        .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+                        .foregroundStyle(highlighted
+                                         ? AnyShapeStyle(Color.accentColor.opacity(0.9))
+                                         : AnyShapeStyle(.secondary))
+                        .frame(minWidth: 15, minHeight: 15)
+                        .padding(.horizontal, 1.5)
+                        .background(
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(highlighted
+                                      ? Color.accentColor.opacity(0.14)
+                                      : Color.primary.opacity(0.07))
+                        )
+                        .opacity(showShortcutHints ? 1 : 0.3)
+                }
             }
             .foregroundStyle(highlighted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
             .padding(.horizontal, paddingH)
