@@ -195,6 +195,18 @@
       "ja": "取り除く(ファイルはそのまま)",
       "ctx": "F21 tray card × tooltip"
     },
+    "tray.discard": {
+      "zh-Hans": "丢弃这张截图",
+      "en": "Discard Screenshot",
+      "ja": "このスクリーンショットを破棄",
+      "ctx": "tray card × tooltip when the shot was never saved"
+    },
+    "tray.remove_saved": {
+      "zh-Hans": "关闭（文件还在）",
+      "en": "Close (File Is Kept)",
+      "ja": "閉じる（ファイルは残ります）",
+      "ctx": "tray card × tooltip when the shot is already saved"
+    },
     "tray.annotate": {
       "zh-Hans": "标注",
       "en": "Annotate",
@@ -206,6 +218,12 @@
       "en": "Copy This File",
       "ja": "このファイルをコピー",
       "ctx": "F21 tray card context menu"
+    },
+    "tray.menu.copy": {
+      "zh-Hans": "复制",
+      "en": "Copy",
+      "ja": "コピー",
+      "ctx": "tray context menu"
     },
     "tray.menu.copy_all": {
       "zh-Hans": "复制全部 %d 个文件",
@@ -224,6 +242,12 @@
       "en": "Close This Thumbnail",
       "ja": "このサムネイルを閉じる",
       "ctx": "F21 tray card context menu; does not delete saved files"
+    },
+    "tray.menu.close": {
+      "zh-Hans": "关闭",
+      "en": "Close",
+      "ja": "閉じる",
+      "ctx": "tray context menu"
     },
     "tray.menu.close_all": {
       "zh-Hans": "全部关闭",
@@ -483,6 +507,12 @@
       "ja": "ピンを閉じる",
       "ctx": "F23 pin window × / context menu"
     },
+    "pin.close_key": {
+      "zh-Hans": "关闭钉图（Esc）",
+      "en": "Close Pin (Esc)",
+      "ja": "固定を閉じる（Esc）",
+      "ctx": "pin × tooltip"
+    },
     "pin.annotate": {
       "zh-Hans": "标注",
       "en": "Annotate",
@@ -500,6 +530,12 @@
       "en": "Save File",
       "ja": "ファイルに保存",
       "ctx": "F23 pin context menu"
+    },
+    "pin.save_short": {
+      "zh-Hans": "保存",
+      "en": "Save",
+      "ja": "保存",
+      "ctx": "pin context menu"
     },
     "tray.pin": {
       "zh-Hans": "钉在屏幕上",

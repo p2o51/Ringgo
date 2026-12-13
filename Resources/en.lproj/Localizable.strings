@@ -62,16 +62,24 @@
 "tray.reveal" = "Reveal in Finder";
 /* F21 tray card × tooltip */
 "tray.remove" = "Remove (file stays)";
+/* tray card × tooltip when the shot was never saved */
+"tray.discard" = "Discard Screenshot";
+/* tray card × tooltip when the shot is already saved */
+"tray.remove_saved" = "Close (File Is Kept)";
 /* F22 tray card ✏️ tooltip: open annotation editor */
 "tray.annotate" = "Annotate";
 /* F21 tray card context menu */
 "tray.menu.copy_one" = "Copy This File";
+/* tray context menu */
+"tray.menu.copy" = "Copy";
 /* F21 tray card context menu; %d = item count */
 "tray.menu.copy_all" = "Copy All %d Files";
 /* F21 tray card context menu */
 "tray.menu.reveal_all" = "Reveal All in Finder";
 /* F21 tray card context menu; does not delete saved files */
 "tray.menu.close_one" = "Close This Thumbnail";
+/* tray context menu */
+"tray.menu.close" = "Close";
 /* F21 tray card context menu; does not delete saved files */
 "tray.menu.close_all" = "Close All";
 /* F22 editor tool */
@@ -158,12 +166,16 @@
 "editor.panel.title" = "Search & AI";
 /* F23 pin window × / context menu */
 "pin.close" = "Close Pin";
+/* pin × tooltip */
+"pin.close_key" = "Close Pin (Esc)";
 /* F23 pin context menu */
 "pin.annotate" = "Annotate";
 /* F23 pin context menu */
 "pin.copy" = "Copy";
 /* F23 pin context menu */
 "pin.save" = "Save File";
+/* pin context menu */
+"pin.save_short" = "Save";
 /* F23 tray card 📌 tooltip */
 "tray.pin" = "Pin to Screen";
 /* F22 dirty-close alert button */

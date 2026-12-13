@@ -62,16 +62,24 @@
 "tray.reveal" = "Finder に表示";
 /* F21 tray card × tooltip */
 "tray.remove" = "取り除く(ファイルはそのまま)";
+/* tray card × tooltip when the shot was never saved */
+"tray.discard" = "このスクリーンショットを破棄";
+/* tray card × tooltip when the shot is already saved */
+"tray.remove_saved" = "閉じる（ファイルは残ります）";
 /* F22 tray card ✏️ tooltip: open annotation editor */
 "tray.annotate" = "注釈";
 /* F21 tray card context menu */
 "tray.menu.copy_one" = "このファイルをコピー";
+/* tray context menu */
+"tray.menu.copy" = "コピー";
 /* F21 tray card context menu; %d = item count */
 "tray.menu.copy_all" = "%d 個のファイルをすべてコピー";
 /* F21 tray card context menu */
 "tray.menu.reveal_all" = "すべて Finder に表示";
 /* F21 tray card context menu; does not delete saved files */
 "tray.menu.close_one" = "このサムネイルを閉じる";
+/* tray context menu */
+"tray.menu.close" = "閉じる";
 /* F21 tray card context menu; does not delete saved files */
 "tray.menu.close_all" = "すべて閉じる";
 /* F22 editor tool */
@@ -158,12 +166,16 @@
 "editor.panel.title" = "検索・AI";
 /* F23 pin window × / context menu */
 "pin.close" = "ピンを閉じる";
+/* pin × tooltip */
+"pin.close_key" = "固定を閉じる（Esc）";
 /* F23 pin context menu */
 "pin.annotate" = "注釈";
 /* F23 pin context menu */
 "pin.copy" = "コピー";
 /* F23 pin context menu */
 "pin.save" = "ファイルに保存";
+/* pin context menu */
+"pin.save_short" = "保存";
 /* F23 tray card 📌 tooltip */
 "tray.pin" = "画面にピン留め";
 /* F22 dirty-close alert button */

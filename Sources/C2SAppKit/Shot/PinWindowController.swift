@@ -6,6 +6,7 @@ import C2SCore
 /// 初始位置 = 原截取区域屏幕原位(可知时),否则鼠标屏中心;
 /// 初始尺寸 = 原尺寸但 ≤ 所在屏 50%;边角拖拽等比缩放 10%–200%;
 /// 整窗可拖;双击 = 回编辑器;hover × 关闭;右键 = 标注/拷贝/保存/关闭。
+/// 键盘:Esc / ⌘W / ⌘P 关闭,⌘C 复制,⌘S 保存(右键菜单里标出了快捷键)。
 @MainActor
 final class PinManager {
 
@@ -286,18 +287,9 @@ private struct PinView: View {
             .overlay(alignment: .topLeading) {
                 // 关闭钮与托盘卡一致放左上(macOS 关闭控件的惯用位),深色玻璃白字
                 if hovering {
-                    Button(action: onClose) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 9, weight: .bold))
-                            .frame(width: 22, height: 22)
-                            .trayGlass(in: Circle())
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(7)
-                    .help(L10n.t("pin.close", "关闭钉图"))
-                    .accessibilityLabel(L10n.t("pin.close", "关闭钉图"))
-                    .transition(.opacity)
+                    TrayCloseButton(size: 22, label: L10n.t("pin.close_key", "关闭钉图（Esc）"), action: onClose)
+                        .padding(7)
+                        .transition(.opacity)
                 }
             }
             .animation(.easeOut(duration: 0.15), value: hovering)
@@ -310,16 +302,20 @@ private struct PinView: View {
                         Label(L10n.t("pin.annotate", "标注"), systemImage: "pencil.tip.crop.circle")
                     }
                 }
+                // 快捷键只是标注(键盘由钉图窗的按键监听处理),让人一眼看到能按什么
                 Button { onCopy() } label: {
                     Label(L10n.t("pin.copy", "复制"), systemImage: "doc.on.doc")
                 }
+                .keyboardShortcut("c", modifiers: .command)
                 Button { onSave() } label: {
-                    Label(L10n.t("pin.save", "保存文件"), systemImage: "square.and.arrow.down")
+                    Label(L10n.t("pin.save_short", "保存"), systemImage: "square.and.arrow.down")
                 }
+                .keyboardShortcut("s", modifiers: .command)
                 Divider()
                 Button { onClose() } label: {
                     Label(L10n.t("pin.close", "关闭钉图"), systemImage: "xmark")
                 }
+                .keyboardShortcut(.escape, modifiers: [])
             }
     }
 }

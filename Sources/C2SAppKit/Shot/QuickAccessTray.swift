@@ -334,7 +334,7 @@ public final class QuickAccessTray: ObservableObject {
         }
         menu.addItem(.separator())
         menu.addItem(TrayClosureMenuItem(
-            title: L10n.t("tray.menu.copy_one", "复制这个文件"), systemImage: "doc.on.doc") {
+            title: L10n.t("tray.menu.copy", "复制"), systemImage: "doc.on.doc") {
                 [weak self, weak item] in guard let item else { return }; self?.copyFiles([item])
             })
         if items.count > 1 {
@@ -358,7 +358,7 @@ public final class QuickAccessTray: ObservableObject {
         }
         menu.addItem(.separator())
         menu.addItem(TrayClosureMenuItem(
-            title: L10n.t("tray.menu.close_one", "关闭这个缩略图"), systemImage: "xmark") {
+            title: L10n.t("tray.menu.close", "关闭"), systemImage: "xmark") {
                 [weak self, weak item] in guard let item else { return }; self?.remove(item)
             })
         if items.count > 1 {
@@ -905,18 +905,13 @@ private struct TrayCardView: View {
     }
 
     private var closeButton: some View {
-        Button {
+        // 说实话:没保存的截图关掉就没了;保存过的只是从托盘拿走
+        TrayCloseButton(size: Self.closeSize,
+                        label: item.fileURL == nil && item.recording == nil
+                            ? L10n.t("tray.discard", "丢弃这张截图")
+                            : L10n.t("tray.remove_saved", "关闭（文件还在）")) {
             tray.remove(item)
-        } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 9, weight: .bold))
-                .frame(width: Self.closeSize, height: Self.closeSize)
-                .trayGlass(in: Circle())
-                .contentShape(Circle())
         }
-        .buttonStyle(TrayPressStyle())
-        .help(L10n.t("tray.remove", "移除(文件不动)"))
-        .accessibilityLabel(L10n.t("tray.remove", "移除(文件不动)"))
     }
 
     private var actions: some View {
@@ -981,8 +976,32 @@ private struct TrayIconButton: View {
     }
 }
 
+/// 浮在截图上的圆形 ×(托盘卡、钉图共用):深色玻璃,悬停变亮,按下微缩。
+struct TrayCloseButton: View {
+    let size: CGFloat
+    let label: String
+    let action: () -> Void
+
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.system(size: 9, weight: .bold))
+                .frame(width: size, height: size)
+                .background(Circle().fill(.white.opacity(hovered ? 0.18 : 0)))
+                .trayGlass(in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(TrayPressStyle())
+        .onHover { hovered = $0 }
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
 /// 按下微缩 + 轻微压暗(替代 .plain 按钮毫无按压反馈)。
-private struct TrayPressStyle: ButtonStyle {
+struct TrayPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.9 : 1)

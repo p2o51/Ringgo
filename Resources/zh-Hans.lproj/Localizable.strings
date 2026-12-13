@@ -62,16 +62,24 @@
 "tray.reveal" = "在 Finder 中显示";
 /* F21 tray card × tooltip */
 "tray.remove" = "移除(文件不动)";
+/* tray card × tooltip when the shot was never saved */
+"tray.discard" = "丢弃这张截图";
+/* tray card × tooltip when the shot is already saved */
+"tray.remove_saved" = "关闭（文件还在）";
 /* F22 tray card ✏️ tooltip: open annotation editor */
 "tray.annotate" = "标注";
 /* F21 tray card context menu */
 "tray.menu.copy_one" = "复制这个文件";
+/* tray context menu */
+"tray.menu.copy" = "复制";
 /* F21 tray card context menu; %d = item count */
 "tray.menu.copy_all" = "复制全部 %d 个文件";
 /* F21 tray card context menu */
 "tray.menu.reveal_all" = "在 Finder 中显示全部";
 /* F21 tray card context menu; does not delete saved files */
 "tray.menu.close_one" = "关闭这个缩略图";
+/* tray context menu */
+"tray.menu.close" = "关闭";
 /* F21 tray card context menu; does not delete saved files */
 "tray.menu.close_all" = "全部关闭";
 /* F22 editor tool */
@@ -158,12 +166,16 @@
 "editor.panel.title" = "搜索与 AI";
 /* F23 pin window × / context menu */
 "pin.close" = "关闭钉图";
+/* pin × tooltip */
+"pin.close_key" = "关闭钉图（Esc）";
 /* F23 pin context menu */
 "pin.annotate" = "标注";
 /* F23 pin context menu */
 "pin.copy" = "复制";
 /* F23 pin context menu */
 "pin.save" = "保存文件";
+/* pin context menu */
+"pin.save_short" = "保存";
 /* F23 tray card 📌 tooltip */
 "tray.pin" = "钉在屏幕上";
 /* F22 dirty-close alert button */
