@@ -659,7 +659,7 @@
 "settings.perm.ax_section" = "辅助功能";
 /* permission row title */
 "settings.perm.ax_title" = "辅助功能";
-"settings.perm.mic_detail" = "用于语音提问和录屏收音，只在你按下麦克风时启用。";
+"settings.perm.mic_detail" = "用于录屏时录下你的声音，只在你开启麦克风时启用。";
 "settings.perm.mic_title" = "麦克风";
 /* screen recording permission description */
 "settings.perm.screen_detail" = "用于圈选、截图和录屏，画面仅在需要时于本机读取，不会自动上传。";
@@ -830,9 +830,9 @@
 /* Tools built-in badge */
 "settings.tools.builtin_badge" = "内置";
 /* Tools settings caption for image tools */
-"settings.tools.caption_image" = "圈选图片后按数字键 1–9 可直达下列工具，按空格语音提问，也在标注编辑器中可用。";
+"settings.tools.caption_image" = "圈选图片后按数字键 1–9 可直达下列工具，也在标注编辑器中可用。";
 /* Tools settings caption for text tools */
-"settings.tools.caption_text" = "选中文字后按数字键 1–9 可直达下列工具，按空格语音提问。模板支持 {selection} 和 {target_language}。";
+"settings.tools.caption_text" = "选中文字后按数字键 1–9 可直达下列工具。模板支持 {selection} 和 {target_language}。";
 /* Tools delete menu item */
 "settings.tools.delete" = "删除";
 /* Tools duplicate menu item */

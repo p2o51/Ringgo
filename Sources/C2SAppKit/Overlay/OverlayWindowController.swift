@@ -661,6 +661,7 @@ public final class OverlayWindowController {
                     canRunCommands: canRunCommands,
                     imageEditExpanded: self.toolbarState.imageEditExpanded || self.toolbarState.fullScreenEditMode,
                     voiceActive: self.sheetModel.voiceState == .preparing || self.sheetModel.voiceState == .listening,
+                    voiceEntryEnabled: ResultVoiceInput.isUIEnabled,
                     hasDetailURL: self.sheetModel.detailURL != nil,
                     inTextEditor: editor != nil,
                     editorHasMarkedText: editor?.hasMarkedText() == true,

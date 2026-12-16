@@ -659,7 +659,7 @@
 "settings.perm.ax_section" = "Accessibility";
 /* permission row title */
 "settings.perm.ax_title" = "Accessibility";
-"settings.perm.mic_detail" = "Used for voice questions and recording audio. Only active when you start the mic.";
+"settings.perm.mic_detail" = "Used to record your voice during screen recordings. Only active when you turn on the mic.";
 "settings.perm.mic_title" = "Microphone";
 /* screen recording permission description */
 "settings.perm.screen_detail" = "Used for circling, screenshots, and recording. Captured locally only when you trigger it.";
@@ -830,9 +830,9 @@
 /* Tools built-in badge */
 "settings.tools.builtin_badge" = "Built-in";
 /* Tools settings caption for image tools */
-"settings.tools.caption_image" = "Press 1–9 after selecting an image to run these tools, or Space for voice. Also available in the annotation editor.";
+"settings.tools.caption_image" = "Press 1–9 after selecting an image to run these tools. Also available in the annotation editor.";
 /* Tools settings caption for text tools */
-"settings.tools.caption_text" = "Press 1–9 after selecting text to run these tools, or Space for voice. Templates support {selection} and {target_language}.";
+"settings.tools.caption_text" = "Press 1–9 after selecting text to run these tools. Templates support {selection} and {target_language}.";
 /* Tools delete menu item */
 "settings.tools.delete" = "Delete";
 /* Tools duplicate menu item */

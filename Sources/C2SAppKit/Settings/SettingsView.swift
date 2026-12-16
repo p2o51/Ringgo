@@ -652,7 +652,7 @@ private struct AppearanceAndPermissionsTab: View {
                 PermissionRow(
                     icon: "mic.fill",
                     title: L10n.t("settings.perm.mic_title", "麦克风"),
-                    detail: L10n.t("settings.perm.mic_detail", "用于语音提问和录屏收音，只在你按下麦克风时启用。"),
+                    detail: L10n.t("settings.perm.mic_detail", "用于录屏时录下你的声音，只在你开启麦克风时启用。"),
                     granted: micGranted,
                     actionTitle: L10n.t("common.go_authorize", "前往授权…")
                 ) {

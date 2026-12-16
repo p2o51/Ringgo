@@ -139,45 +139,47 @@ struct BottomToolbar: View {
             )
             .frame(maxWidth: .infinity)
 
-            Button(action: onVoiceInput) {
-                HStack(spacing: 4) {
-                    if voiceState == .preparing {
-                        ProgressView()
-                            .controlSize(.small)
-                            .scaleEffect(0.7)
-                            .frame(width: 16, height: 16)
-                    } else {
-                        Image(systemName: "mic.fill")
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(
-                                voiceState == .listening
-                                    ? AnyShapeStyle(Color.red)
-                                    : (micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                            )
+            if ResultVoiceInput.isUIEnabled {
+                Button(action: onVoiceInput) {
+                    HStack(spacing: 4) {
+                        if voiceState == .preparing {
+                            ProgressView()
+                                .controlSize(.small)
+                                .scaleEffect(0.7)
+                                .frame(width: 16, height: 16)
+                        } else {
+                            Image(systemName: "mic.fill")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(
+                                    voiceState == .listening
+                                        ? AnyShapeStyle(Color.red)
+                                        : (micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                                )
+                        }
+                        if showSpaceHint {
+                            Text(L10n.t("voice.space_badge", "空格"))
+                                .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                                .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                        }
                     }
-                    if showSpaceHint {
-                        Text(L10n.t("voice.space_badge", "空格"))
-                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
-                            .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                    }
-                }
-                .padding(.horizontal, showSpaceHint ? 8 : 0)
-                .frame(minWidth: 28, minHeight: 28)
-                .background(
-                    Capsule().fill(
-                        voiceState == .listening
-                            ? Color.red.opacity(0.16)
-                            : (showSpaceHint
-                               ? Color.primary.opacity(micHovered ? 0.11 : 0.06)
-                               : Color.primary.opacity(micHovered ? 0.09 : 0))
+                    .padding(.horizontal, showSpaceHint ? 8 : 0)
+                    .frame(minWidth: 28, minHeight: 28)
+                    .background(
+                        Capsule().fill(
+                            voiceState == .listening
+                                ? Color.red.opacity(0.16)
+                                : (showSpaceHint
+                                   ? Color.primary.opacity(micHovered ? 0.11 : 0.06)
+                                   : Color.primary.opacity(micHovered ? 0.09 : 0))
+                        )
                     )
-                )
-                .contentShape(Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .onHover { micHovered = $0 }
+                .help(voiceHelp)
+                .accessibilityLabel(voiceHelp)
             }
-            .buttonStyle(.plain)
-            .onHover { micHovered = $0 }
-            .help(voiceHelp)
-            .accessibilityLabel(voiceHelp)
             if canSubmit {
                 Button(action: submit) {
                     Image(systemName: "arrow.up.circle.fill")

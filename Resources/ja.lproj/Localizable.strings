@@ -659,7 +659,7 @@
 "settings.perm.ax_section" = "アクセシビリティ";
 /* permission row title */
 "settings.perm.ax_title" = "アクセシビリティ";
-"settings.perm.mic_detail" = "音声質問と画面収録のマイク録音に使用します。ボタンを押したときだけ有効になります。";
+"settings.perm.mic_detail" = "画面収録であなたの声を録音するために使用します。マイクをオンにしたときだけ有効になります。";
 "settings.perm.mic_title" = "マイク";
 /* screen recording permission description */
 "settings.perm.screen_detail" = "囲み検索・撮影・収録に使用します。必要なときだけローカルで読み取り、自動送信はしません。";
@@ -830,9 +830,9 @@
 /* Tools built-in badge */
 "settings.tools.builtin_badge" = "組み込み";
 /* Tools settings caption for image tools */
-"settings.tools.caption_image" = "画像選択後に 1–9 キーで直接実行、Space で音声質問できます。注釈エディタでも使えます。";
+"settings.tools.caption_image" = "画像選択後に 1–9 キーで直接実行できます。注釈エディタでも使えます。";
 /* Tools settings caption for text tools */
-"settings.tools.caption_text" = "テキスト選択後に 1–9 キーで直接実行、Space で音声質問できます。{selection} と {target_language} が使えます。";
+"settings.tools.caption_text" = "テキスト選択後に 1–9 キーで直接実行できます。{selection} と {target_language} が使えます。";
 /* Tools delete menu item */
 "settings.tools.delete" = "削除";
 /* Tools duplicate menu item */

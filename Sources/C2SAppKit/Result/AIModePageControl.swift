@@ -358,6 +358,10 @@ public enum AIModeModelPicker {
 @MainActor
 public final class ResultVoiceInput {
 
+    /// 语音提问入口总开关：Google 页面麦克风遥控暂不稳定，先隐藏 🎤 按钮与空格快捷键；
+    /// 底层 `ResultVoiceInput` / `VoiceCapturePage` 保留，后续接入稳定方案时改回 `true` 即可恢复。
+    public nonisolated static let isUIEnabled = false
+
     public enum Failure: Equatable, Sendable {
         /// AI 模式页面没加载出来(网络、人机验证)。
         case pageNotReady

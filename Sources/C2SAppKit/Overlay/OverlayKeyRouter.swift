@@ -36,6 +36,7 @@ struct OverlayKeyContext: Equatable {
     let canRunCommands: Bool
     let imageEditExpanded: Bool
     let voiceActive: Bool
+    let voiceEntryEnabled: Bool
     let hasDetailURL: Bool
     let inTextEditor: Bool
     let editorHasMarkedText: Bool
@@ -141,8 +142,8 @@ enum OverlayKeyRouter {
         }
 
         // 5. 选区命令态单键路由：
-        // - Space → 语音提问（重复按键静默消费，防长按反复开关）
-        if input.keyCode == keyCodeSpace, !hasShift {
+        // - Space → 语音提问（仅语音入口开启时响应；隐藏时放行，避免误触）
+        if context.voiceEntryEnabled, input.keyCode == keyCodeSpace, !hasShift {
             return input.isRepeat ? .consumeSilent : .toggleVoice
         }
 

@@ -2053,9 +2053,9 @@
       "ctx": "permission row title"
     },
     "settings.perm.mic_detail": {
-      "zh-Hans": "用于语音提问和录屏收音，只在你按下麦克风时启用。",
-      "en": "Used for voice questions and recording audio. Only active when you start the mic.",
-      "ja": "音声質問と画面収録のマイク録音に使用します。ボタンを押したときだけ有効になります。"
+      "zh-Hans": "用于录屏时录下你的声音，只在你开启麦克风时启用。",
+      "en": "Used to record your voice during screen recordings. Only active when you turn on the mic.",
+      "ja": "画面収録であなたの声を録音するために使用します。マイクをオンにしたときだけ有効になります。"
     },
     "settings.perm.mic_title": {
       "zh-Hans": "麦克风",
@@ -2579,15 +2579,15 @@
       "ctx": "Tools built-in badge"
     },
     "settings.tools.caption_image": {
-      "zh-Hans": "圈选图片后按数字键 1–9 可直达下列工具，按空格语音提问，也在标注编辑器中可用。",
-      "en": "Press 1–9 after selecting an image to run these tools, or Space for voice. Also available in the annotation editor.",
-      "ja": "画像選択後に 1–9 キーで直接実行、Space で音声質問できます。注釈エディタでも使えます。",
+      "zh-Hans": "圈选图片后按数字键 1–9 可直达下列工具，也在标注编辑器中可用。",
+      "en": "Press 1–9 after selecting an image to run these tools. Also available in the annotation editor.",
+      "ja": "画像選択後に 1–9 キーで直接実行できます。注釈エディタでも使えます。",
       "ctx": "Tools settings caption for image tools"
     },
     "settings.tools.caption_text": {
-      "zh-Hans": "选中文字后按数字键 1–9 可直达下列工具，按空格语音提问。模板支持 {selection} 和 {target_language}。",
-      "en": "Press 1–9 after selecting text to run these tools, or Space for voice. Templates support {selection} and {target_language}.",
-      "ja": "テキスト選択後に 1–9 キーで直接実行、Space で音声質問できます。{selection} と {target_language} が使えます。",
+      "zh-Hans": "选中文字后按数字键 1–9 可直达下列工具。模板支持 {selection} 和 {target_language}。",
+      "en": "Press 1–9 after selecting text to run these tools. Templates support {selection} and {target_language}.",
+      "ja": "テキスト選択後に 1–9 キーで直接実行できます。{selection} と {target_language} が使えます。",
       "ctx": "Tools settings caption for text tools"
     },
     "settings.tools.delete": {

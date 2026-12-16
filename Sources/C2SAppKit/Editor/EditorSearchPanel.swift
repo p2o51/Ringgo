@@ -445,36 +445,38 @@ struct EditorInspectorPanelView: View {
                 .focused($inputFocused)
                 .onSubmit(submitInput)
 
-            Button(action: onVoiceInput) {
-                Group {
-                    if sheetModel.voiceState == .preparing {
-                        ProgressView()
-                            .controlSize(.small)
-                            .scaleEffect(0.62)
-                    } else {
-                        Image(systemName: "mic.fill")
-                            .font(.system(size: 12.5, weight: .medium))
-                            .foregroundStyle(
-                                sheetModel.voiceState == .listening
-                                    ? AnyShapeStyle(Color.red)
-                                    : (micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                            )
+            if ResultVoiceInput.isUIEnabled {
+                Button(action: onVoiceInput) {
+                    Group {
+                        if sheetModel.voiceState == .preparing {
+                            ProgressView()
+                                .controlSize(.small)
+                                .scaleEffect(0.62)
+                        } else {
+                            Image(systemName: "mic.fill")
+                                .font(.system(size: 12.5, weight: .medium))
+                                .foregroundStyle(
+                                    sheetModel.voiceState == .listening
+                                        ? AnyShapeStyle(Color.red)
+                                        : (micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                                )
+                        }
                     }
-                }
-                .frame(width: 24, height: 24)
-                .background(
-                    Circle().fill(
-                        sheetModel.voiceState == .listening
-                            ? Color.red.opacity(0.16)
-                            : Color.primary.opacity(micHovered ? 0.09 : 0)
+                    .frame(width: 24, height: 24)
+                    .background(
+                        Circle().fill(
+                            sheetModel.voiceState == .listening
+                                ? Color.red.opacity(0.16)
+                                : Color.primary.opacity(micHovered ? 0.09 : 0)
+                        )
                     )
-                )
-                .contentShape(Circle())
+                    .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .onHover { micHovered = $0 }
+                .help(voiceHelp)
+                .accessibilityLabel(voiceHelp)
             }
-            .buttonStyle(.plain)
-            .onHover { micHovered = $0 }
-            .help(voiceHelp)
-            .accessibilityLabel(voiceHelp)
 
             let canSend = !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             Button(action: submitInput) {

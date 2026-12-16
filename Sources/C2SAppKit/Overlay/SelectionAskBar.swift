@@ -81,45 +81,47 @@ struct SelectionAskBar: View {
             )
             .frame(maxWidth: .infinity)
 
-            Button(action: onVoiceInput) {
-                HStack(spacing: 4) {
-                    if voiceState == .preparing {
-                        ProgressView()
-                            .controlSize(.small)
-                            .scaleEffect(0.62)
-                            .frame(width: 14, height: 14)
-                    } else {
-                        Image(systemName: "mic.fill")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(
-                                voiceState == .listening
-                                    ? AnyShapeStyle(Color.red)
-                                    : (micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                            )
+            if ResultVoiceInput.isUIEnabled {
+                Button(action: onVoiceInput) {
+                    HStack(spacing: 4) {
+                        if voiceState == .preparing {
+                            ProgressView()
+                                .controlSize(.small)
+                                .scaleEffect(0.62)
+                                .frame(width: 14, height: 14)
+                        } else {
+                            Image(systemName: "mic.fill")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(
+                                    voiceState == .listening
+                                        ? AnyShapeStyle(Color.red)
+                                        : (micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                                )
+                        }
+                        if showSpaceHint {
+                            Text(L10n.t("voice.space_badge", "空格"))
+                                .font(.system(size: 10, weight: .medium, design: .rounded))
+                                .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                        }
                     }
-                    if showSpaceHint {
-                        Text(L10n.t("voice.space_badge", "空格"))
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
-                            .foregroundStyle(micHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                    }
-                }
-                .padding(.horizontal, showSpaceHint ? 7 : 0)
-                .frame(minWidth: 24, minHeight: 24)
-                .background(
-                    Capsule().fill(
-                        voiceState == .listening
-                            ? Color.red.opacity(0.16)
-                            : (showSpaceHint
-                               ? Color.primary.opacity(micHovered ? 0.11 : 0.06)
-                               : Color.primary.opacity(micHovered ? 0.09 : 0))
+                    .padding(.horizontal, showSpaceHint ? 7 : 0)
+                    .frame(minWidth: 24, minHeight: 24)
+                    .background(
+                        Capsule().fill(
+                            voiceState == .listening
+                                ? Color.red.opacity(0.16)
+                                : (showSpaceHint
+                                   ? Color.primary.opacity(micHovered ? 0.11 : 0.06)
+                                   : Color.primary.opacity(micHovered ? 0.09 : 0))
+                        )
                     )
-                )
-                .contentShape(Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .onHover { micHovered = $0 }
+                .help(voiceHelp)
+                .accessibilityLabel(voiceHelp)
             }
-            .buttonStyle(.plain)
-            .onHover { micHovered = $0 }
-            .help(voiceHelp)
-            .accessibilityLabel(voiceHelp)
 
             Button(action: submit) {
                 Image(systemName: "arrow.up.circle.fill")

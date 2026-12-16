@@ -31,8 +31,8 @@ struct ToolsSettingsTab: View {
                 .pickerStyle(.segmented)
 
                 Text(selectedTarget == .text
-                     ? L10n.t("settings.tools.caption_text", "选中文字后按数字键 1–9 可直达下列工具，按空格语音提问。模板支持 {selection} 和 {target_language}。")
-                     : L10n.t("settings.tools.caption_image", "圈选图片后按数字键 1–9 可直达下列工具，按空格语音提问，也在标注编辑器中可用。"))
+                     ? L10n.t("settings.tools.caption_text", "选中文字后按数字键 1–9 可直达下列工具。模板支持 {selection} 和 {target_language}。")
+                     : L10n.t("settings.tools.caption_image", "圈选图片后按数字键 1–9 可直达下列工具，也在标注编辑器中可用。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
