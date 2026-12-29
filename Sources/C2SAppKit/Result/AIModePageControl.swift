@@ -219,12 +219,19 @@ public enum AIModePage {
         return false
     }
 
+    /// 带着图的 AI 模式落地页:同一个 Lens 会话,去掉提问(未带 vsrid → nil)。
+    nonisolated static func lensLandingURL(for url: URL) -> URL? {
+        guard isLensSession(url), var comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        comps.queryItems = comps.queryItems?.filter { $0.name != "q" }
+        return comps.url
+    }
+
     /// 在旧页面上打记号后加载落地页。
-    static func loadLanding(in webView: WKWebView) async {
+    static func loadLanding(_ url: URL? = nil, in webView: WKWebView) async {
         _ = await withCheckedContinuation { continuation in
             webView.evaluateJavaScript("window.__c2sStale = 1; 1") { _, _ in continuation.resume(returning: ()) }
         }
-        webView.load(URLRequest(url: landingURL()))
+        webView.load(URLRequest(url: url ?? landingURL()))
     }
 }
 
@@ -292,18 +299,25 @@ public enum AIModeModelPicker {
 
     /// 用指定档位跑一条 AI 模式提问:Hydrogen 直接加载 `url`;其余先开落地页 → 「+」→ 选档位
     /// → 由页面自己提交。任何一步失败都回落为直接加载 `url`(Hydrogen)。
+    ///
+    /// `keepingPicture`(截图编辑器):带图的提问在同一个 Lens 会话的 AI 模式页上选档位。提交后地址里
+    /// 必须还带着这个会话,否则回落——绝不能拿一个没看到图的回答顶上。
     @discardableResult
-    public static func run(url: URL, model: AIModeModel, in webView: WKWebView) async -> Outcome {
+    public static func run(url: URL, model: AIModeModel, in webView: WKWebView,
+                           keepingPicture: Bool = false) async -> Outcome {
         guard pageName(model) != nil else {
             webView.load(URLRequest(url: url))
             return .notNeeded
         }
-        guard let query = AIModePage.query(of: url), !AIModePage.isLensSession(url) else {
+        let isLens = AIModePage.isLensSession(url)
+        guard let query = AIModePage.query(of: url), !isLens || (keepingPicture && !lensPageHasNoComposer) else {
             webView.load(URLRequest(url: url))
             return .fellBack(.unsupportedQuery)
         }
-        await AIModePage.loadLanding(in: webView)
-        guard await AIModePage.waitForComposer(in: webView, timeout: 8) else {
+        await AIModePage.loadLanding(isLens ? AIModePage.lensLandingURL(for: url) : nil, in: webView)
+        guard await AIModePage.waitForComposer(in: webView, timeout: isLens ? 6 : 8) else {
+            // 验证页不算;页面确实没有输入框 → 这次运行里不再白等
+            if isLens, !Task.isCancelled, AIModePage.isLensSession(webView.url) { lensPageHasNoComposer = true }
             return fallBack(.pageNotReady, url: url, in: webView)
         }
         if let failure = await select(model, in: webView) {
@@ -313,8 +327,23 @@ public enum AIModeModelPicker {
         guard submitted == "sent" || submitted == "enter" else {
             return fallBack(.submitFailed, url: url, in: webView)
         }
+        if isLens, !(await keptPicture(in: webView)) {
+            return fallBack(.unsupportedQuery, url: url, in: webView)
+        }
         lookupLog.info("ai mode: model \(model.rawValue, privacy: .public) applied")
         return .applied(model)
+    }
+
+    private static var lensPageHasNoComposer = false
+
+    /// 提交后等地址变成带提问的结果页,并确认还是同一个带图的会话。
+    private static func keptPicture(in webView: WKWebView) async -> Bool {
+        for _ in 0..<40 {
+            if Task.isCancelled { return false }
+            if AIModePage.query(of: webView.url) != nil { return AIModePage.isLensSession(webView.url) }
+            try? await Task.sleep(nanoseconds: 150_000_000)
+        }
+        return false
     }
 
     private static func fallBack(_ failure: Failure, url: URL, in webView: WKWebView) -> Outcome {

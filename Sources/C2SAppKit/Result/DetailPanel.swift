@@ -92,7 +92,8 @@ struct DetailPanel: View {
 
 /// 详情 WebView:iPhone UA(与结果面板一致),持久 dataStore;
 /// canGoBack/Forward/URL/加载态经 KVO publisher 回流模型驱动顶栏。
-private struct DetailWebView: NSViewRepresentable {
+/// 编辑器的结果面板也用它(那边的 ‹ › ↗ × 在面板自己的顶上一条里)。
+struct DetailWebView: NSViewRepresentable {
     let initialURL: URL
     let token: Int
     @ObservedObject var model: DetailPanelModel
