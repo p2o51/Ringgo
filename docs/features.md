@@ -157,7 +157,7 @@
 - **外观**:浅色/深色/跟随系统三张原生样片 + 减弱动态效果。
 - **搜索**:Google/OCR 静态能力说明；翻译目标语言 Picker 直接绑定 `translationTargetCode`，首项跟随系统并补持久化语言码兜底。选区/图片翻译在 macOS 14 可用，只有整屏 Apple Translation 需要 macOS 15+。
 - **权限**:屏幕录制与按需出现的辅助功能状态；屏幕授权请求后明确提示“需要重新启动”，复用 `AppCoordinator.relaunch()`，绝不让授权流程陷入重复请求。
-- **关于**:Ringgo 图标、0.6.0 版本与「查看欢迎引导」入口。
+- **关于**:Ringgo 图标、版本号与「查看欢迎引导」入口。
 - **首次欢迎引导**:AppKit 手持 500×590 accessory 窗口，两步（产品介绍 → 权限/热键/登录项）；首次启动自动显示、关闭即不再打扰，可从菜单栏/关于页重开。屏幕授权重启前写一次性 resume 标记，新进程直接回第二步；已授权时「开始使用」收尾到一次真实圈选。
 - **接线约束**:Settings/MenuBar/Welcome 都必须注入同一组 `settings`、`coordinator`、`welcome` environment objects。
 
