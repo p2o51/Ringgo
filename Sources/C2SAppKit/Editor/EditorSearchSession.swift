@@ -304,11 +304,13 @@ final class EditorSearchSession: NSObject, ObservableObject {
         case .visualSearch:
             return Request(id: id, prompt: nil, question: nil, style: .page, model: .default, document: document)
         case .tool(let tool):
-            let prompt = tool.renderPrompt(selection: "", targetLanguage: targetLanguage())
+            var prompt = tool.renderPrompt(selection: "", targetLanguage: targetLanguage())
             let style: Request.Style
             switch tool.id {
             case ToolDefinition.builtInImageVisualizeID, ToolDefinition.builtInImageEditID: style = .page
-            case ToolDefinition.builtInImageTranslateID: style = .answer(findsPicture: false)
+            case ToolDefinition.builtInImageTranslateID:
+                style = .answer(findsPicture: false)
+                prompt += "\n" + L10n.t("prompt.only_translation", "只输出译文本身:不要标题、说明,也不要在最后提问或给建议。")
             default: style = .answer(findsPicture: true) // 自定义工具:回答里有生成的图就改用整页
             }
             return Request(id: id, prompt: prompt, question: nil, style: style, model: tool.model, document: document)
@@ -585,7 +587,8 @@ final class EditorSearchSession: NSObject, ObservableObject {
         if message["p"] as? Bool == true { return showPage(final: true) }
         guard let raw = message["t"] as? String else { return }
         let done = message["d"] as? Bool ?? false
-        let text = EditorAnswerText(marked: AIModeTranslationText.cleanPictureAnswer(raw))
+        let text = EditorAnswerText(marked: AIModeTranslationText.cleanPictureAnswer(
+            raw, isTranslation: request.id == ToolDefinition.builtInImageTranslateID, isComplete: done))
         guard !text.isEmpty else { return }
         if case .answer(let old, _, _, _) = face, old == text, !done, !isStale { return }
         stopTimer("total")

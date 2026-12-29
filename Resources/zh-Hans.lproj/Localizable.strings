@@ -528,6 +528,8 @@
 "pin.save_short" = "保存";
 /* Gemini prompt; %@ = user instruction */
 "prompt.edit_image" = "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:%@";
+/* Gemini prompt; appended to the image translation prompt in the screenshot editor, where only the answer is shown */
+"prompt.only_translation" = "只输出译文本身:不要标题、说明,也不要在最后提问或给建议。";
 /* Gemini prompt; %@ = target language name */
 "prompt.translate_image" = "请把这张图片里的所有文字翻译成%@,按原文的结构和顺序输出译文。";
 /* Gemini prompt; %1$@ = target language name, %2$@ = selected text */

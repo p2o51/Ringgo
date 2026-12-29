@@ -16,7 +16,7 @@ final class EditorSheetContentView: NSView {
     weak var stage: EditorStageController?
 
     private let session: EditorSearchSession
-    private let strip: NSView
+    private let strip: NSHostingView<EditorSheetStrip>
     private let body = EditorFlippedView()
     private let notice = NSHostingView(rootView: EditorSheetNotice(text: ""))
     private let answer = EditorAnswerView()
@@ -32,6 +32,11 @@ final class EditorSheetContentView: NSView {
         self.session = session
         strip = NSHostingView(rootView: EditorSheetStrip(session: session, detail: detailModel, tint: tint))
         super.init(frame: .zero)
+        // 尺寸和位置都由这里给:面板移动时它们不必跟着重算
+        strip.sizingOptions = []
+        strip.safeAreaRegions = []
+        notice.sizingOptions = []
+        notice.safeAreaRegions = []
         wantsLayer = true
         body.wantsLayer = true
         addSubview(body)

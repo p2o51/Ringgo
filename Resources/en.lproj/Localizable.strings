@@ -528,6 +528,8 @@
 "pin.save_short" = "Save";
 /* Gemini prompt; %@ = user instruction */
 "prompt.edit_image" = "Use nano banana to edit this image and generate the edited image directly. Editing request: %@";
+/* Gemini prompt; appended to the image translation prompt in the screenshot editor, where only the answer is shown */
+"prompt.only_translation" = "Output only the translation itself: no title, no explanation, and no questions or suggestions at the end.";
 /* Gemini prompt; %@ = target language name */
 "prompt.translate_image" = "Translate all the text in this image into %@, preserving the original structure and reading order.";
 /* Gemini prompt; %1$@ = target language name, %2$@ = selected text */

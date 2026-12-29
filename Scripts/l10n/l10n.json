@@ -1633,6 +1633,12 @@
       "ja": "nano banana でこの画像を編集し、編集後の画像を直接生成してください。編集内容: %@",
       "ctx": "Gemini prompt; %@ = user instruction"
     },
+    "prompt.only_translation": {
+      "zh-Hans": "只输出译文本身:不要标题、说明,也不要在最后提问或给建议。",
+      "en": "Output only the translation itself: no title, no explanation, and no questions or suggestions at the end.",
+      "ja": "翻訳文だけを出力してください。タイトルや説明、最後の質問や提案は不要です。",
+      "ctx": "Gemini prompt; appended to the image translation prompt in the screenshot editor, where only the answer is shown"
+    },
     "prompt.translate_image": {
       "zh-Hans": "请把这张图片里的所有文字翻译成%@,按原文的结构和顺序输出译文。",
       "en": "Translate all the text in this image into %@, preserving the original structure and reading order.",
