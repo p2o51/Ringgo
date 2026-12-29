@@ -128,7 +128,7 @@
 /* editor bar ellipsis menu */
 "editor.bar.more" = "More Tools";
 /* editor bar field */
-"editor.bar.placeholder" = "Ask about this image…";
+"editor.bar.placeholder" = "Ask about it…";
 /* accessibility value of a tool while it runs */
 "editor.bar.searching" = "Searching";
 /* editor bar send button */
@@ -622,7 +622,7 @@
 /* disabled reason for open-in-browser */
 "result.page_not_loaded" = "Page hasn’t loaded yet";
 /* contextual AI Mode ask bar placeholder for image selection */
-"selection_ask.placeholder_image" = "Ask about this image…";
+"selection_ask.placeholder_image" = "Ask about it…";
 /* SelectionAskBar placeholder in command mode for image selection */
 "selection_ask.placeholder_image_cmd" = "Ask about image (Tab)…";
 /* contextual AI Mode ask bar placeholder for text selection */

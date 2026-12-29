@@ -398,7 +398,7 @@
     },
     "editor.bar.placeholder": {
       "zh-Hans": "问这张图…",
-      "en": "Ask about this image…",
+      "en": "Ask about it…",
       "ja": "この画像について質問…",
       "ctx": "editor bar field"
     },
@@ -1920,7 +1920,7 @@
     },
     "selection_ask.placeholder_image": {
       "zh-Hans": "对这张图提问…",
-      "en": "Ask about this image…",
+      "en": "Ask about it…",
       "ja": "この画像について質問…",
       "ctx": "contextual AI Mode ask bar placeholder for image selection"
     },
