@@ -318,6 +318,8 @@ public enum AIModeModelPicker {
     }
 
     private static func fallBack(_ failure: Failure, url: URL, in webView: WKWebView) -> Outcome {
+        // 已取消:这个 WebView 可能已经还给热池,不能再往里加载
+        guard !Task.isCancelled else { return .fellBack(failure) }
         lookupLog.info("ai mode: model fallback \(String(describing: failure), privacy: .public)")
         webView.load(URLRequest(url: url))
         return .fellBack(failure)
