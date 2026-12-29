@@ -61,6 +61,31 @@ enum AIModeTranslationText {
         return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// 关于一张图的回答(图里文字的译文、提问的回答):没有原文可对照,只去掉两头的客套话,分段照旧。
+    /// 标题 / 粗体的记号(`AIModeAnswerReader.headingMark` 等)原样留下。
+    static func cleanPictureAnswer(_ raw: String) -> String {
+        let marks: Set<Character> = [AIModeAnswerReader.headingMark, AIModeAnswerReader.boldMark, AIModeAnswerReader.endMark]
+        var lines = raw.replacingOccurrences(of: "\u{00A0}", with: " ")
+            .replacingOccurrences(of: "\u{200B}", with: "")
+            .replacingOccurrences(of: String(markerSentinel), with: "")
+            .components(separatedBy: "\n")
+            .map { trimmingTrailingSpaces($0) }
+        // 判断用不带记号的那一份,删的时候两份一起删
+        var plain = lines.map { line in line.filter { !marks.contains($0) } }
+        func dropFirst() { lines.removeFirst(); plain.removeFirst() }
+        func dropLast() { lines.removeLast(); plain.removeLast() }
+        func trimEdges() {
+            while let first = plain.first, isBlank(first) { dropFirst() }
+            while let last = plain.last, isBlank(last) { dropLast() }
+        }
+        trimEdges()
+        if let first = plain.first, plain.count > 1, matches(first, introLine) { dropFirst(); trimEdges() }
+        if let last = plain.last, plain.count > 1, matches(last, disclaimer) { dropLast(); trimEdges() }
+        if let last = plain.last, plain.count > 1, matches(last, offer) { dropLast(); trimEdges() }
+        return lines.joined(separator: "\n")
+            .replacingOccurrences(of: #"\n{3,}"#, with: "\n\n", options: .regularExpression)
+    }
+
     private static func trimmingTrailingSpaces(_ line: String) -> String {
         var line = Substring(line)
         while let last = line.last, last == " " || last == "\t" || last == "\r" { line.removeLast() }

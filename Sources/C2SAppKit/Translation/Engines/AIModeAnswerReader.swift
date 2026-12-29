@@ -9,9 +9,19 @@ import Foundation
 /// - 写完以后末尾多一块 `data-xid="Gd7Hsc"`:「AI 可能会出错」+ 复制按钮(`data-ignore-copy`)。
 ///   它出现 = 写完了。段落上的 `data-complete` 不能当写完的标志:长回答中途停顿时它们也都是 true。
 ///
+/// 两个可选项(编辑器用,在装脚本之前设到 window 上,见 `script(rich:findsPicture:)`):
+/// - `__c2sRich`:标题 / 粗体两头带记号(`headingMark` / `boldMark` … `endMark`),给有字体层次的正文用;
+/// - `__c2sFindsPicture`:多报一个 `p` = 回答里有没有生成的图。
+///
 /// 只读 `main-col`,不退回 `data-subtree="aimc"`:后者连提问气泡一起包着,会把指令当成译文。
 enum AIModeAnswerReader {
     static let messageName = "c2sTranslation"
+
+    static let headingMark: Character = "\u{E001}", boldMark: Character = "\u{E002}", endMark: Character = "\u{E003}"
+
+    static func script(rich: Bool, findsPicture: Bool) -> String {
+        "window.__c2sRich = \(rich); window.__c2sFindsPicture = \(findsPicture);\n" + script
+    }
 
     /// 报给原生侧:`{t: 文字, d: 写完了没有}`。`window.__c2sReadAnswer()` 可直接调用(单测用)。
     static let script = #"""
@@ -38,8 +48,13 @@ enum AIModeAnswerReader {
 
       function read(root) {
         var out = '', afterMark = false; // afterMark:刚写完列表符号,后面第一个块不换行
+        var rich = !!window.__c2sRich, inStyle = false;
         function breakLine(count) {
           if (afterMark) { return; }
+          if (rich) { // 刚开了标题 / 粗体,里面第一个块不再换行
+            var before = out.replace(/[\uE001\uE002]+$/, '');
+            if (before !== out && (before === '' || /\n$/.test(before))) { return; }
+          }
           var have = 0;
           while (have < out.length && out[out.length - 1 - have] === '\n') { have++; }
           if (out.length === 0) { return; }
@@ -51,7 +66,7 @@ enum AIModeAnswerReader {
             var text = node.nodeValue;
             if (!pre) {
               text = text.replace(/[ \t\r\n]+/g, ' ');
-              if (out === '' || /[ \n]$/.test(out)) { text = text.replace(/^ /, ''); }
+              if (out === '' || /[ \n][\uE001-\uE003]*$/.test(out)) { text = text.replace(/^ /, ''); }
             }
             if (text) { out += text; afterMark = false; }
             return;
@@ -87,7 +102,14 @@ enum AIModeAnswerReader {
           }
           var ws = pre;
           if (!ws && (block || tag === 'SPAN' || tag === 'CODE')) { ws = /^(pre|break-spaces)/.test(getComputedStyle(node).whiteSpace); }
+          var style = '';
+          if (rich && !inStyle) {
+            if (/^H[1-6]$/.test(tag) || node.getAttribute('role') === 'heading') { style = '\uE001'; }
+            else if (tag === 'B' || tag === 'STRONG' || parseInt(getComputedStyle(node).fontWeight, 10) >= 600) { style = '\uE002'; }
+          }
+          if (style) { out += style; inStyle = true; }
           for (var k = node.firstChild; k; k = k.nextSibling) { walk(k, ws); }
+          if (style) { out = out.replace(/\s+$/, '') + '\uE003'; inStyle = false; }
           if (tag === 'TD' || tag === 'TH') { if (node.nextElementSibling) { out += '\t'; } }
           if (block && out.length > before) { breakLine(gap); }
         }
@@ -106,22 +128,34 @@ enum AIModeAnswerReader {
         return false;
       }
 
+      // 回答里生成的图(来源的小图标、头像不算)
+      function hasPicture(root) {
+        if (!window.__c2sFindsPicture) { return false; }
+        var list = root.querySelectorAll('img,canvas');
+        for (var i = 0; i < list.length; i++) {
+          var box = list[i].getBoundingClientRect();
+          if (box.width >= 160 && box.height >= 110 && !list[i].closest('a[href],[data-suuid]')) { return true; }
+        }
+        return false;
+      }
+
       window.__c2sReadAnswer = function () {
         var root = answer();
-        if (!root) { return { t: '', d: false }; }
-        return { t: read(root), d: finishedWriting(root) };
+        if (!root) { return { t: '', d: false, p: false }; }
+        return { t: read(root), d: finishedWriting(root), p: hasPicture(root) };
       };
 
-      var last = null, finished = false, pending = false, settle = null;
+      var last = null, lastPicture = false, finished = false, pending = false, settle = null;
       function post(m) { try { window.webkit.messageHandlers.c2sTranslation.postMessage(m); } catch (e) {} }
       function check() {
         if (finished) { return; }
         var now = window.__c2sReadAnswer();
-        if (now.t !== last) {
+        if (now.t !== last || now.p !== lastPicture) {
           last = now.t;
+          lastPicture = now.p;
           clearTimeout(settle);
           settle = null;
-          if (now.t) { post({ t: now.t, d: false }); }
+          if (now.t || now.p) { post({ t: now.t, d: false, p: now.p }); }
         }
         // 结尾标记出现后再等一小会儿,确认最后一批文字也读到了
         if (!now.t || !now.d || settle) { return; }
@@ -131,7 +165,7 @@ enum AIModeAnswerReader {
           if (final.t !== last || !final.d) { check(); return; }
           finished = true;
           observer.disconnect();
-          post({ t: final.t, d: true });
+          post({ t: final.t, d: true, p: final.p });
         }, 80);
       }
       var observer = new MutationObserver(function () {
