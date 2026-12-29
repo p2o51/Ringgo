@@ -75,7 +75,8 @@ enum AIModeAnswerReader {
           var tag = node.tagName.toUpperCase();
           if (tag === 'BR') { out = out.replace(/ +$/, '') + '\n'; return; }
           if (tag === 'IMG') { return; }
-          var block = BLOCK.test(tag);
+          // 句子中间的名称是一个 display:contents 的 div:没有自己的框,不换行
+          var block = BLOCK.test(tag) && getComputedStyle(node).display !== 'contents';
           var tight = tag === 'LI' || tag === 'TR' || tag === 'DT' || tag === 'DD';
           // 列表项里再套的 div / p 不另起段
           var inItem = node.parentElement && node.parentElement.closest('li,td,th') && root.contains(node.parentElement.closest('li,td,th'));

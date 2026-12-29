@@ -52,7 +52,25 @@ final class EditorSearchTests: XCTestCase {
     func testPictureAnswerLosesOnlyTheChatAroundIt() {
         XCTAssertEqual(AIModeTranslationText.cleanPictureAnswer("\n\n\u{E001}台灯\u{E003}\n\n\n\n189 欧元\n\nAI 可能会出错，请注意核查 AI 回答\n"),
                        "\u{E001}台灯\u{E003}\n\n189 欧元")
+        let titled = "\u{E001}图片文字翻译\u{E003}\n\nNona 台灯"
+        XCTAssertEqual(AIModeTranslationText.cleanPictureAnswer(titled, isTranslation: true), "Nona 台灯")
+        XCTAssertEqual(AIModeTranslationText.cleanPictureAnswer(titled), titled, "提问的回答里那可能就是内容")
         XCTAssertEqual(AIModeTranslationText.cleanPictureAnswer("放得下。"), "放得下。", "只有一行时不能删光")
+    }
+
+    func testOffersAtTheEndAreDropped() {
+        func clean(_ s: String, _ done: Bool = true) -> String { AIModeTranslationText.cleanPictureAnswer(s, isComplete: done) }
+        let answer = "高 42 厘米。\n\n• 直径 34 厘米\n• 电线 1.8 米"
+        XCTAssertEqual(clean(answer + "\n\n如果你想了解这盏灯的更多信息，我可以帮你：\n\n• 翻译规格\n• 估算电压\n\n请告诉我你需要哪方面的协助。"), answer)
+        XCTAssertEqual(clean(answer + "\n\n如果您想评估这盏灯，我可以为您提供以下帮助：\n\n• 换算价格"), answer)
+        XCTAssertEqual(clean(answer), answer, "回答自己的列表不动")
+        let list = "放得下,步骤:\n\n• 量一下\n• 摆上去"
+        XCTAssertEqual(clean(list), list)
+        XCTAssertEqual(clean(answer + "\n\n如果你想", false), answer, "没写完的先不给")
+        let advice = answer + "\n\n如果你把灯放在卧室，换暖光灯泡。"
+        XCTAssertEqual(clean(advice, false), answer)
+        XCTAssertEqual(clean(advice), advice, "写完了,不是客套话 → 留下")
+        XCTAssertEqual(clean("如果你想"), "如果你想")
     }
 
     func testLensLandingKeepsTheSession() {
@@ -221,6 +239,17 @@ final class EditorSearchTests: XCTestCase {
         await finish(translate)
         XCTAssertEqual(rig.search.face, .page)
         XCTAssertTrue(rig.search.webView?.superview === rig.holder)
+    }
+
+    /// Google 把句子里的名称放在 display:contents 的 div 里。
+    func testANameInsideASentenceStaysInTheLine() async {
+        rig.answer = """
+        <!doctype html><body><div data-container-id="main-col"><div style="display:contents"><div data-sfc-cp=""><span>这盏名为 </span>\
+        <div style="display:contents"><span>Lampada Nona</span></div> 的台灯高 <strong>42 厘米</strong>。</div></div>
+        <div data-xid="Gd7Hsc">AI 可能会出错</div></div></body>
+        """
+        await finish(.ask("多高?"))
+        XCTAssertEqual(rig.search.answerText, "这盏名为 Lampada Nona 的台灯高 42 厘米。")
     }
 
     func testAPictureInTheAnswerShowsThePage() async {

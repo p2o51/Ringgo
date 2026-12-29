@@ -63,7 +63,8 @@ enum AIModeTranslationText {
 
     /// 关于一张图的回答(图里文字的译文、提问的回答):没有原文可对照,只去掉两头的客套话,分段照旧。
     /// 标题 / 粗体的记号(`AIModeAnswerReader.headingMark` 等)原样留下。
-    static func cleanPictureAnswer(_ raw: String) -> String {
+    /// `isComplete` = false:还在写,像客套话开头的最后一段先不给(写完再判断),免得出来又缩回去。
+    static func cleanPictureAnswer(_ raw: String, isTranslation: Bool = false, isComplete: Bool = true) -> String {
         let marks: Set<Character> = [AIModeAnswerReader.headingMark, AIModeAnswerReader.boldMark, AIModeAnswerReader.endMark]
         var lines = raw.replacingOccurrences(of: "\u{00A0}", with: " ")
             .replacingOccurrences(of: "\u{200B}", with: "")
@@ -79,12 +80,45 @@ enum AIModeTranslationText {
             while let last = plain.last, isBlank(last) { dropLast() }
         }
         trimEdges()
-        if let first = plain.first, plain.count > 1, matches(first, introLine) { dropFirst(); trimEdges() }
+        if let first = plain.first, plain.count > 1,
+           matches(first, introLine) || (isTranslation && matches(first, pictureTitle)) { dropFirst(); trimEdges() }
         if let last = plain.last, plain.count > 1, matches(last, disclaimer) { dropLast(); trimEdges() }
         if let last = plain.last, plain.count > 1, matches(last, offer) { dropLast(); trimEdges() }
+        if let start = offerListStart(plain) ?? (isComplete ? nil : unfinishedOfferStart(plain)) {
+            while plain.count > start { dropLast() }
+            trimEdges()
+        }
         return lines.joined(separator: "\n")
             .replacingOccurrences(of: #"\n{3,}"#, with: "\n\n", options: .regularExpression)
     }
+
+    /// 末尾一整段「如果你想了解更多,我可以帮你:• … • … 请告诉我……」从哪一行开始(不在开头;认不全就不动)。
+    private static func offerListStart(_ plain: [String]) -> Int? {
+        var index = plain.count - 1
+        func skipBlank() { while index > 0, isBlank(plain[index]) { index -= 1 } }
+        if index > 0, matches(plain[index], offerEnd) { index -= 1; skipBlank() }
+        while index > 0, matches(plain[index], #"^\s*(•|\d{1,2}[.)])\s"#) { index -= 1; skipBlank() }
+        return index > 0 && matches(plain[index], offerHead) ? index : nil
+    }
+
+    private static func unfinishedOfferStart(_ plain: [String]) -> Int? {
+        guard let index = plain.indices.last, index > 0, matches(plain[index], offerOpening) else { return nil }
+        return index
+    }
+
+    private static let offerOpening = #"^(如果|若|要是|需要)(你|您|我)|^(if you|would you like|do you want|let me know)\b|^(もし|他に|ほかに|必要)"#
+    private static let offerHead =
+        #"^(如果|若|要是)(你|您).{0,80}(我可以|我能|请回答|(可以)?告诉我).{0,40}[：:]$"#
+        + #"|^if you\b.{0,140}\b(I can|let me know|tell me)\b.{0,80}:$"#
+        + #"|^(もし|他に|ほかに|必要).{0,100}(できます|ください|お手伝い).{0,20}[：:]$"#
+    private static let offerEnd =
+        #"^(请|欢迎|随时|可以|直接)?(随时)?告诉我.{0,60}$|^(just )?(let me know|tell me)\b.{0,160}$"#
+        + #"|^.{0,60}(お知らせください|教えてください|お聞かせください)[。.]?$"#
+
+    /// 整张图的译文上面自己加的标题:「图片文字翻译」「Image translation」。
+    private static let pictureTitle =
+        #"^(这张)?(图片|图像|图中|截图)(上|中|里)?的?(所有)?(文字|文本|内容)?的?(中文|英文|日文)?(翻译|译文)(结果)?$"#
+        + #"|^(image|picture)( text)? translation$|^画像(内)?の?(テキスト|文字)?の?翻訳(結果)?$"#
 
     private static func trimmingTrailingSpaces(_ line: String) -> String {
         var line = Substring(line)
