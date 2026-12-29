@@ -364,7 +364,6 @@ struct ResultWebView: NSViewRepresentable {
                                                            originHost: origin.host,
                                                            pageURL: webView.url,
                                                            wantsCamera: type != .microphone)
-            voiceLog.notice("media capture request origin=\(origin.protocol, privacy: .public)://\(origin.host, privacy: .public) mainFrame=\(frame.isMainFrame) frame=\(frame.request.url?.host ?? "nil", privacy: .public) page=\(webView.url?.absoluteString ?? "nil", privacy: .public) type=\(type.rawValue) → \(decision == .grant ? "grant" : "deny", privacy: .public)")
             decisionHandler(decision)
         }
 

@@ -1,9 +1,5 @@
 import AppKit
 import WebKit
-import os
-
-/// 语音 / 模型档位的诊断日志(notice 级,`log show --predicate 'subsystem == "dev.ringgo.Ringgo" AND category == "voice"'` 可查)。
-let voiceLog = Logger(subsystem: "dev.ringgo.Ringgo", category: "voice")
 import C2SCore
 
 // MARK: - AI 模式页面自带输入框的原生遥控(语音 + 模型档位)
@@ -478,7 +474,6 @@ public final class ResultVoiceInput {
     }
 
     public func cancel() {
-        voiceLog.notice("voice cancel (state=\(String(describing: self.state), privacy: .public))")
         task?.cancel()
         task = nil
         timeout?.cancel()
@@ -501,7 +496,6 @@ public final class ResultVoiceInput {
                     continuation.resume(returning: (value as? String) ?? "nil")
                 }
             }
-            voiceLog.notice("voice send → \(result, privacy: .public)")
             guard let self, self.state == .listening || self.state == .preparing else { return }
             guard result == "clicked" else { self.finish(.failed(.nothingHeard)); return }
             self.armTimeout(Self.submitGrace + 2) { [weak self] in
@@ -524,7 +518,6 @@ public final class ResultVoiceInput {
     """#
 
     private func begin(loadIfNeeded: Bool) {
-        voiceLog.notice("voice begin url=\(self.webView?.url?.absoluteString ?? "nil", privacy: .public) loadIfNeeded=\(loadIfNeeded)")
         state = .preparing
         task = Task { @MainActor [weak self] in
             guard let self, let webView = self.webView else { return }
@@ -532,16 +525,13 @@ public final class ResultVoiceInput {
             if loadIfNeeded, !onLanding {
                 await AIModePage.loadLanding(in: webView)
             }
-            let composerReady = await AIModePage.waitForComposer(in: webView, timeout: 10)
-            voiceLog.notice("voice composer ready=\(composerReady) url=\(webView.url?.absoluteString ?? "nil", privacy: .public)")
-            guard composerReady, !Task.isCancelled else {
+            guard await AIModePage.waitForComposer(in: webView, timeout: 10), !Task.isCancelled else {
                 if !Task.isCancelled { self.finish(.failed(.pageNotReady)) }
                 return
             }
             self.startURL = webView.url
             self.observe(webView)
             let result = await AIModePage.call(webView, "clickMic()")
-            voiceLog.notice("voice clickMic → \(result ?? "nil", privacy: .public) capture=\(webView.microphoneCaptureState.rawValue)")
             guard !Task.isCancelled else { return }
             guard result == "clicked" else {
                 self.finish(.failed(.micButtonNotFound))
@@ -567,12 +557,11 @@ public final class ResultVoiceInput {
     }
 
     private func captureStateChanged(_ capture: WKMediaCaptureState) {
-        voiceLog.notice("voice capture state=\(capture.rawValue) (0 none,1 active,2 muted) voiceState=\(String(describing: self.state), privacy: .public)")
         switch capture {
         case .active:
             heardSomething = true
             timeout?.cancel()
-            if state == .preparing { state = .listening; voiceLog.notice("voice → listening (mic active)") }
+            if state == .preparing { state = .listening }
         case .none, .muted:
             guard state == .listening else { return }
             // 说完了:等页面提交;等不到就回到空闲(什么都没听到 / 用户点了停止)
@@ -591,19 +580,6 @@ public final class ResultVoiceInput {
         finish(.submitted(query))
     }
 
-    private var pollTick = 0
-    /// 诊断:页面此刻的样子(网址、输入框字数、可见性、播报区 / 对话框里的文字)。
-    static let probeJS = #"""
-    (function(){
-      function vis(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0;}
-      var ta=Array.prototype.slice.call(document.querySelectorAll('textarea')).filter(vis)[0];
-      var live=Array.prototype.slice.call(document.querySelectorAll('[aria-live],[role=status],[role=dialog],[role=alert]')).filter(vis)
-        .map(function(e){return (e.getAttribute('role')||'live')+':'+(e.innerText||'').replace(/\s+/g,' ').slice(0,80);}).filter(function(t){return t.length>6;}).slice(0,4);
-      var btns=Array.prototype.slice.call(document.querySelectorAll('button')).filter(vis).map(function(b){return b.getAttribute('aria-label')||'';}).filter(Boolean).slice(0,12);
-      return JSON.stringify({u:location.pathname+location.search.slice(0,60),vis:document.visibilityState,ta:ta?ta.value.length:-1,live:live,btns:btns});
-    })()
-    """#
-
     /// 网页语音识别不一定反映在 `microphoneCaptureState` 上:输入框里出现识别中的文字也算在听。
     private func pollListening(_ webView: WKWebView) {
         listenPoll = Task { @MainActor [weak self, weak webView] in
@@ -615,17 +591,7 @@ public final class ResultVoiceInput {
                         continuation.resume(returning: (result as? String) ?? "")
                     }
                 }
-                self.pollTick += 1
-                if self.pollTick % 4 == 0 {
-                    let probe = await withCheckedContinuation { continuation in
-                        webView.evaluateJavaScript(Self.probeJS) { result, _ in
-                            continuation.resume(returning: (result as? String) ?? "nil")
-                        }
-                    }
-                    voiceLog.notice("voice probe t=\(self.pollTick / 4)s capture=\(webView.microphoneCaptureState.rawValue) \(probe, privacy: .public)")
-                }
                 if !text.isEmpty, self.state == .preparing {
-                    voiceLog.notice("voice hearing (composer has text)")
                     self.timeout?.cancel()
                     self.heardSomething = true
                     self.state = .listening
@@ -642,7 +608,6 @@ public final class ResultVoiceInput {
     }
 
     private func finish(_ final: State) {
-        voiceLog.notice("voice finish → \(String(describing: final), privacy: .public)")
         listenPoll?.cancel()
         listenPoll = nil
         if let page = capture {

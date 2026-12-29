@@ -55,7 +55,6 @@ final class VoiceCapturePage: NSObject, WKNavigationDelegate, WKUIDelegate {
               let query = AIModePage.query(of: url)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !query.isEmpty else { return }
         delivered = true
-        voiceLog.notice("voice capture got query (\(query.count) chars)")
         webView.stopLoading()
         onQuery?(query)
     }
@@ -86,7 +85,6 @@ final class VoiceCapturePage: NSObject, WKNavigationDelegate, WKUIDelegate {
                                                        originHost: origin.host,
                                                        pageURL: webView.url,
                                                        wantsCamera: type != .microphone)
-        voiceLog.notice("voice capture media request \(origin.host, privacy: .public) → \(decision == .grant ? "grant" : "deny", privacy: .public)")
         decisionHandler(decision)
     }
 
@@ -96,7 +94,6 @@ final class VoiceCapturePage: NSObject, WKNavigationDelegate, WKUIDelegate {
     func webViewRequestSpeechRecognitionPermission(_ webView: WKWebView, for origin: WKSecurityOrigin,
                                                    decisionHandler: @escaping (Bool) -> Void) {
         let allow = origin.protocol.lowercased() == "https" && AIModePage.isGoogleHost(origin.host)
-        voiceLog.notice("voice capture speech-recognition request \(origin.host, privacy: .public) → \(allow ? "grant" : "deny", privacy: .public)")
         decisionHandler(allow)
     }
 }
