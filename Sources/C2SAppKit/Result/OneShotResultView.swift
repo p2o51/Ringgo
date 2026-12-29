@@ -49,6 +49,9 @@ struct OneShotResultView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
+            if case .partial = content.body {
+                ProgressView().controlSize(.mini)
+            }
             if canCopy {
                 Button(action: performCopy) {
                     Image(systemName: copied ? "checkmark" : "doc.on.doc")
@@ -67,9 +70,9 @@ struct OneShotResultView: View {
 
     private var canCopy: Bool {
         switch content.body {
-        case .text(let s): return !s.isEmpty
+        case .text(let s, _): return !s.isEmpty
         case .isolatedWeb: return true
-        case .loading, .error: return false
+        case .loading, .partial, .error, .page: return false
         }
     }
 
@@ -87,26 +90,23 @@ struct OneShotResultView: View {
             }
             .padding(14)
             .modifier(DelayedAppearance(delay: LookupTextBody.loadingIndicatorDelay))
-        case .text(let text):
-            ScrollView {
-                Text(text)
-                    .font(.system(size: 15))
-                    .foregroundStyle(.primary)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
+        case .partial(let text):
+            resultText(text, note: nil)
+        case .text(let text, let note):
+            resultText(text, note: note)
+        case .page(let view, let actions):
+            VStack(alignment: .leading, spacing: 8) {
+                HostedPageView(page: view)
+                actionButtons(actions)
+                    .padding([.horizontal, .bottom], 14)
             }
-        case .error(let message, let actionTitle, let action):
+        case .error(let message, let actions):
             VStack(alignment: .leading, spacing: 10) {
                 Text(message)
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if let actionTitle, let action {
-                    Button(actionTitle, action: action)
-                        .controlSize(.small)
-                        .buttonStyle(.borderedProminent)
-                }
+                actionButtons(actions)
             }
             .padding(14)
         case .isolatedWeb(let url):
@@ -120,9 +120,40 @@ struct OneShotResultView: View {
         }
     }
 
+    private func resultText(_ text: String, note: String?) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(text)
+                    .font(.system(size: 15))
+                    .foregroundStyle(.primary)
+                    .textSelection(.enabled)
+                if let note {
+                    Text(note)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+        }
+    }
+
+    private func actionButtons(_ actions: [OneShotResultContent.Action]) -> some View {
+        HStack(spacing: 8) {
+            ForEach(Array(actions.enumerated()), id: \.offset) { index, action in
+                if index == 0 {
+                    Button(action.title, action: action.handler).buttonStyle(.borderedProminent)
+                } else {
+                    Button(action.title, action: action.handler).buttonStyle(.bordered)
+                }
+            }
+        }
+        .controlSize(.small)
+    }
+
     private func performCopy() {
         switch content.body {
-        case .text(let text):
+        case .text(let text, _):
             guard !text.isEmpty else { return }
             let pb = NSPasteboard.general
             pb.clearContents()
@@ -131,7 +162,7 @@ struct OneShotResultView: View {
             flashCopied()
         case .isolatedWeb:
             webCopyTrigger &+= 1
-        case .loading, .error:
+        case .loading, .partial, .error, .page:
             break
         }
     }
@@ -144,6 +175,20 @@ struct OneShotResultView: View {
             guard !Task.isCancelled else { return }
             copied = false
         }
+    }
+}
+
+/// 把一个现成的 AppKit 视图放进来(验证页的 WebView;归还由翻译引擎负责)。
+private struct HostedPageView: NSViewRepresentable {
+    let page: NSView
+
+    func makeNSView(context: Context) -> NSView { NSView() }
+
+    func updateNSView(_ container: NSView, context: Context) {
+        guard page.superview !== container else { return }
+        page.frame = container.bounds
+        page.autoresizingMask = [.width, .height]
+        container.addSubview(page)
     }
 }
 

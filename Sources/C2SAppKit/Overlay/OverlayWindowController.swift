@@ -184,6 +184,9 @@ public final class OverlayWindowController {
         return nil
     }()
 
+    /// AI 模式翻译的网页垫在这里(看不见,但窗口可见,网页才会正常运行)。
+    var hiddenPageHost: NSView? { isPresenting ? window?.contentView : nil }
+
     @available(macOS 15.0, *)
     var oneShotAppleBridge: AppleTranslationBridge? {
         oneShotAppleBridgeBox as? AppleTranslationBridge

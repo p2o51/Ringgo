@@ -284,14 +284,20 @@
 "lookup.engine.google" = "Google 翻訳";
 /* LLM engine display name */
 "lookup.engine.llm" = "LLM（OpenAI 互換）";
+/* result box error: the AI Mode page opened but had no translation */
+"lookup.err.ai_mode" = "Google AI モードから訳文が返ってきませんでした。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.auth" = "API キーが正しくないか、利用権限がありません。";
+/* result box error: Google shows its consent / sign-in page */
+"lookup.err.consent" = "先に Google のページで確認が必要です。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.empty" = "サービスから結果が返ってきませんでした。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "選択テキスト検索のショートカットを登録できませんでした(OSStatus %d)。ほかのアプリが使用している可能性があります。設定で別のショートカットにしてください。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.http" = "サービスでエラーが発生しました（HTTP %d）。";
+/* result box error: Google's unusual-traffic check */
+"lookup.err.human_check" = "Google がロボットではないことの確認を求めています。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.malformed" = "サービスの応答を読み取れませんでした。";
 /* selection lookup (⌥S) / translation engines */
@@ -318,6 +324,10 @@
 "lookup.loading_ai_translate" = "Google AI モードに翻訳を依頼しています…";
 /* selection lookup (⌥S) / translation engines */
 "lookup.loading_search" = "Google を開いています…";
+/* small line under a translation when the selection was too long */
+"lookup.note.clipped" = "テキストが長いため、最初の %d 文字だけを翻訳しました。";
+/* small line under a translation that stopped midway */
+"lookup.note.incomplete" = "Google の回答が途中で止まったため、訳文が不完全な可能性があります。";
 /* button on an error that needs a key or setting */
 "lookup.open_settings" = "設定を開く";
 /* card order option */
@@ -345,7 +355,7 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.add_language" = "言語を追加…";
 /* selection lookup (⌥S) / translation engines */
-"lookup.settings.ai_mode_caption" = "上のカードに Google AI モードの回答だけを表示します(ウインドウの約半分)。ページ構成を認識できないときはページ全体を表示します。";
+"lookup.settings.ai_mode_caption" = "選択したテキストを Google に送って翻訳します。インターネット接続が必要で、キーは不要です。たいてい 1〜2 秒で表示が始まり、端末内翻訳より少し遅めです。";
 /* Apple engine caption */
 "lookup.settings.apple_caption" = "オフラインで翻訳します。初めて使う言語はカードの案内に従って言語パックをダウンロードしてください。";
 "lookup.settings.apple_caption_v2" = "この Mac 上でオフライン翻訳します。テキストは外に出ません。初めての言語は、結果ボックスで「言語パックをダウンロード」をクリックしてください。";
@@ -439,12 +449,16 @@
 "lookup.settings.translate_languages_caption" = "これらの言語の文字を選択したときに自動で翻訳結果を表示します。";
 /* empty state for translate languages */
 "lookup.settings.translate_languages_empty" = "言語が未設定です。結果ボックスの「翻訳」からいつでも手動で翻訳できます。";
+/* button: show Google's check page in the result box */
+"lookup.show_page" = "ページを表示";
 /* tool strip search toggle tooltip */
 "lookup.toggle_search_help" = "Google 検索を表示／非表示";
 /* selection lookup (⌥S) / translation engines */
 "lookup.translating" = "%@ で翻訳中…";
 /* loading text in the result box (engine name is in the tooltip) */
 "lookup.translating_plain" = "翻訳中…";
+/* button: translate this one time with Apple's on-device engine */
+"lookup.use_on_device" = "この Mac で翻訳";
 /* Menu bar primary action */
 "menu.capture_now" = "画面を囲んで検索";
 /* menu bar action for translating selected text */

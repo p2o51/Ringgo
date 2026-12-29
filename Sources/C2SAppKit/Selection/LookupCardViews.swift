@@ -221,8 +221,19 @@ final class LookupCardView: NSView {
     /// 结果还没到(加载中 / 出错)时收起复制、替换等按钮:没有东西可复制,不摆空按钮。
     var accessoriesHidden = false { didSet { if oldValue != accessoriesHidden { refreshAccessories() } } }
 
+    /// 结果还在往外写:按钮的位置先放一个小转圈,写完换成按钮。
+    var isBusy = false { didSet { if oldValue != isBusy { refreshAccessories() } } }
+    private lazy var busyIndicator: NSProgressIndicator = {
+        let indicator = NSProgressIndicator()
+        indicator.style = .spinning
+        indicator.controlSize = .mini
+        indicator.setAccessibilityLabel(L10n.t("lookup.translating_plain", "正在翻译…"))
+        return indicator
+    }()
+
     private func refreshAccessories() {
-        titleBar.setAccessories((accessoriesHidden ? [] : accessories) + windowControls)
+        if isBusy { busyIndicator.startAnimation(nil) }
+        titleBar.setAccessories((isBusy ? [busyIndicator] : []) + (accessoriesHidden ? [] : accessories) + windowControls)
     }
 
     init(id: LookupCardID, title: String, symbol: String, body: NSView) {
@@ -463,13 +474,24 @@ final class ClosureButton: NSButton {
 
 @MainActor
 final class LookupTextBody: NSView {
-    enum State: Equatable {
-        case loading(String)
-        case text(String)
-        case message(String, actionTitle: String?)
+    /// 提示下面的按钮;第一个是主要动作。
+    struct Action: Equatable {
+        let title: String
+        let handler: () -> Void
+        static func == (lhs: Action, rhs: Action) -> Bool { lhs.title == rhs.title }
     }
 
-    var onAction: (() -> Void)?
+    enum State: Equatable {
+        case loading(String)
+        /// 还在写:只显示,不能复制 / 替换(半截译文)。
+        case partial(String)
+        /// 完整结果;`note` 是正文下面的一行小字(如「只翻译了前 5000 个字」),不会被复制。
+        case text(String, note: String? = nil)
+        case message(String, actions: [Action])
+        /// 要用户处理的网页(人机验证)。
+        case page(NSView, actions: [Action])
+    }
+
     /// 内容自然高度变化(浮窗据此重排)。
     var onNaturalHeightChange: (() -> Void)?
     private(set) var state: State = .loading("")
@@ -478,15 +500,20 @@ final class LookupTextBody: NSView {
     private let textView = NSTextView()
     private let spinner = NSProgressIndicator()
     private let statusLabel = NSTextField(wrappingLabelWithString: "")
-    private let actionButton: NSButton
+    private let noteLabel = NSTextField(wrappingLabelWithString: "")
+    private let actionStack = NSStackView()
+    private var pageView: NSView?
     private static let inset = NSSize(width: 12, height: 8)
     static let font = NSFont.systemFont(ofSize: 15)
+    static let noteFont = NSFont.systemFont(ofSize: 11)
+    /// 人机验证页的高度(验证框 + 说明放得下)。
+    static let pageHeight: CGFloat = 440
+    private static let actionRowHeight: CGFloat = 30
     /// 结果在这段时间内到达就直接出字,不闪一下「正在…」(本机翻译 / 近端接口常在 100ms 内)。
     static let loadingIndicatorDelay: TimeInterval = 0.25
     private var loadingToken = 0
 
     override init(frame: NSRect) {
-        actionButton = NSButton(title: "", target: nil, action: nil)
         super.init(frame: frame)
         textView.isEditable = false
         textView.isSelectable = true
@@ -519,12 +546,15 @@ final class LookupTextBody: NSView {
         statusLabel.maximumNumberOfLines = 4
         addSubview(statusLabel)
 
-        actionButton.bezelStyle = .rounded
-        actionButton.controlSize = .small
-        actionButton.target = self
-        actionButton.action = #selector(actionTapped)
-        actionButton.isHidden = true
-        addSubview(actionButton)
+        noteLabel.font = Self.noteFont
+        noteLabel.textColor = .secondaryLabelColor
+        noteLabel.isHidden = true
+        addSubview(noteLabel)
+
+        actionStack.orientation = .horizontal
+        actionStack.spacing = 8
+        actionStack.isHidden = true
+        addSubview(actionStack)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -532,7 +562,12 @@ final class LookupTextBody: NSView {
     override var isFlipped: Bool { true }
 
     var text: String? {
-        if case .text(let value) = state { return value }
+        if case .text(let value, _) = state { return value }
+        return nil
+    }
+
+    private var note: String? {
+        if case .text(_, let note) = state { return note }
         return nil
     }
 
@@ -541,12 +576,13 @@ final class LookupTextBody: NSView {
     func setState(_ newState: State) {
         state = newState
         loadingToken &+= 1
+        if case .loading = newState {} else { spinner.stopAnimation(nil) }
+        var showsText = false, showsStatus = false
+        var actions: [Action] = []
+        var page: NSView?
         switch newState {
         case .loading(let message):
-            scrollView.isHidden = true
             statusLabel.stringValue = message
-            statusLabel.isHidden = true
-            actionButton.isHidden = true
             // 先留一行空位,过一小会儿还没结果才出转圈和提示
             let token = loadingToken
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.loadingIndicatorDelay) { [weak self] in
@@ -554,41 +590,91 @@ final class LookupTextBody: NSView {
                 self.spinner.startAnimation(nil)
                 self.statusLabel.isHidden = false
             }
-        case .text(let value):
-            spinner.stopAnimation(nil)
-            statusLabel.isHidden = true
-            actionButton.isHidden = true
-            scrollView.isHidden = false
-            textView.string = value
-            textView.setSelectedRange(NSRange(location: 0, length: 0))
-        case .message(let message, let actionTitle):
-            spinner.stopAnimation(nil)
-            scrollView.isHidden = true
+        case .partial(let value):
+            showsText = true
+            show(value)
+        case .text(let value, let note):
+            showsText = true
+            show(value)
+            noteLabel.stringValue = note ?? ""
+        case .message(let message, let buttons):
             statusLabel.stringValue = message
-            statusLabel.isHidden = false
-            actionButton.title = actionTitle ?? ""
-            actionButton.isHidden = actionTitle == nil
+            showsStatus = true
+            actions = buttons
+        case .page(let view, let buttons):
+            page = view
+            actions = buttons
+        }
+        scrollView.isHidden = !showsText
+        noteLabel.isHidden = note == nil
+        statusLabel.isHidden = !showsStatus
+        setActions(actions)
+        if pageView !== page {
+            if pageView?.superview === self { pageView?.removeFromSuperview() }
+            pageView = page
+            if let page {
+                page.autoresizingMask = []
+                addSubview(page)
+            }
         }
         needsLayout = true
         onNaturalHeightChange?()
     }
 
+    /// 换正文。新文字只是接着旧文字往下写时只追加,用户正在选的字和滚动位置不动。
+    private func show(_ value: String) {
+        let old = textView.string
+        if !old.isEmpty, value.hasPrefix(old), let storage = textView.textStorage {
+            let added = String(value.dropFirst(old.count))
+            guard !added.isEmpty else { return }
+            storage.append(NSAttributedString(string: added, attributes: [.font: Self.font,
+                                                                          .foregroundColor: NSColor.labelColor]))
+        } else {
+            textView.string = value
+            textView.setSelectedRange(NSRange(location: 0, length: 0))
+        }
+    }
+
+    private func setActions(_ actions: [Action]) {
+        actionStack.setViews(actions.map { action in
+            let button = ClosureButton(action: action.handler)
+            button.title = action.title
+            button.bezelStyle = .rounded
+            button.controlSize = .small
+            button.font = .systemFont(ofSize: NSFont.systemFontSize(for: .small))
+            return button
+        }, in: .leading)
+        actionStack.isHidden = actions.isEmpty
+    }
+
     /// 给定宽度下正文的自然高度(不含标题栏)。
     func naturalHeight(forWidth width: CGFloat) -> CGFloat {
         switch state {
-        case .text(let value):
+        case .partial(let value):
             return Self.textHeight(value, width: width)
+        case .text(let value, let note):
+            return Self.textHeight(value, width: width) + Self.noteHeight(note, width: width)
+        case .page:
+            return Self.pageHeight + Self.actionRowHeight + Self.inset.height
         case .loading:
             // 与一行结果同高:短结果到达时窗口不跳
             return Self.oneLineHeight
-        case .message(let message, let actionTitle):
+        case .message(let message, let actions):
             let labelWidth = max(40, width - Self.inset.width * 2)
             let rect = (message as NSString).boundingRect(
                 with: NSSize(width: labelWidth, height: 400),
                 options: [.usesLineFragmentOrigin, .usesFontLeading],
                 attributes: [.font: NSFont.systemFont(ofSize: 12)])
-            return ceil(rect.height) + Self.inset.height * 2 + (actionTitle == nil ? 0 : 30)
+            return ceil(rect.height) + Self.inset.height * 2 + (actions.isEmpty ? 0 : Self.actionRowHeight)
         }
+    }
+
+    private static func noteHeight(_ note: String?, width: CGFloat) -> CGFloat {
+        guard let note, !note.isEmpty else { return 0 }
+        let rect = (note as NSString).boundingRect(
+            with: NSSize(width: max(40, width - inset.width * 2), height: 200),
+            options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: noteFont])
+        return ceil(rect.height) + inset.height
     }
 
     static let oneLineHeight: CGFloat = textHeight("Ag", width: 400)
@@ -607,7 +693,10 @@ final class LookupTextBody: NSView {
 
     override func layout() {
         super.layout()
-        scrollView.frame = bounds
+        let noteHeight = Self.noteHeight(note, width: bounds.width)
+        scrollView.frame = NSRect(x: 0, y: 0, width: bounds.width, height: max(0, bounds.height - noteHeight))
+        noteLabel.frame = NSRect(x: Self.inset.width, y: bounds.height - noteHeight,
+                                 width: bounds.width - Self.inset.width * 2, height: max(0, noteHeight - Self.inset.height))
         textView.frame.size.width = scrollView.contentSize.width
         let inset = Self.inset
         let lineMidY = Self.oneLineHeight / 2
@@ -615,15 +704,16 @@ final class LookupTextBody: NSView {
         if case .loading = state {
             statusLabel.frame = NSRect(x: inset.width + 24, y: lineMidY - 9, width: bounds.width - inset.width * 2 - 24, height: 18)
         } else {
-            let labelHeight = max(18, bounds.height - inset.height * 2 - (actionButton.isHidden ? 0 : 30))
+            let labelHeight = max(18, bounds.height - inset.height * 2 - (actionStack.isHidden ? 0 : Self.actionRowHeight))
             statusLabel.frame = NSRect(x: inset.width, y: inset.height, width: bounds.width - inset.width * 2,
                                        height: labelHeight)
         }
-        actionButton.sizeToFit()
-        actionButton.frame.origin = NSPoint(x: inset.width, y: bounds.height - actionButton.frame.height - 6)
+        let stackSize = actionStack.fittingSize
+        actionStack.frame = NSRect(x: inset.width, y: bounds.height - stackSize.height - 6,
+                                   width: stackSize.width, height: stackSize.height)
+        pageView?.frame = NSRect(x: 0, y: 0, width: bounds.width,
+                                 height: max(0, bounds.height - Self.actionRowHeight - inset.height))
     }
-
-    @objc private func actionTapped() { onAction?() }
 }
 
 // MARK: - 网页卡正文(热池 WKWebView:Google 搜索 / AI 模式 / AI 模式翻译)

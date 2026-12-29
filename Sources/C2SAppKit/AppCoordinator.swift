@@ -51,6 +51,8 @@ public final class AppCoordinator: ObservableObject {
     private var lensPreparationTask: Task<Void, Never>?
     private var oneShotTask: Task<Void, Never>?
     private var oneShotGeneration = 0
+    /// 正在用的 AI 模式翻译(握着一个看不见的 WebView)。
+    private var oneShotAIMode: AIModeTranslationEngine?
     private var speculativeCapture: Task<CaptureResult, Error>?
     private var overlaySessionID = 0
     private var settingsSink: AnyCancellable?
@@ -689,9 +691,7 @@ public final class AppCoordinator: ObservableObject {
         barcodeTask = nil
         lensPreparationTask?.cancel()
         lensPreparationTask = nil
-        oneShotTask?.cancel()
-        oneShotTask = nil
-        oneShotGeneration &+= 1
+        cancelOneShot()
         // 只放引用不 cancel:shootWindow 已捕获本地引用,取消会把实抓打断成回退路径
         shotSCWindowsTask = nil
         currentCapture = nil
@@ -716,9 +716,7 @@ public final class AppCoordinator: ObservableObject {
         lastTextQuery = q
         lensPreparationTask?.cancel()
         lensPreparationTask = nil
-        oneShotTask?.cancel()
-        oneShotTask = nil
-        oneShotGeneration &+= 1
+        cancelOneShot()
         lastImageSearchRect = nil
         lastLensThumbnail = nil
         pendingLensPrompt = nil
@@ -734,9 +732,7 @@ public final class AppCoordinator: ObservableObject {
     private func askAboutSelection(_ question: String) {
         let q = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return }
-        oneShotTask?.cancel()
-        oneShotTask = nil
-        oneShotGeneration &+= 1
+        cancelOneShot()
         promptMode = nil
 
         if lastImageSearchRect != nil || lastLensThumbnail != nil || lensPreparationTask != nil {
@@ -765,7 +761,12 @@ public final class AppCoordinator: ObservableObject {
         performSelectionTranslation(of: text)
     }
 
-    private func performSelectionTranslation(of text: String, downloadModel: Bool = false) {
+    /// - Parameters:
+    ///   - engineOverride: 只这一次换个引擎(「用本机翻译」),不改设置。
+    ///   - resuming: 用户正在上面处理 Google 验证页的那次翻译:显示页面,处理完接着出译文。
+    private func performSelectionTranslation(of text: String, downloadModel: Bool = false,
+                                             engineOverride: TranslationEngineKind? = nil,
+                                             resuming blocked: AIModeTranslationEngine? = nil) {
         let lookupSettings = SelectionTranslateSettings.shared
         let targetCode = currentTranslationTargetCode()
         let targetName = TranslationLanguageOption.option(for: targetCode).displayName
@@ -781,10 +782,16 @@ public final class AppCoordinator: ObservableObject {
         }()
 
         let engineKind: TranslationEngineKind = {
-            if lookupSettings.engine == .apple, #unavailable(macOS 15.0) { return .google }
-            return lookupSettings.engine
+            let kind = engineOverride ?? lookupSettings.engine
+            if kind == .apple, #unavailable(macOS 15.0) { return .google }
+            return kind
         }()
         let engine: TranslationEngine? = {
+            if let blocked { return blocked }
+            if engineKind == .googleAIMode {
+                let model = settings.tools.tool(id: ToolDefinition.builtInTextTranslateID)?.model ?? .default
+                return AIModeTranslationEngine(model: model) { [weak self] in self?.overlay.hiddenPageHost }
+            }
             if #available(macOS 15.0, *), let bridge = overlay.oneShotAppleBridge {
                 return lookupSettings.makeTextEngine(kind: engineKind, appleBridge: bridge)
             }
@@ -794,27 +801,43 @@ public final class AppCoordinator: ObservableObject {
 
         promptMode = .translate
         lastTextQuery = text
-        oneShotTask?.cancel()
-        oneShotGeneration &+= 1
+        if blocked == nil { cancelOneShot() } else { oneShotTask?.cancel(); oneShotGeneration &+= 1 }
         let gen = oneShotGeneration
 
-        let loadingMsg = downloadModel
-            ? L10n.t("lookup.downloading_model", "正在下载语言包…")
-            : L10n.t("lookup.translating_plain", "正在翻译…")
-        overlay.showResult(
-            .oneShot(OneShotResultContent(title: pairLabel,
-                                          icon: "translate",
-                                          subtitle: engine.kind.displayName,
-                                          body: .loading(loadingMsg))),
-            query: text,
-            chip: chip
-        )
+        let show: @MainActor (OneShotResultContent.Body) -> Void = { [weak self] body in
+            guard let self, self.phase == .overlayActive, self.oneShotGeneration == gen else { return }
+            self.overlay.showResult(
+                .oneShot(OneShotResultContent(title: pairLabel, icon: "translate",
+                                              subtitle: engine.kind.displayName, body: body)),
+                query: text, chip: chip)
+        }
+        let retry = OneShotResultContent.Action(title: L10n.t("common.retry", "重试")) { [weak self] in
+            self?.performSelectionTranslation(of: text, engineOverride: engineOverride)
+        }
+        var onDevice: [OneShotResultContent.Action] = []
+        if engine.kind == .googleAIMode, #available(macOS 15.0, *) {
+            onDevice = [.init(title: L10n.t("lookup.use_on_device", "用本机翻译")) { [weak self] in
+                self?.performSelectionTranslation(of: text, engineOverride: .apple)
+            }]
+        }
+        let translating = OneShotResultContent.Body.loading(L10n.t("lookup.translating_plain", "正在翻译…"))
 
         let pending: Task<TranslationOutput, Error>
-        if downloadModel, #available(macOS 15.0, *), let apple = engine as? AppleTranslationEngine {
+        if let blocked, let page = blocked.blockedPage {
+            show(.page(page, actions: [retry] + onDevice))
+            pending = Task { @MainActor in
+                try await blocked.continueAfterBlock(onPassed: { show(translating) }, onPartial: { show(.partial($0)) })
+            }
+        } else if downloadModel, #available(macOS 15.0, *), let apple = engine as? AppleTranslationEngine {
+            show(.loading(L10n.t("lookup.downloading_model", "正在下载语言包…")))
             NSApp.activate(ignoringOtherApps: true)
             pending = Task { @MainActor in try await apple.downloadAndTranslate(req) }
+        } else if let streaming = engine as? StreamingTranslationEngine {
+            show(translating)
+            oneShotAIMode = engine as? AIModeTranslationEngine
+            pending = Task { @MainActor in try await streaming.translate(req, onPartial: { show(.partial($0)) }) }
         } else {
+            show(translating)
             pending = Task.detached(priority: .userInitiated) { try await engine.translate(req) }
         }
 
@@ -825,53 +848,37 @@ public final class AppCoordinator: ObservableObject {
                 } onCancel: {
                     pending.cancel()
                 }
-                guard let self, !Task.isCancelled,
-                      self.phase == .overlayActive,
-                      self.oneShotGeneration == gen else { return }
-                self.overlay.showResult(
-                    .oneShot(OneShotResultContent(title: pairLabel,
-                                                  icon: "translate",
-                                                  subtitle: engine.kind.displayName,
-                                                  body: .text(output.text))),
-                    query: text,
-                    chip: chip
-                )
+                guard !Task.isCancelled else { return }
+                let notes = [SelectionLookupController.clipNote(for: text), output.note].compactMap { $0 }
+                show(.text(output.text, note: notes.isEmpty ? nil : notes.joined(separator: "\n")))
             } catch is CancellationError {
                 return
             } catch {
-                guard let self, !Task.isCancelled,
-                      self.phase == .overlayActive,
-                      self.oneShotGeneration == gen else { return }
-                let message = TranslationEngineError.userMessage(for: error)
+                guard !Task.isCancelled else { return }
+                let primary: OneShotResultContent.Action
                 if case TranslationEngineError.modelNotInstalled = error {
-                    self.overlay.showResult(
-                        .oneShot(OneShotResultContent(
-                            title: pairLabel,
-                            icon: "translate",
-                            subtitle: engine.kind.displayName,
-                            body: .error(message: message,
-                                         actionTitle: L10n.t("lookup.download_model", "下载语言包"),
-                                         action: { [weak self] in self?.performSelectionTranslation(of: text, downloadModel: true) })
-                        )),
-                        query: text,
-                        chip: chip
-                    )
+                    primary = .init(title: L10n.t("lookup.download_model", "下载语言包")) { [weak self] in
+                        self?.performSelectionTranslation(of: text, downloadModel: true, engineOverride: engineOverride)
+                    }
+                } else if let aiMode = engine as? AIModeTranslationEngine, aiMode.blockedPage != nil {
+                    primary = .init(title: L10n.t("lookup.show_page", "显示页面")) { [weak self] in
+                        self?.performSelectionTranslation(of: text, resuming: aiMode)
+                    }
                 } else {
-                    self.overlay.showResult(
-                        .oneShot(OneShotResultContent(
-                            title: pairLabel,
-                            icon: "translate",
-                            subtitle: engine.kind.displayName,
-                            body: .error(message: message,
-                                         actionTitle: L10n.t("common.retry", "重试"),
-                                         action: { [weak self] in self?.performSelectionTranslation(of: text) })
-                        )),
-                        query: text,
-                        chip: chip
-                    )
+                    primary = retry
                 }
+                show(.error(message: TranslationEngineError.userMessage(for: error), actions: [primary] + onDevice))
             }
         }
+    }
+
+    /// 结束当前一次性结果(迟到的结果作废,看不见的网页归还)。
+    private func cancelOneShot() {
+        oneShotTask?.cancel()
+        oneShotTask = nil
+        oneShotGeneration &+= 1
+        oneShotAIMode?.discard()
+        oneShotAIMode = nil
     }
 
     // MARK: - F15 可视化 / 图片编辑(2026-07-03:AI Mode 让 Gemini 出图表或 nano banana 出图)
@@ -965,8 +972,7 @@ public final class AppCoordinator: ObservableObject {
                                     selectionText: String,
                                     renderedPrompt: String,
                                     chip: QueryModeChip) {
-        oneShotTask?.cancel()
-        oneShotGeneration &+= 1
+        cancelOneShot()
         let gen = oneShotGeneration
         let lookupSettings = SelectionTranslateSettings.shared
 
@@ -1012,12 +1018,11 @@ public final class AppCoordinator: ObservableObject {
                             title: tool.name,
                             icon: tool.icon,
                             subtitle: llm.model,
-                            body: .error(message: message,
-                                         actionTitle: L10n.t("common.retry", "重试"),
-                                         action: { [weak self] in
-                                             self?.runOneShotTextTool(tool, selectionText: selectionText,
-                                                                      renderedPrompt: renderedPrompt, chip: chip)
-                                         })
+                            body: .error(message: message, actions: [
+                                .init(title: L10n.t("common.retry", "重试")) { [weak self] in
+                                    self?.runOneShotTextTool(tool, selectionText: selectionText,
+                                                             renderedPrompt: renderedPrompt, chip: chip)
+                                }])
                         )),
                         query: selectionText,
                         chip: chip

@@ -4,7 +4,8 @@ import C2SCore
 
 /// ⌥S「划词，不冻结」主流程：
 /// 读选中文字（AX → ⌘C 兜底）→ 语言判断 → 紧凑的一次性结果框（无 AI Mode 网页）。
-/// - 命中「需要翻译的语言」→ 立即在结果框里输出译文（Apple / Google / DeepL / 大模型），
+/// - 命中「需要翻译的语言」→ 立即在结果框里输出译文（Google AI 模式 / Apple / Google / DeepL / 大模型；
+///   AI 模式在看不见的网页里问，边写边显示，结果框里只有译文文字），
 ///   顶部可一键切换「解释 / 总结 / 润色 / 自定义一次性工具」或按需展开常规 Google 搜索。
 /// - 未命中需要翻译的语言 → 顶部同样提供一次性工具栏，下方展示常规 Google 搜索（非 AI Mode）。
 /// - 读不到选区 → 回退圈选（同 ⌘⇧S）。
@@ -16,6 +17,9 @@ public final class SelectionLookupController {
     struct Metrics: Equatable {
         var selectionRead: Duration?
         var panelShown: Duration?
+        /// 第一批译文可见(不边写边给的引擎 = translationVisible)。
+        var firstText: Duration?
+        /// 完整译文可见。
         var translationVisible: Duration?
         var searchFirstPaint: Duration?
         var aiTranslationRevealed: Duration?
@@ -50,14 +54,22 @@ public final class SelectionLookupController {
     /// 每次新选区 +1：迟到的异步结果一律作废。
     private var generation = 0
     /// 同一选区内各一次性工具已完成的纯文本结果缓存（切回瞬显）。
-    private var cachedResults: [String: String] = [:]
+    private var cachedResults: [String: CachedResult] = [:]
+    private struct CachedResult {
+        let text: String
+        var note: String?
+    }
+    /// 正在用的 AI 模式翻译(握着一个看不见的 WebView):切工具、关窗时要归还。
+    private var aiModeEngine: AIModeTranslationEngine?
     /// 当前选区的搜索卡:切换工具时原样保留(不重载网页、不闪)。
     private var searchCardCache: (generation: Int, view: LookupCardView, body: LookupWebBody)?
     /// 打开「设置」(缺 key / 配置时错误卡上的按钮;AppDelegate 注入)。
     public var onOpenSettings: (() -> Void)?
 
-    /// 送进翻译引擎 / 搜索的长度上限(整页误选也不至于把请求撑爆)。
+    /// 送进翻译引擎的长度上限(整页误选也不至于把请求撑爆);超出时译文下面会写明只翻译了开头。
+    /// AI 模式的文字走网址:5000 个汉字约 45 KB,2026-12-30 实测能完整送达并译完。
     static let maxTranslateLength = 5000
+    /// 送进搜索卡和 AI 模式网页卡的长度上限。
     static let maxQueryLength = 1500
 
     init(settings: SelectionTranslateSettings) {
@@ -106,6 +118,7 @@ public final class SelectionLookupController {
         translationTask?.cancel()
         translationTask = nil
         cancelAppleBridge()
+        releaseAIMode()
         cachedResults.removeAll()
         searchCardCache = nil
         self.selection = selection
@@ -168,6 +181,7 @@ public final class SelectionLookupController {
         translationTask?.cancel()
         translationTask = nil
         cancelAppleBridge()
+        releaseAIMode()
         resultTextBody = nil
         resultWebBody = nil
         resultCard = nil
@@ -204,7 +218,7 @@ public final class SelectionLookupController {
                                              target: settings.targetLanguage)
                 self.request = req
                 let engineKind = effectiveEngineKind
-                if let engine = makeEngine(engineKind) {
+                if let engine = makeEngine(engineKind, model: tool.model) {
                     let (card, body) = makeTextResultCard(
                         title: pairTitle(req),
                         symbol: "translate",
@@ -214,10 +228,10 @@ public final class SelectionLookupController {
                     )
                     primaryCard = (card, .fitContent)
                     if let cached = cachedResults[tool.id] {
-                        body.setState(.text(cached))
-                        card.titleBar.setPreview(cached)
+                        body.setState(.text(cached.text, note: cached.note))
+                        card.titleBar.setPreview(cached.text)
                     } else {
-                        runTranslation(engine: engine, request: req, body: body, toolID: tool.id, generation: gen)
+                        run(TranslationJob(request: req, toolID: tool.id, generation: gen), with: engine, in: body)
                     }
                 }
             } else {
@@ -236,8 +250,8 @@ public final class SelectionLookupController {
                     )
                     primaryCard = (card, .fitContent)
                     if let cached = cachedResults[tool.id] {
-                        body.setState(.text(cached))
-                        card.titleBar.setPreview(cached)
+                        body.setState(.text(cached.text, note: cached.note))
+                        card.titleBar.setPreview(cached.text)
                     } else {
                         runOneShotLLMPrompt(engine: llm, prompt: rendered, body: body,
                                             tool: tool, generation: gen)
@@ -340,6 +354,7 @@ public final class SelectionLookupController {
         body.onNaturalHeightChange = { [weak self, weak body, weak card] in
             guard let self, let body else { return }
             card?.accessoriesHidden = body.text == nil
+            if case .partial = body.state { card?.isBusy = true } else { card?.isBusy = false }
             self.panelController.setContentHeight(body.naturalHeight(forWidth: self.cardWidth), for: .translation)
         }
         card.accessoriesHidden = true
@@ -416,28 +431,66 @@ public final class SelectionLookupController {
     /// 测试注入(截图工具):替换翻译引擎。nil = 按设置组装。
     var engineOverride: ((TranslationEngineKind) -> TranslationEngine?)?
 
-    private func makeEngine(_ kind: TranslationEngineKind) -> TranslationEngine? {
+    private func makeEngine(_ kind: TranslationEngineKind, model: AIModeModel = .default) -> TranslationEngine? {
         if let engineOverride { return engineOverride(kind) }
+        if kind == .googleAIMode {
+            return AIModeTranslationEngine(model: model) { [weak self] in self?.panelController.panel.contentView }
+        }
         if #available(macOS 15.0, *) {
             return settings.makeTextEngine(kind: kind, appleBridge: appleBridge)
         }
         return settings.makeNetworkEngine(kind: kind)
     }
 
-    private func runTranslation(engine: TranslationEngine, request: TranslationRequest,
-                                body: LookupTextBody, toolID: String, generation gen: Int, download: Bool = false) {
+    /// 一次翻译的上下文:出错后重试 / 换本机翻译时原样再用。
+    private struct TranslationJob {
+        let request: TranslationRequest
+        let toolID: String
+        let generation: Int
+    }
+
+    private func run(_ job: TranslationJob, with engine: TranslationEngine, in body: LookupTextBody,
+                     download: Bool = false) {
         translationTask?.cancel()
-        if download {
-            body.setState(.loading(L10n.t("lookup.downloading_model", "正在下载语言包…")))
-        }
+        let request = job.request
+        body.setState(.loading(download ? L10n.t("lookup.downloading_model", "正在下载语言包…")
+                                        : L10n.t("lookup.translating_plain", "正在翻译…")))
         let started = ContinuousClock.now
         let pending: Task<TranslationOutput, Error>
         if download, #available(macOS 15.0, *), let apple = engine as? AppleTranslationEngine {
             NSApp.activate(ignoringOtherApps: true)
             pending = Task { @MainActor in try await apple.downloadAndTranslate(request) }
+        } else if let streaming = engine as? StreamingTranslationEngine {
+            if let aiMode = engine as? AIModeTranslationEngine {
+                aiModeEngine = aiMode
+                aiMode.begin(request) // 同步开跑:先于搜索卡借走热 WebView
+            }
+            let onPartial = partialHandler(for: job, in: body)
+            pending = Task { @MainActor in try await streaming.translate(request, onPartial: onPartial) }
         } else {
             pending = Task.detached(priority: .userInitiated) { try await engine.translate(request) }
         }
+        finish(pending, job: job, engine: engine, in: body, started: started)
+    }
+
+    private func partialHandler(for job: TranslationJob, in body: LookupTextBody) -> @MainActor (String) -> Void {
+        { [weak self, weak body] text in
+            guard let self, let body, self.generation == job.generation, self.resultTextBody === body else { return }
+            self.show(.partial(text), in: body)
+        }
+    }
+
+    /// 译文上屏(含边写边显示),并记下首字 / 完成时间。
+    private func show(_ state: LookupTextBody.State, in body: LookupTextBody) {
+        body.setState(state)
+        panelController.panel.displayIfNeeded()
+        let now = ContinuousClock.now - pressedAt
+        if metrics.firstText == nil { metrics.firstText = now }
+        if case .text = state { metrics.translationVisible = now }
+    }
+
+    private func finish(_ pending: Task<TranslationOutput, Error>, job: TranslationJob, engine: TranslationEngine,
+                        in body: LookupTextBody, started: ContinuousClock.Instant) {
         translationTask = Task { @MainActor [weak self, weak body] in
             do {
                 let output = try await withTaskCancellationHandler {
@@ -446,40 +499,94 @@ public final class SelectionLookupController {
                     pending.cancel()
                 }
                 self?.metrics.engineDuration = ContinuousClock.now - started
-                guard let self, let body, !Task.isCancelled, self.generation == gen else { return }
-                self.cachedResults[toolID] = output.text
-                body.setState(.text(output.text))
+                guard let self, let body, !Task.isCancelled, self.generation == job.generation else { return }
+                let notes = [self.clipNote, output.note].compactMap { $0 }
+                let note = notes.isEmpty ? nil : notes.joined(separator: "\n")
+                self.cachedResults[job.toolID] = CachedResult(text: output.text, note: note)
                 self.resultCard?.titleBar.setPreview(output.text)
-                self.panelController.panel.displayIfNeeded()
-                self.metrics.translationVisible = ContinuousClock.now - self.pressedAt
-                lookupLog.info("lookup: translation visible at \(Self.ms(self.metrics.translationVisible!), privacy: .public) via \(engine.kind.rawValue, privacy: .public)")
+                self.show(.text(output.text, note: note), in: body)
+                lookupLog.info("lookup: translation visible at \(Self.ms(self.metrics.translationVisible!), privacy: .public) (first text \(Self.ms(self.metrics.firstText!), privacy: .public)) via \(engine.kind.rawValue, privacy: .public)")
             } catch is CancellationError {
                 return
             } catch {
-                guard let self, let body, !Task.isCancelled, self.generation == gen else { return }
-                let message = TranslationEngineError.userMessage(for: error)
-                lookupLog.error("lookup: translation failed via \(engine.kind.rawValue, privacy: .public): \(message, privacy: .public)")
-                if case TranslationEngineError.modelNotInstalled = error {
-                    body.onAction = { [weak self, weak body] in
-                        guard let self, let body else { return }
-                        self.runTranslation(engine: engine, request: request, body: body,
-                                            toolID: toolID, generation: gen, download: true)
-                    }
-                    body.setState(.message(message, actionTitle: L10n.t("lookup.download_model", "下载语言包")))
-                } else if TranslationEngineError.needsSettings(error), self.onOpenSettings != nil {
-                    body.onAction = { [weak self] in self?.openSettings() }
-                    body.setState(.message(message, actionTitle: L10n.t("lookup.open_settings", "打开设置")))
-                } else {
-                    body.onAction = { [weak self, weak body] in
-                        guard let self, let body else { return }
-                        body.setState(.loading(L10n.t("lookup.translating_plain", "正在翻译…")))
-                        self.runTranslation(engine: engine, request: request, body: body,
-                                            toolID: toolID, generation: gen)
-                    }
-                    body.setState(.message(message, actionTitle: L10n.t("common.retry", "重试")))
-                }
+                guard let self, let body, !Task.isCancelled, self.generation == job.generation else { return }
+                self.showFailure(error, job: job, engine: engine, in: body)
             }
         }
+    }
+
+    /// 出错:一句人话 + 能做的事。绝不自己换引擎;换本机翻译要用户点,且只管这一次。
+    private func showFailure(_ error: Error, job: TranslationJob, engine: TranslationEngine, in body: LookupTextBody) {
+        let message = TranslationEngineError.userMessage(for: error)
+        lookupLog.error("lookup: translation failed via \(engine.kind.rawValue, privacy: .public): \(message, privacy: .public)")
+        var actions: [LookupTextBody.Action]
+        if case TranslationEngineError.modelNotInstalled = error {
+            actions = [.init(title: L10n.t("lookup.download_model", "下载语言包")) { [weak self, weak body] in
+                guard let self, let body else { return }
+                self.run(job, with: engine, in: body, download: true)
+            }]
+        } else if TranslationEngineError.needsSettings(error), onOpenSettings != nil {
+            actions = [.init(title: L10n.t("lookup.open_settings", "打开设置")) { [weak self] in self?.openSettings() }]
+        } else if let aiMode = engine as? AIModeTranslationEngine, aiMode.blockedPage != nil {
+            actions = [.init(title: L10n.t("lookup.show_page", "显示页面")) { [weak self, weak body] in
+                guard let self, let body else { return }
+                self.showBlockedPage(of: aiMode, job: job, in: body)
+            }]
+        } else {
+            actions = [retryAction(job, engine: engine, in: body)]
+        }
+        if let onDevice = onDeviceAction(job, insteadOf: engine, in: body) { actions.append(onDevice) }
+        body.setState(.message(message, actions: actions))
+    }
+
+    private func retryAction(_ job: TranslationJob, engine: TranslationEngine,
+                             in body: LookupTextBody) -> LookupTextBody.Action {
+        .init(title: L10n.t("common.retry", "重试")) { [weak self, weak body] in
+            guard let self, let body else { return }
+            self.run(job, with: engine, in: body)
+        }
+    }
+
+    /// 「用本机翻译」:只这一次,不改设置。
+    private func onDeviceAction(_ job: TranslationJob, insteadOf engine: TranslationEngine,
+                                in body: LookupTextBody) -> LookupTextBody.Action? {
+        guard engine.kind == .googleAIMode, #available(macOS 15.0, *) else { return nil }
+        return .init(title: L10n.t("lookup.use_on_device", "用本机翻译")) { [weak self, weak body] in
+            guard let self, let body, let apple = self.makeEngine(.apple) else { return }
+            self.run(job, with: apple, in: body)
+            self.releaseAIMode()
+            self.resultCard?.titleBar.toolTip = apple.kind.displayName
+        }
+    }
+
+    /// 把 Google 的验证页放进结果框;处理完页面自己收起,接着出译文。
+    private func showBlockedPage(of engine: AIModeTranslationEngine, job: TranslationJob, in body: LookupTextBody) {
+        guard let page = engine.blockedPage else { return }
+        translationTask?.cancel()
+        body.setState(.page(page, actions: [retryAction(job, engine: engine, in: body),
+                                            onDeviceAction(job, insteadOf: engine, in: body)].compactMap { $0 }))
+        let onPartial = partialHandler(for: job, in: body)
+        let pending = Task { @MainActor [weak body] in
+            try await engine.continueAfterBlock(onPassed: {
+                body?.setState(.loading(L10n.t("lookup.translating_plain", "正在翻译…")))
+            }, onPartial: onPartial)
+        }
+        finish(pending, job: job, engine: engine, in: body, started: .now)
+    }
+
+    private func releaseAIMode() {
+        aiModeEngine?.discard()
+        aiModeEngine = nil
+    }
+
+    /// 选区比上限长:译文下面写明只翻译了开头。
+    private var clipNote: String? {
+        selection.flatMap { Self.clipNote(for: $0.text) }
+    }
+
+    static func clipNote(for text: String) -> String? {
+        guard text.trimmingCharacters(in: .whitespacesAndNewlines).count > maxTranslateLength else { return nil }
+        return L10n.f("lookup.note.clipped", "文字太长，只翻译了前 %d 个字。", maxTranslateLength)
     }
 
     private func runOneShotLLMPrompt(engine: LLMTranslationEngine, prompt: String,
@@ -496,7 +603,7 @@ public final class SelectionLookupController {
                     pending.cancel()
                 }
                 guard let self, let body, !Task.isCancelled, self.generation == gen else { return }
-                self.cachedResults[tool.id] = text
+                self.cachedResults[tool.id] = CachedResult(text: text)
                 body.setState(.text(text))
                 self.resultCard?.titleBar.setPreview(text)
                 self.panelController.panel.displayIfNeeded()
@@ -506,16 +613,16 @@ public final class SelectionLookupController {
                 guard let self, let body, !Task.isCancelled, self.generation == gen else { return }
                 let message = TranslationEngineError.userMessage(for: error)
                 if TranslationEngineError.needsSettings(error), self.onOpenSettings != nil {
-                    body.onAction = { [weak self] in self?.openSettings() }
-                    body.setState(.message(message, actionTitle: L10n.t("lookup.open_settings", "打开设置")))
+                    body.setState(.message(message, actions: [
+                        .init(title: L10n.t("lookup.open_settings", "打开设置")) { [weak self] in self?.openSettings() }]))
                     return
                 }
-                body.onAction = { [weak self, weak body] in
-                    guard let self, let body else { return }
-                    body.setState(.loading(Self.loadingText(for: tool)))
-                    self.runOneShotLLMPrompt(engine: engine, prompt: prompt, body: body, tool: tool, generation: gen)
-                }
-                body.setState(.message(message, actionTitle: L10n.t("common.retry", "重试")))
+                body.setState(.message(message, actions: [
+                    .init(title: L10n.t("common.retry", "重试")) { [weak self, weak body] in
+                        guard let self, let body else { return }
+                        body.setState(.loading(Self.loadingText(for: tool)))
+                        self.runOneShotLLMPrompt(engine: engine, prompt: prompt, body: body, tool: tool, generation: gen)
+                    }]))
             }
         }
     }
@@ -625,6 +732,7 @@ public final class SelectionLookupController {
             self.translationTask?.cancel()
             self.translationTask = nil
             self.cancelAppleBridge()
+            self.releaseAIMode()
             self.selection = nil
             self.request = nil
             self.activeToolID = nil

@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import WebKit
 import XCTest
 @testable import C2SAppKit
 
@@ -138,7 +139,7 @@ final class LookupGalleryHarnessTests: XCTestCase {
             try self.capturePanel("07-error-missing-key")
 
             // 8 Apple 语言包没下载
-            self.controller.engineOverride = { _ in FailingEngine(error: .modelNotInstalled("英语 → 简体中文")) }
+            self.controller.engineOverride = { _ in FailingEngine(error: TranslationEngineError.modelNotInstalled("英语 → 简体中文")) }
             self.settings.engine = .apple
             self.controller.present(self.selection(self.english))
             try await self.settle(0.6)
@@ -191,6 +192,133 @@ final class LookupGalleryHarnessTests: XCTestCase {
         }
     }
 
+    /// Google AI 模式翻译的各个状态(本地仿真页面,不联网),浅色 + 深色。
+    func test06_AIModeStates() throws {
+        try runInApp {
+            self.settings.engine = .googleAIMode
+            func page(_ inner: String) -> String {
+                "<!doctype html><html><body><div data-container-id=\"main-col\">\(inner)</div></body></html>"
+            }
+            let done = "<div data-xid=\"Gd7Hsc\">AI 可能会出错</div>"
+            let answer = URL(string: "https://www.google.com/search?udm=50&q=x")!
+            let sorry = URL(string: "https://www.google.com/sorry/index")!
+            var html = "", base = answer
+            var timeout = AIModeTranslationEngine.Timeouts()
+            self.controller.engineOverride = { [weak self] kind in
+                guard kind == .googleAIMode else { return self?.settings.makeNetworkEngine(kind: .google) }
+                let engine = AIModeTranslationEngine { self?.controller.panelController.panel.contentView }
+                engine.timeouts = timeout
+                engine.loadOverride = { webView, _ in webView.loadHTMLString(html, baseURL: base) }
+                return engine
+            }
+            @MainActor func body() -> LookupTextBody? { self.controller.panelController.cardViews[.translation]?.body as? LookupTextBody }
+            @MainActor func shoot(_ name: String) async throws {
+                for (suffix, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+                    NSApp.appearance = NSAppearance(named: appearance)
+                    try await self.settle(0.4)
+                    try self.capturePanel("\(name)-\(suffix)")
+                }
+                NSApp.appearance = nil
+            }
+            @MainActor func tap(_ title: String) {
+                guard case .message(_, let actions) = body()?.state else { return XCTFail("没有按钮:\(title)") }
+                guard let action = actions.first(where: { $0.title == title }) else { return XCTFail("没有按钮:\(title)") }
+                action.handler()
+            }
+
+            // 加载中
+            html = page("")
+            self.controller.present(self.selection(self.english))
+            try await self.settle(0.6)
+            try await shoot("ai-loading")
+
+            // 写到一半:有字,没有复制 / 替换
+            html = page("<div>委员会将投票推迟到下周四，</div>")
+            self.controller.present(self.selection(self.english))
+            await self.waitUntil(5) { if case .partial = body()?.state { return true } else { return false } }
+            XCTAssertFalse(self.controller.copyResult(), "半截译文不能复制")
+            XCTAssertFalse(self.controller.replaceSelection(), "半截译文不能替换原文")
+            try await shoot("ai-writing")
+
+            // 词 / 句 / 长文:和别的引擎同一个样子
+            let letter = [
+                ("Dear neighbours,", "各位邻居："),
+                ("The community garden on Willow Street opens again on Saturday morning. We will meet at the green gate at nine, share out the tools, and start with the beds along the south wall.",
+                 "柳树街的社区花园周六上午重新开放。我们九点在绿色大门集合，分发工具，先从南墙边的花圃开始。"),
+                ("Please bring gloves and a bottle of water. Seeds are already here, but we could use two more wheelbarrows and a long hose, because the old one leaks near the tap.",
+                 "请带上手套和一瓶水。种子已经备好，不过还需要两辆手推车和一根长水管，因为旧的那根在水龙头附近漏水。"),
+                ("If it rains, we will move everything to Sunday. A note on the gate will tell you by eight o'clock.",
+                 "如果下雨，活动改到周日。八点前会在大门上贴出通知。"),
+                ("Thank you for helping. The garden looks better every year because of you.",
+                 "谢谢大家帮忙。因为有你们，花园一年比一年好看。"),
+            ]
+            for (name, source, blocks) in [("ai-word", "serendipity", ["意外发现美好事物的运气"]),
+                                           ("ai-sentence", self.english, [self.chinese]),
+                                           ("ai-long", letter.map(\.0).joined(separator: "\n\n"), letter.map(\.1))] {
+                html = page(blocks.map { "<div>\($0)</div>" }.joined() + done)
+                self.controller.present(self.selection(source))
+                await self.waitUntil(5) { body()?.text != nil }
+                XCTAssertEqual(body()?.text, blocks.joined(separator: "\n\n"))
+                try await shoot(name)
+            }
+
+            // 5000 字以上:写明只翻译了开头
+            html = page((0..<9).map { _ in "<div>\(self.chinese)\(self.chinese)</div>" }.joined() + done)
+            self.controller.present(self.selection(Array(repeating: self.english, count: 50).joined(separator: "\n\n")))
+            await self.waitUntil(5) { body()?.text != nil }
+            try await shoot("ai-clipped")
+
+            // 没有回答
+            html = page("")
+            timeout.firstText = 0.3
+            self.controller.present(self.selection(self.english))
+            await self.waitUntil(5) { if case .message = body()?.state { return true } else { return false } }
+            XCTAssertNil(body()?.text, "失败不自己换引擎")
+            try await shoot("ai-failed-timeout")
+            timeout = .init()
+
+            // 离线
+            self.controller.engineOverride = { _ in FailingEngine(kind: .googleAIMode, error: URLError(.notConnectedToInternet)) }
+            self.controller.present(self.selection(self.english))
+            try await self.settle(0.4)
+            try await shoot("ai-failed-offline")
+            self.controller.engineOverride = nil
+
+            // 人机验证 → 显示页面 → 处理完接着出译文
+            var engine: AIModeTranslationEngine?
+            self.controller.engineOverride = { [weak self] kind in
+                guard kind == .googleAIMode else { return self?.settings.makeNetworkEngine(kind: .google) }
+                engine = AIModeTranslationEngine { self?.controller.panelController.panel.contentView }
+                engine?.loadOverride = { webView, _ in webView.loadHTMLString(html, baseURL: base) }
+                return engine
+            }
+            base = sorry
+            html = "<body style='font:15px sans-serif;margin:20px;color-scheme:light dark'><p>(验证页示意)</p>"
+                + "<p>Our systems have detected unusual traffic from your computer network.</p>"
+                + "<label style='border:1px solid #999;padding:18px;display:inline-block'><input type=checkbox> I'm not a robot</label></body>"
+            self.controller.present(self.selection(self.english))
+            await self.waitUntil(5) { if case .message = body()?.state { return true } else { return false } }
+            try await shoot("ai-failed-human-check")
+            tap("显示页面")
+            try await self.settle(0.4)
+            try await shoot("ai-human-check-page")
+            (engine?.blockedPage as? WKWebView)?.loadHTMLString(page("<div>\(self.chinese)</div>" + done), baseURL: answer)
+            await self.waitUntil(5) { body()?.text != nil }
+            XCTAssertEqual(body()?.text, self.chinese)
+            XCTAssertNil(engine?.blockedPage)
+
+            // 「用本机翻译」只管这一次
+            base = sorry
+            self.transport.reply = .data(self.googleFree("本机译文"), delay: 0.05)
+            self.controller.present(self.selection(self.english))
+            await self.waitUntil(5) { if case .message = body()?.state { return true } else { return false } }
+            tap("用本机翻译")
+            await self.waitUntil(5) { body()?.text != nil }
+            XCTAssertEqual(body()?.text, "本机译文")
+            XCTAssertEqual(self.settings.engine, .googleAIMode, "设置不变")
+        }
+    }
+
     func test04_Tray() throws {
         try runInApp {
             let appSettings = SettingsStore()
@@ -233,7 +361,7 @@ final class LookupGalleryHarnessTests: XCTestCase {
             defer { store.engine = original }
             let appSettings = SettingsStore()
             let coordinator = AppCoordinator(settings: appSettings)
-            for kind in [TranslationEngineKind.google, .llm] {
+            for kind in [TranslationEngineKind.googleAIMode, .google, .llm] {
                 store.engine = kind
                 let view = Form { SelectionTranslateSettingsContent() }
                     .formStyle(.grouped)
@@ -305,7 +433,7 @@ final class LookupGalleryHarnessTests: XCTestCase {
         report.append("[\(label)] panel shown \(f(m.panelShown)) · translation visible \(f(m.translationVisible)) · engine \(f(m.engineDuration))")
     }
 
-    private func waitUntil(_ seconds: Double, _ condition: @escaping () -> Bool) async {
+    private func waitUntil(_ seconds: Double, _ condition: @escaping @MainActor () -> Bool) async {
         let deadline = Date().addingTimeInterval(seconds)
         while !condition(), Date() < deadline {
             try? await Task.sleep(nanoseconds: 10_000_000)
@@ -355,7 +483,7 @@ final class StubTransport: HTTPTransport, @unchecked Sendable {
 }
 
 struct FailingEngine: TranslationEngine {
-    let kind: TranslationEngineKind = .apple
-    let error: TranslationEngineError
+    var kind: TranslationEngineKind = .apple
+    let error: any Error & Sendable
     func translate(_ request: TranslationRequest) async throws -> TranslationOutput { throw error }
 }

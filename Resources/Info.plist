@@ -4,12 +4,6 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh-Hans</string>
-	<key>CFBundleLocalizations</key>
-	<array>
-		<string>zh-Hans</string>
-		<string>en</string>
-		<string>ja</string>
-	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Ringgo</string>
 	<key>CFBundleExecutable</key>
@@ -20,12 +14,18 @@
 	<string>dev.ringgo.Ringgo</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+		<string>en</string>
+		<string>ja</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>Ringgo</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.8.1</string>
+	<string>0.8.2</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -38,7 +38,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>9</string>
+	<string>10</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>LSUIElement</key>
@@ -47,17 +47,17 @@
 	<string>扫描到日程二维码(vEvent)时,Ringgo 需要访问日历来帮你添加日程。</string>
 	<key>NSContactsUsageDescription</key>
 	<string>扫描到联系人二维码(vCard)时,Ringgo 需要访问通讯录来帮你保存联系人。</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>录屏时录下你的声音，或在 Google AI 模式里用语音提问时，Ringgo 需要使用麦克风。</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>在 Google AI 模式里用语音提问时，网页可能需要用到语音识别。</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>录制实况照片时,Ringgo 需要把它添加到「照片」里。</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>录屏时录下你的声音，或在 Google AI 模式里用语音提问时，Ringgo 需要使用麦克风。</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>录制实况照片时,Ringgo 需要把它添加到「照片」里。</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>Ringgo 需要屏幕录制权限来截取当前屏幕,供圈选搜索使用。截图只在本机处理,不会自动上传。</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>在 Google AI 模式里用语音提问时，网页可能需要用到语音识别。</string>
 </dict>
 </plist>

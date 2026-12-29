@@ -3,12 +3,14 @@ import SwiftUI
 import Translation
 import WebKit
 import XCTest
+import C2SCore
 @testable import C2SAppKit
 
 /// 划词浮窗的实机验证 + 截图 + 计时(联网、会弹窗、会短暂操作 TextEdit)。
 /// 默认跳过;设置环境变量才跑:
 ///   RINGGO_LOOKUP_LIVE_DIR=/path/to/screenshots swift test --filter LookupLiveHarnessTests
 /// 只验证不需要 key 的部分:Apple 本机翻译、Google 免费端点、AI 模式页面。
+/// 会问 Google 的场景请单独跑、少跑;出现人机验证就停下,不要绕。
 @MainActor
 final class LookupLiveHarnessTests: XCTestCase {
 
@@ -231,6 +233,98 @@ final class LookupLiveHarnessTests: XCTestCase {
         window.orderOut(nil)
     }
 
+    // MARK: Google AI 模式翻译
+
+    private static let word = "lighthouse"
+    private static let sentence = "The baker closed the shop early because the oven had stopped working."
+    private static let paragraph = """
+    Every morning the ferry leaves the small harbour at seven. Most of the passengers are students, and a few carry \
+    baskets of vegetables for the market on the other side.
+
+    Last winter the engine broke down twice, so the council bought a second boat. It is slower, but it has a warm \
+    cabin and enough space for bicycles. People complained about the colour at first; now nobody seems to mind.
+    """
+
+    /// 词 / 句 / 段各 3 次:按下 → 首字、按下 → 完整译文(不含读选区),与 Apple 本机翻译对照。9 次提问。
+    func test7_AIModeTimings() throws {
+        try runInApp {
+            WarmWebViewPool.shared.warmUp() // 与 App 启动时一样
+            try await self.settle(2)
+            let samples = [("word", Self.word), ("sentence", Self.sentence), ("paragraph", Self.paragraph)]
+            for engine in [TranslationEngineKind.apple, .googleAIMode] {
+                self.settings.engine = engine
+                for (label, text) in samples {
+                    for round in 1...3 {
+                        self.controller.present(self.selection(text))
+                        await self.waitUntil(30) { self.controller.metrics.translationVisible != nil || self.failureMessage != nil }
+                        if let failure = self.failureMessage {
+                            self.report.append("[\(engine.rawValue) \(label) #\(round)] FAILED: \(failure)")
+                            if engine == .apple { break } // 没装语言包就没有对照,不替用户下载
+                            XCTFail(failure)
+                            return // 人机验证等:停,不再问
+                        }
+                        let m = self.controller.metrics
+                        self.report.append("[\(engine.rawValue) \(label) #\(round)] first \(SelectionLookupController.ms(m.firstText!)) · complete \(SelectionLookupController.ms(m.translationVisible!))")
+                        if round == 3 {
+                            self.report.append(self.resultBody?.text ?? "—")
+                            if engine == .googleAIMode {
+                                try await self.settle(0.4)
+                                try await self.captureLightAndDark("ai-\(label)")
+                            }
+                        }
+                        try await self.settle(engine == .googleAIMode ? 5 : 0.3)
+                    }
+                }
+            }
+        }
+    }
+
+    /// 单次提问:`RINGGO_LOOKUP_TEXT` 指定文件里的文字(自编的中性文字),`RINGGO_LOOKUP_MODEL` 可指定档位。
+    func test8_AIModeSingle() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let path = env["RINGGO_LOOKUP_TEXT"] else { throw XCTSkip("设置 RINGGO_LOOKUP_TEXT 才运行") }
+        let text = try String(contentsOfFile: path, encoding: .utf8)
+        try runInApp {
+            WarmWebViewPool.shared.warmUp()
+            try await self.settle(2)
+            self.settings.engine = .googleAIMode
+            self.settings.defaultTargetLanguage = env["RINGGO_LOOKUP_TARGET"] ?? "zh-Hans"
+            self.settings.languagesToTranslate = ["en", "ja", "zh-Hans"].filter { $0 != self.settings.defaultTargetLanguage }
+            if let model = env["RINGGO_LOOKUP_MODEL"].flatMap(AIModeModel.init(rawValue:)) {
+                let suite = UserDefaults(suiteName: self.defaultsSuite)!
+                let tools = ToolsStore(defaults: suite)
+                tools.setModel(model, for: ToolDefinition.builtInTextTranslateID)
+                self.controller.toolsStore = tools
+            }
+            self.controller.present(self.selection(text))
+            await self.waitUntil(75) { self.controller.metrics.translationVisible != nil || self.failureMessage != nil }
+            let m = self.controller.metrics
+            func f(_ d: Duration?) -> String { d.map(SelectionLookupController.ms) ?? "—" }
+            self.report.append("[ai-mode single, \(text.count) chars] first \(f(m.firstText)) · complete \(f(m.translationVisible)) · \(self.failureMessage ?? "ok")")
+            self.report.append(self.resultBody?.text ?? "—")
+            try await self.settle(0.4)
+            try await self.captureLightAndDark(env["RINGGO_LOOKUP_NAME"] ?? "ai-single")
+        }
+    }
+
+    private var resultBody: LookupTextBody? {
+        controller.panelController.cardViews[.translation]?.body as? LookupTextBody
+    }
+
+    private var failureMessage: String? {
+        if case .message(let message, _) = resultBody?.state { return message }
+        return nil
+    }
+
+    private func captureLightAndDark(_ name: String) async throws {
+        defer { NSApp.appearance = nil }
+        for (suffix, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+            NSApp.appearance = NSAppearance(named: appearance)
+            try await settle(0.4)
+            try capture("\(name)-\(suffix).png")
+        }
+    }
+
     // MARK: - 工具
 
     /// 只清测试进程(xctest)自己的 WebKit 存储里 google 相关记录(与 Ringgo.app 的存储互不相干):
@@ -271,7 +365,7 @@ final class LookupLiveHarnessTests: XCTestCase {
         let m = controller.metrics
         func f(_ d: Duration?) -> String { d.map(SelectionLookupController.ms) ?? "—" }
         report.append("[\(label)] selection read \(f(m.selectionRead)) · panel shown \(f(m.panelShown)) · "
-                      + "translation visible \(f(m.translationVisible)) · AI translation revealed \(f(m.aiTranslationRevealed)) · "
+                      + "first text \(f(m.firstText)) · translation visible \(f(m.translationVisible)) · AI translation revealed \(f(m.aiTranslationRevealed)) · "
                       + "search first paint \(f(m.searchFirstPaint)) · engine \(f(m.engineDuration))")
     }
 
