@@ -215,9 +215,11 @@ struct EditorSearchBar: View {
         } else if !items.isEmpty {
             Menu {
                 ForEach(items) { item in
-                    Button { press(item) } label: {
-                        Label(item.title, systemImage: isOn(item) ? "checkmark" : item.icon)
+                    // Toggle = 系统菜单自己的勾;图标要点名,菜单里的 Label 默认只画字
+                    Toggle(isOn: Binding(get: { isOn(item) }, set: { _ in press(item) })) {
+                        Label(item.title, systemImage: item.icon)
                     }
+                    .labelStyle(.titleAndIcon)
                 }
             } label: {
                 Image(systemName: "ellipsis")
