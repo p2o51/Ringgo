@@ -1,0 +1,252 @@
+import AppKit
+import WebKit
+import XCTest
+@testable import C2SAppKit
+@testable import C2SCore
+
+/// 截图编辑器的搜索:操作条放得下什么、一次 Lens 会话用几回、结果面板里是什么。网页是编的,不连 Google。
+@MainActor
+final class EditorSearchTests: XCTestCase {
+
+    // MARK: 操作条
+
+    func testBarKeepsTheTwoMainToolsAndFillsUpWhenThereIsRoom() {
+        let titles = ["识图", "翻译", "可视化", "改图", "读菜单", "找错别字"]
+        func fit(_ window: CGFloat, zoom: CGFloat = 103, export: CGFloat = 164, pinned: Int = 5) -> EditorSearchBar.Fit {
+            EditorSearchBar.fit(titles: titles, pinned: pinned,
+                                width: EditorFloatingLayout.barWidth(in: window, zoom: zoom, export: export), windowWidth: window)
+        }
+        XCTAssertEqual(fit(760), .init(visible: 2, showsTitles: true), "最窄的窗口也写得下两个词")
+        XCTAssertEqual(fit(876), .init(visible: 2, showsTitles: true))
+        XCTAssertEqual(fit(1276), .init(visible: 5, showsTitles: true), "宽窗口露出置顶的,未置顶的留在 ⋯")
+        XCTAssertEqual(fit(1276, pinned: 4).visible, 4)
+        let long = EditorSearchBar.fit(titles: ["Visual search with Lens", "Translate the picture"], pinned: 2, width: 380, windowWidth: 760)
+        XCTAssertFalse(long.showsTitles, "字太长时只留图标,输入框不能没有")
+    }
+
+    func testBarNeverCoversItsNeighbours() {
+        for width in stride(from: CGFloat(760), through: 2600, by: 20) {
+            let bar = EditorFloatingLayout.barWidth(in: width, zoom: 103, export: 164)
+            let left = width / 2 - 10 - bar / 2
+            XCTAssertGreaterThanOrEqual(left, EditorFloatingLayout.margin + 103, "宽 \(width)")
+            XCTAssertLessThanOrEqual(left + bar, width - EditorFloatingLayout.margin - 164, "宽 \(width)")
+        }
+    }
+
+    // MARK: 回答的排版
+
+    func testAnswerTextKeepsHeadingsAndCopiesPlain() {
+        let text = EditorAnswerText(marked: "\u{E001}台灯\u{E003}\n\n价格 \u{E002}189\u{E003} 欧元\n• 高 42")
+        XCTAssertEqual(text.plain, "台灯\n\n价格 189 欧元\n• 高 42")
+        let shown = text.attributed(question: nil, note: nil)
+        XCTAssertEqual(shown.string, "台灯\n价格 189 欧元\n• 高 42", "空行变成段距")
+        func font(_ s: String) -> NSFont? {
+            shown.attribute(.font, at: (shown.string as NSString).range(of: s).location, effectiveRange: nil) as? NSFont
+        }
+        XCTAssertEqual(font("台灯")?.pointSize, 18)
+        XCTAssertEqual(font("189")?.pointSize, 15)
+        XCTAssertNotEqual(font("189")?.fontName, font("欧元")?.fontName)
+        XCTAssertEqual(text.attributed(question: "多少钱?", note: "没写完").string, "多少钱?\n台灯\n价格 189 欧元\n• 高 42\n没写完")
+    }
+
+    func testPictureAnswerLosesOnlyTheChatAroundIt() {
+        XCTAssertEqual(AIModeTranslationText.cleanPictureAnswer("\n\n\u{E001}台灯\u{E003}\n\n\n\n189 欧元\n\nAI 可能会出错，请注意核查 AI 回答\n"),
+                       "\u{E001}台灯\u{E003}\n\n189 欧元")
+        XCTAssertEqual(AIModeTranslationText.cleanPictureAnswer("放得下。"), "放得下。", "只有一行时不能删光")
+    }
+
+    func testLensLandingKeepsTheSession() {
+        let url = URL(string: "https://www.google.com/search?vsrid=A1&udm=50&q=hello&lns_mode=mu")!
+        let landing = AIModePage.lensLandingURL(for: url)
+        XCTAssertEqual(EditorSearchSession.vsrid(of: landing), "A1")
+        XCTAssertNil(AIModePage.query(of: landing))
+        XCTAssertNil(AIModePage.lensLandingURL(for: URL(string: "https://www.google.com/search?udm=50&q=hello")!))
+    }
+
+    // MARK: 会话
+
+    private final class Rig {
+        var window: NSWindow!
+        var model: EditorModel!
+        var search: EditorSearchSession!
+        let holder = NSView(frame: NSRect(x: 0, y: 0, width: 390, height: 600))
+        var loads: [String] = []
+        var closed = 0
+        /// 结果页的内容;nil = 什么都不返回。
+        var answer: String? = EditorSearchTests.answer
+        var delay: UInt64 = 0
+    }
+
+    private nonisolated static let answer = """
+    <!doctype html><body><div data-container-id="main-col"><div data-sfc-cp=""><h2>台灯</h2><p><b>价格: </b>189</p></div>
+    <div data-xid="Gd7Hsc">AI 可能会出错</div></div></body>
+    """
+    private var rig: Rig!
+
+    override func setUp() async throws {
+        _ = NSApplication.shared
+        let rig = Rig()
+        self.rig = rig
+        rig.window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.borderless],
+                              backing: .buffered, defer: false)
+        rig.window.isReleasedWhenClosed = false
+        let context = CGContext(data: nil, width: 40, height: 30, bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        rig.model = EditorModel(source: context.makeImage()!, pointSize: CGSize(width: 20, height: 15), displayName: "t")
+        rig.search = EditorSearchSession(model: rig.model)
+        let content = NSView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
+        rig.window.contentView = content
+        content.addSubview(rig.holder)
+        rig.search.attach(host: content, pageHolder: rig.holder)
+        rig.search.onClose = { [weak rig] in rig?.closed += 1 }
+        rig.search.loadOverride = { [weak rig] web, load in
+            guard let rig else { return }
+            switch load {
+            case .upload:
+                rig.loads.append("upload")
+                web.loadHTMLString("<p>", baseURL: URL(string: "https://www.google.com/")!)
+                let id = rig.loads.count
+                Task { @MainActor in
+                    for _ in 0..<200 where web.url?.path != "/" { try? await Task.sleep(nanoseconds: 10_000_000) }
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                    web.loadHTMLString("<p>matches</p>", baseURL: URL(string: "https://www.google.com/search?vsrid=S\(id)&udm=26")!)
+                }
+            case .url(let url):
+                rig.loads.append("page")
+                web.loadHTMLString("<p>matches</p>", baseURL: url)
+            case .prompt(let url, let model):
+                rig.loads.append("ask " + model.rawValue)
+                guard let answer = rig.answer else { return }
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: rig.delay)
+                    web.loadHTMLString(answer, baseURL: url)
+                }
+            }
+        }
+    }
+
+    override func tearDown() async throws {
+        rig.search.tearDown()
+        rig.window.close()
+        rig = nil
+    }
+
+    private func wait(_ what: String, _ seconds: Double = 8, _ done: () -> Bool) async {
+        let end = Date().addingTimeInterval(seconds)
+        while !done() {
+            if Date() > end { return XCTFail("没等到:\(what) face=\(rig.search.face) loads=\(rig.loads)") }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+    }
+
+    private func finish(_ action: EditorSearchSession.Action) async {
+        rig.search.perform(action)
+        await wait("结果") { !self.rig.search.isBusy }
+    }
+
+    private var translate: EditorSearchSession.Action {
+        .tool(ToolDefinition(id: ToolDefinition.builtInImageTranslateID, name: "翻译", target: .image, promptTemplate: "翻译"))
+    }
+
+    func testNothingIsUploadedBeforeAToolIsPressed() async {
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(rig.loads, [])
+        XCTAssertNil(rig.search.webView)
+        rig.search.pressEdit()
+        XCTAssertEqual(rig.loads, [], "改图先写要求,也还没上传")
+    }
+
+    func testOneUploadServesSeveralToolsUntilThePictureChanges() async {
+        await finish(translate)
+        XCTAssertEqual(rig.search.answerText, "台灯\n\n价格: 189")
+        XCTAssertTrue(rig.search.isOpen)
+        await finish(.ask("放得下吗?"))
+        await finish(.visualSearch)
+        XCTAssertEqual(rig.search.face, .page)
+        XCTAssertEqual(rig.loads, ["upload", "ask default", "ask default", "page"])
+
+        rig.model.addObject(AnnotationObject(shape: .line(from: .zero, to: CGPoint(x: 9, y: 9)), color: .presetRed, lineWidth: 2))
+        await finish(translate)
+        XCTAssertEqual(rig.search.uploadCount, 2, "画了一笔 → 重新上传")
+        rig.search.retry()
+        await wait("重试") { !self.rig.search.isBusy }
+        XCTAssertEqual(rig.search.uploadCount, 3, "重试一定重新上传")
+    }
+
+    func testPressingAgainClosesAndThenShowsTheSameResultAtOnce() async {
+        await finish(translate)
+        rig.search.press(translate)
+        XCTAssertFalse(rig.search.isOpen)
+        XCTAssertNil(rig.search.currentID)
+        XCTAssertEqual(rig.closed, 1)
+        rig.search.press(translate)
+        XCTAssertTrue(rig.search.isOpen)
+        XCTAssertFalse(rig.search.isBusy)
+        XCTAssertEqual(rig.loads, ["upload", "ask default"])
+    }
+
+    func testTheToolsModelIsUsed() async {
+        await finish(.tool(ToolDefinition(id: "c", name: "c", target: .image, promptTemplate: "c", model: .carbon)))
+        XCTAssertEqual(rig.loads.last, "ask " + AIModeModel.carbon.rawValue)
+    }
+
+    func testSlowAnswerOpensTheSheetAndCancelClosesIt() async {
+        rig.answer = nil
+        rig.search.timing.reveal = 0.4
+        rig.search.perform(translate)
+        XCTAssertFalse(rig.search.isOpen, "先不开面板")
+        await wait("面板") { self.rig.search.isOpen }
+        XCTAssertEqual(rig.search.face, .waiting)
+        XCTAssertTrue(rig.search.isBusy)
+        XCTAssertTrue(rig.search.escape())
+        XCTAssertFalse(rig.search.isOpen)
+        XCTAssertFalse(rig.search.isBusy)
+        XCTAssertFalse(rig.search.escape(), "没有可收的了")
+    }
+
+    func testCancellingANewQuestionGoesBackToTheOldAnswer() async {
+        await finish(translate)
+        rig.answer = nil
+        rig.search.perform(.ask("放得下吗?"))
+        XCTAssertTrue(rig.search.isStale)
+        rig.search.cancel()
+        XCTAssertFalse(rig.search.isStale)
+        XCTAssertEqual(rig.search.currentID, ToolDefinition.builtInImageTranslateID)
+        XCTAssertEqual(rig.search.answerText, "台灯\n\n价格: 189")
+    }
+
+    func testUnreadableAnswerFallsBackToThePage() async {
+        rig.answer = "<body><p>完全不一样的页面</p></body>"
+        rig.search.timing.unreadable = 0.5
+        await finish(translate)
+        XCTAssertEqual(rig.search.face, .page)
+        XCTAssertTrue(rig.search.webView?.superview === rig.holder)
+    }
+
+    func testAPictureInTheAnswerShowsThePage() async {
+        rig.answer = """
+        <!doctype html><body><div data-container-id="main-col"><p>好了</p><canvas width="300" height="200"></canvas></div></body>
+        """
+        await finish(.tool(ToolDefinition(id: "c", name: "c", target: .image, promptTemplate: "c")))
+        XCTAssertEqual(rig.search.face, .page)
+    }
+
+    func testHumanCheckIsExplainedAndThePageCanBeShown() async {
+        rig.search.loadOverride = { web, _ in
+            web.loadHTMLString("<p>unusual traffic</p>", baseURL: URL(string: "https://www.google.com/sorry/index?continue=x")!)
+        }
+        await finish(translate)
+        guard case .error(_, let recoveries) = rig.search.face else { return XCTFail("\(rig.search.face)") }
+        XCTAssertEqual(recoveries, [.showPage, .retry])
+        rig.search.recover(.showPage)
+        XCTAssertEqual(rig.search.face, .page)
+        XCTAssertTrue(rig.search.webView?.superview === rig.holder)
+    }
+
+    func testClosingTheWindowReturnsThePage() async {
+        await finish(translate)
+        rig.search.tearDown()
+        XCTAssertNil(rig.search.webView)
+        XCTAssertFalse(rig.window.contentView!.subviews.contains { $0 is HiddenWebContainer })
+    }
+}
