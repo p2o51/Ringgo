@@ -16,6 +16,9 @@ final class ContextMenuWebView: WKWebView {
         lastUserInteraction.map { Date().timeIntervalSince($0) < 10 } ?? false
     }
 
+    /// 垫在看不见的地方时,Tab 不停在它上面。
+    override var canBecomeKeyView: Bool { !(superview is HiddenWebContainer) && super.canBecomeKeyView }
+
     override func mouseDown(with event: NSEvent) {
         lastUserInteraction = Date()
         super.mouseDown(with: event)

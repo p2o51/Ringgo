@@ -213,10 +213,6 @@ final class AnnotationEditorManager: NSObject {
                 let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
                 // 文字编辑态放行一切(输入框自己的 ⌘Z/Delete)
                 if model.editingTextID != nil { return }
-                // 提问框在打字时,编辑类按键归输入框:否则在框里按退格会删掉选中的
-                // 标注、⌘Z 撤的是画布而不是刚打的字。只在框里确有内容时放行——
-                // SwiftUI 会让首个输入框自动聚焦,空框也放行的话,开窗直接 ⌘C
-                // 会落进空输入框、图没复制上(同 c32b981 覆盖层 ⌘C 的教训)
                 // 正文里选中了字 → 拷那几个字;焦点在正文里没选 → 拷整段回答
                 if flags == [.command], key == "c", box.window.firstResponder === box.answer.textView, box.search.isOpen {
                     if let selected = box.answer.textView.selectedText {
@@ -232,6 +228,10 @@ final class AnnotationEditorManager: NSObject {
                    OverlayWindowController.responderIsInWebView(box.window.firstResponder) {
                     return
                 }
+                // 提问框在打字时,编辑类按键归输入框:否则在框里按退格会删掉选中的
+                // 标注、⌘Z 撤的是画布而不是刚打的字。只在框里确有内容时放行——
+                // SwiftUI 会让首个输入框自动聚焦,空框也放行的话,开窗直接 ⌘C
+                // 会落进空输入框、图没复制上(同 c32b981 覆盖层 ⌘C 的教训)
                 if let field = box.window.firstResponder as? NSTextView, field !== box.answer.textView {
                     if field.hasMarkedText() { return } // 输入法还在选字:Esc / 退格归它
                     let isCopy = flags == [.command] && key == "c"

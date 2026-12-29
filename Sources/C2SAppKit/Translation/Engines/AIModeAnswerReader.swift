@@ -109,7 +109,11 @@ enum AIModeAnswerReader {
           }
           if (style) { out += style; inStyle = true; }
           for (var k = node.firstChild; k; k = k.nextSibling) { walk(k, ws); }
-          if (style) { out = out.replace(/\s+$/, '') + '\uE003'; inStyle = false; }
+          if (style) { // 记号收在字后面;粗体末尾那个空格留在外面(「价格: 」+「189」)
+            var space = !block && / $/.test(out);
+            out = out.replace(/\s+$/, '') + '\uE003' + (space ? ' ' : '');
+            inStyle = false;
+          }
           if (tag === 'TD' || tag === 'TH') { if (node.nextElementSibling) { out += '\t'; } }
           if (block && out.length > before) { breakLine(gap); }
         }

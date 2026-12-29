@@ -129,7 +129,8 @@ final class EditorSearchSession: NSObject, ObservableObject {
     /// 开始前网页上的那句提问:它迟到的首帧 / 文字不算这一次的。
     private var staleQuery: String?
     private var blocked = false
-    private var modelNote: String?
+    /// 指定的档位没用上时,结果上面说一句。
+    var modelNote: String?
     private var answerPageSeen = false
     private(set) var uploadCount = 0
 
@@ -665,7 +666,7 @@ final class EditorSearchSession: NSObject, ObservableObject {
         }
     }
 
-    private func fail(_ message: String, _ recoveries: [Recovery]) {
+    func fail(_ message: String, _ recoveries: [Recovery]) {
         stopTimers()
         prepareTask?.cancel()
         modelTask?.cancel()

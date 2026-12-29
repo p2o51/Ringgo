@@ -67,6 +67,11 @@ final class EditorStageView: NSView {
         if sheetView.frame != sheetFrame { sheetView.frame = sheetFrame }
     }
 
+    /// 念的顺序:图与操作条在前,结果在后(视图里面板垫在画布下面)。
+    override func accessibilityChildren() -> [Any]? {
+        NSAccessibility.unignoredChildren(from: sheetView.isHidden ? [canvasHost] : [canvasHost, sheetView])
+    }
+
     override func hitTest(_ point: NSPoint) -> NSView? {
         if !sheetView.isHidden, sheetView.acceptsClicks {
             let local = convert(point, from: superview)

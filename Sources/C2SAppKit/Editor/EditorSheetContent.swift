@@ -457,6 +457,11 @@ private struct EditorSheetStrip: View {
 private struct EditorSheetNotice: View {
     let text: String
     private static let font = NSFont.systemFont(ofSize: 13)
+    /// 系统橙在浅底上读不清(约 2:1),浅色用深一档的。
+    private static let colour = NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? .systemOrange : NSColor(srgbRed: 0.62, green: 0.30, blue: 0, alpha: 1)
+    }
 
     static func height(of text: String, width: CGFloat) -> CGFloat {
         let box = (text as NSString).boundingRect(with: CGSize(width: width - 48, height: 1000),
@@ -468,7 +473,7 @@ private struct EditorSheetNotice: View {
     var body: some View {
         Text(text)
             .font(Font(Self.font))
-            .foregroundStyle(Color(nsColor: .systemOrange))
+            .foregroundStyle(Color(nsColor: Self.colour))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(.horizontal, 24)
             .padding(.top, 4)

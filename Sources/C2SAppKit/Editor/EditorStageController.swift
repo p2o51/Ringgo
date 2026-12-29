@@ -95,23 +95,6 @@ final class EditorStageController: NSObject {
         solve(animated: true)
     }
 
-    /// 结果还在路上:面板已经在图后面(完全透明),网页照常排版、照常报告首帧。
-    func prepareSheet() {
-        guard sheet == nil, link == nil, view.sheetView.isHidden else { return }
-        let x = view.bounds.width - EditorStage.reserve
-        view.sheetView.contentHeight = pageHeight
-        view.sheetFrame = CGRect(x: max(0, x), y: chrome + EditorStage.margin,
-                                 width: EditorStage.sheetWidth, height: pageHeight)
-        view.sheetView.alphaValue = 0
-        view.sheetView.isHidden = false
-        view.place()
-    }
-
-    func cancelPreparedSheet() {
-        guard sheet == nil, link == nil else { return }
-        view.sheetView.isHidden = true
-    }
-
     // MARK: 求解
 
     private var chrome: CGFloat {
