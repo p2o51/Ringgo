@@ -11,6 +11,7 @@ struct EditorRootView: View {
     @ObservedObject var model: EditorModel
     @ObservedObject var searchSession: EditorSearchSession
     @ObservedObject var tools: ToolsStore
+    let viewport: EditorViewport
     let reduceEffects: Bool
     var onDone: () -> Void = {}
     var onSaveAs: () -> Void = {}
@@ -26,8 +27,6 @@ struct EditorRootView: View {
     var onEditImage: (String) -> Void = { _ in }
     var onAsk: (String) -> Void = { _ in }
     var onVoiceInput: () -> Void = {}
-    /// 切换右侧搜索面板显隐（manager 同步调整窗口宽）。
-    var onToggleSearchPanel: () -> Void = {}
 
     @State private var stylePopoverShown = false
     @State private var copyConfirmed = false
@@ -39,37 +38,15 @@ struct EditorRootView: View {
 
     /// 画布留白:底部让出悬浮控件的高度,「适应」时图不被控件压住。
     /// 手势坐标只用 top/leading 换算(见 pixelPoint)。
-    private static let canvasInsets = EdgeInsets(top: 28, leading: 36, bottom: 84, trailing: 36)
+    private static let canvasInsets = EdgeInsets(top: EditorStage.canvasTop, leading: EditorStage.canvasSide,
+                                                 bottom: EditorStage.canvasBottom, trailing: EditorStage.canvasSide)
 
     var body: some View {
-        HStack(spacing: 0) {
-            ZStack(alignment: .bottom) {
-                canvasArea
-                floatingControls
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(EditorBackdrop().ignoresSafeArea())
-
-            if searchSession.isVisible {
-                Divider()
-                EditorInspectorPanelView(
-                    session: searchSession,
-                    sheetModel: searchSession.sheetModel,
-                    tools: tools,
-                    reduceEffects: reduceEffects,
-                    onSearchImage: onSearchImage,
-                    onRunTool: onRunImageTool,
-                    onEditImage: onEditImage,
-                    onAsk: onAsk,
-                    onVoiceInput: onVoiceInput,
-                    onCollapse: onToggleSearchPanel
-                )
-                .frame(width: 390)
-                .transition(reduceEffects ? .opacity : .move(edge: .trailing).combined(with: .opacity))
-            }
+        ZStack(alignment: .bottom) {
+            EditorViewportInset(viewport: viewport) { canvasArea }
+            floatingControls
         }
-        .animation(reduceEffects ? .easeOut(duration: 0.14) : .spring(response: 0.28, dampingFraction: 0.88),
-                   value: searchSession.isVisible)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .toolbar { editorToolbar }
         .disabled(model.isExporting)
         .onChange(of: model.editingTextID) { _, editing in
@@ -115,13 +92,6 @@ struct EditorRootView: View {
             styleButton
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            Button(action: onToggleSearchPanel) {
-                Label(L10n.t("editor.panel.toggle", "搜索与工具"),
-                      systemImage: "sidebar.right")
-            }
-            .help(searchSession.isVisible
-                  ? L10n.t("editor.panel.collapse", "收起搜索面板")
-                  : L10n.t("editor.panel.expand", "展开搜索与工具面板"))
             Button(L10n.t("editor.save_as", "另存为…")) { onSaveAs() }
                 .help(L10n.t("editor.save_as_help", "另存为…（⌘⇧E）"))
             Button(action: onDone) {
@@ -233,6 +203,7 @@ struct EditorRootView: View {
                     .frame(minWidth: geo.size.width, minHeight: geo.size.height)
             }
             .scrollIndicators(.automatic)
+            .modifier(EditorPlainScrollEdge())
             .onAppear { updateFit(fit) }
             .onChange(of: geo.size) { _, newSize in
                 updateFit(fitZoomPercent(available: newSize))
@@ -245,13 +216,8 @@ struct EditorRootView: View {
     }
 
     private func fitZoomPercent(available: CGSize) -> CGFloat {
-        let insets = Self.canvasInsets
-        let w = max(100, available.width - insets.leading - insets.trailing)
-        let h = max(100, available.height - insets.top - insets.bottom)
-        let pointW = pixelSize.width / model.pixelsPerPoint
-        let pointH = pixelSize.height / model.pixelsPerPoint
-        let scale = min(w / max(pointW, 1), h / max(pointH, 1), 1)
-        return max(10, scale * 100)
+        EditorStage.fit(CGSize(width: pixelSize.width / model.pixelsPerPoint,
+                               height: pixelSize.height / model.pixelsPerPoint), in: available) * 100
     }
 
     private var canvasContent: some View {
@@ -684,28 +650,26 @@ struct EditorStylePalette: View {
 }
 
 
-/// 画布底:浅/深自适应的中性色 + 极淡点阵(「这是一块画布」的质感,不抢图)。
-private struct EditorBackdrop: View {
-    var body: some View {
-        ZStack {
-            Color(nsColor: NSColor(name: nil) { appearance in
-                appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-                    ? NSColor(white: 0.115, alpha: 1)
-                    : NSColor(white: 0.925, alpha: 1)
-            })
-            Rectangle()
-                .fill(ImagePaint(image: Image(nsImage: Self.dotTile), scale: 1))
-                .opacity(0.9)
+/// 工具栏底下由窗口底色统一铺一条:画布只占窗口的一部分,系统的滚动边缘效果会在接缝处断开。
+private struct EditorPlainScrollEdge: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content.scrollEdgeEffectHidden(true, for: .all).clipped()
+        } else {
+            content.clipped()
         }
     }
+}
 
-    /// 18pt 一格的点阵瓦片;drawingHandler 在每次绘制时按当前外观取色,深浅色切换自动跟随。
-    private static let dotTile: NSImage = NSImage(size: CGSize(width: 18, height: 18),
-                                                  flipped: false) { rect in
-        NSColor.labelColor.withAlphaComponent(0.09).setFill()
-        NSBezierPath(ovalIn: CGRect(x: rect.midX - 0.75, y: rect.midY - 0.75,
-                                    width: 1.5, height: 1.5)).fill()
-        return true
+/// 画布视口:面板出来时右边 / 下边让出一块。只有这一层跟着每帧更新。
+private struct EditorViewportInset<Content: View>: View {
+    @ObservedObject var viewport: EditorViewport
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        content()
+            .padding(.trailing, viewport.trailing)
+            .padding(.bottom, viewport.bottom)
     }
 }
 

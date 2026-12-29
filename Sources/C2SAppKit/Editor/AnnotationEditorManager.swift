@@ -17,8 +17,6 @@ final class AnnotationEditorManager: NSObject {
     private var imageTasks: [UUID: Task<Void, Never>] = [:]
     private var preparedImageActions: [UUID: PreparedImageAction] = [:]
 
-    private static let inspectorWidth: CGFloat = 390
-
     private enum PreparedImageAction {
         case share(anchor: CGRect)
         case pin
@@ -114,10 +112,12 @@ final class AnnotationEditorManager: NSObject {
 
     private func makeWindow(for model: EditorModel, item: TrayShotItem,
                             searchSession: EditorSearchSession) -> NSWindow {
+        let viewport = EditorViewport()
         let root = EditorRootView(
             model: model,
             searchSession: searchSession,
             tools: settings.tools,
+            viewport: viewport,
             reduceEffects: settings.reduceEffects,
             onDone: { [weak self] in self?.finishDone(itemID: item.id) },
             onSaveAs: { [weak self] in self?.saveAs(itemID: item.id) },
@@ -129,19 +129,29 @@ final class AnnotationEditorManager: NSObject {
             onRunImageTool: { [weak self] tool in self?.sendImageTool(itemID: item.id, tool: tool) },
             onEditImage: { [weak self] text in self?.sendImageEdit(itemID: item.id, instruction: text) },
             onAsk: { [weak self] text in self?.sendAsk(itemID: item.id, text: text) },
-            onVoiceInput: { [weak self] in self?.startVoiceInput(itemID: item.id) },
-            onToggleSearchPanel: { [weak self] in self?.toggleSearchPanel(itemID: item.id) })
+            onVoiceInput: { [weak self] in self?.startVoiceInput(itemID: item.id) })
+        let sheet = NSHostingView(rootView: Color.clear)
+        let (window, stage) = Self.makeStageWindow(canvas: root, sheet: sheet, viewport: viewport, model: model)
+        stage.reduceEffects = settings.reduceEffects
+        window.title = model.displayName
+        window.delegate = self
+        return window
+    }
 
-        let hosting = NSHostingView(rootView: root)
+    /// 窗口 + 舞台(窗口、画布、结果面板同一条弹簧)。
+    static func makeStageWindow(canvas: some View, sheet: NSView, viewport: EditorViewport,
+                                model: EditorModel) -> (NSWindow, EditorStageController) {
+        let hosting = NSHostingView(rootView: canvas)
         // SwiftUI .toolbar 桥接成真正的 NSToolbar:红绿灯与工具同一行,
         // macOS 26 自动套 Liquid Glass(macOS 14+ API,与部署目标一致)
         hosting.sceneBridgingOptions = [.toolbars]
+        // 尺寸由舞台给:不让 SwiftUI 在窗口每次变大小时反推最小 / 理想尺寸
+        hosting.sizingOptions = []
         let visible = NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
         let pointSize = CGSize(width: model.document.pixelSize.width / model.pixelsPerPoint,
                                height: model.document.pixelSize.height / model.pixelsPerPoint)
-        let panelExtra: CGFloat = searchSession.isVisible ? Self.inspectorWidth : 0
-        // 画布四周留白 72 + 底部悬浮控件让位 ~84 + 工具栏 52 + 右侧停靠面板
-        let width = min(max(pointSize.width + 96 + panelExtra, 860 + panelExtra), visible.width * 0.92)
+        // 窗口按图开:四周留白 + 底部操作条 + 工具栏
+        let width = min(max(pointSize.width + 96, 876), visible.width * 0.92)
         let height = min(max(pointSize.height + 190, 620), visible.height * 0.88)
 
         let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: width, height: height),
@@ -150,32 +160,14 @@ final class AnnotationEditorManager: NSObject {
                               backing: .buffered, defer: false)
         window.titleVisibility = .hidden
         window.toolbarStyle = .unified
-        window.title = model.displayName
+        window.titlebarSeparatorStyle = .none
         window.minSize = CGSize(width: 760, height: 460)
-        window.contentView = hosting
+        let view = EditorStageView(canvasHost: hosting, sheetView: EditorSheetView(content: sheet))
+        window.contentView = view
         window.center()
         window.isReleasedWhenClosed = false
-        window.delegate = self
-        return window
-    }
-
-    private func toggleSearchPanel(itemID: UUID) {
-        guard let box = windows[itemID] else { return }
-        let opening = !box.searchSession.isVisible
-        box.searchSession.isVisible = opening
-        let visible = box.window.screen?.visibleFrame
-            ?? NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
-        var frame = box.window.frame
-        if opening {
-            let targetWidth = min(frame.width + Self.inspectorWidth, visible.width * 0.94)
-            frame.size.width = targetWidth
-            if frame.maxX > visible.maxX {
-                frame.origin.x = max(visible.minX, visible.maxX - frame.size.width)
-            }
-        } else {
-            frame.size.width = max(760, frame.width - Self.inspectorWidth)
-        }
-        box.window.setFrame(frame, display: true, animate: !settings.reduceEffects)
+        let stage = EditorStageController(window: window, view: view, viewport: viewport, pictureSize: pointSize)
+        return (window, stage)
     }
 
     // MARK: 键盘(菜单栏代理无 Edit 菜单,快捷键不会自动路由 → 本地监听)
@@ -566,11 +558,7 @@ final class AnnotationEditorManager: NSObject {
         }
     }
 
-    private func ensureSearchPanelVisible(box: EditorWindowBox) {
-        if !box.searchSession.isVisible {
-            toggleSearchPanel(itemID: box.item.id)
-        }
-    }
+    private func ensureSearchPanelVisible(box: EditorWindowBox) {}
 
     /// F10 语言 UX 同源:目标 = 设置持久值 ∨ 划词首选目标语言。
     private func currentTranslationTargetName() -> String {
