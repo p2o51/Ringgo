@@ -111,6 +111,10 @@ struct EditorRootView: View {
         }
         .padding(2)
         .modifier(LegacyToolbarGroupBackground())
+        // 工具栏会拿第一个钮的说明(「选择」)当整组的:组有自己的名字和说明,每个钮各念各的
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L10n.t("editor.tools.label", "标注工具"))
+        .help(L10n.t("editor.tools.label", "标注工具"))
     }
 
     private func toolButton(_ tool: EditorTool) -> some View {

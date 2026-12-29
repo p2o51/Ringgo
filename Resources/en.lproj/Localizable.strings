@@ -195,6 +195,8 @@
 "editor.tool.spotlight" = "Spotlight";
 /* F22 editor tool */
 "editor.tool.text" = "Text";
+/* accessibility name of the group of annotation tools in the editor toolbar */
+"editor.tools.label" = "Annotation Tools";
 /* F22 toolbar undo button */
 "editor.undo" = "Undo";
 /* F22 undo action name */

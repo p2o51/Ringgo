@@ -608,6 +608,12 @@
       "ja": "テキスト",
       "ctx": "F22 editor tool"
     },
+    "editor.tools.label": {
+      "zh-Hans": "标注工具",
+      "en": "Annotation Tools",
+      "ja": "注釈ツール",
+      "ctx": "accessibility name of the group of annotation tools in the editor toolbar"
+    },
     "editor.undo": {
       "zh-Hans": "撤销",
       "en": "Undo",

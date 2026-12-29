@@ -195,6 +195,8 @@
 "editor.tool.spotlight" = "聚光高亮";
 /* F22 editor tool */
 "editor.tool.text" = "文字";
+/* accessibility name of the group of annotation tools in the editor toolbar */
+"editor.tools.label" = "标注工具";
 /* F22 toolbar undo button */
 "editor.undo" = "撤销";
 /* F22 undo action name */

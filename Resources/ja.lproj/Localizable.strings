@@ -195,6 +195,8 @@
 "editor.tool.spotlight" = "スポットライト";
 /* F22 editor tool */
 "editor.tool.text" = "テキスト";
+/* accessibility name of the group of annotation tools in the editor toolbar */
+"editor.tools.label" = "注釈ツール";
 /* F22 toolbar undo button */
 "editor.undo" = "取り消す";
 /* F22 undo action name */
