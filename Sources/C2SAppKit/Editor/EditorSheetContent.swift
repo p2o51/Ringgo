@@ -397,7 +397,7 @@ private struct EditorSheetStrip: View {
             }
             if canOpen {
                 ConfirmOpenButton(urlProvider: { session.detail == nil ? session.pageURL : (detail.currentURL ?? session.detail?.url) },
-                                  disabledReason: session.openInBrowserDisabledReason, onOpened: {})
+                                  disabledReason: session.openInBrowserDisabledReason, onOpened: {}, minimumSize: 28)
                     .frame(minWidth: 28, minHeight: 28)
             }
             if session.detail == nil, session.answerText != nil {

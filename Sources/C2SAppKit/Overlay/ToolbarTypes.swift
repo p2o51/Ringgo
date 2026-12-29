@@ -56,6 +56,8 @@ struct ConfirmOpenButton: View {
     var disabledReason: String?
     /// 打开成功后调用(退出覆盖层)。
     var onOpened: () -> Void
+    /// 编辑器结果面板:热区与焦点框撑到和旁边的钮一样大。nil = 贴着图标。
+    var minimumSize: CGFloat?
 
     @State private var armed = false
     @State private var disarmTask: Task<Void, Never>?
@@ -74,6 +76,7 @@ struct ConfirmOpenButton: View {
                 Image(systemName: "arrow.up.forward.app")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.secondary)
+                    .modifier(MinimumHitArea(size: minimumSize))
             }
         }
         .buttonStyle(.plain)
@@ -103,6 +106,19 @@ struct ConfirmOpenButton: View {
                 guard !Task.isCancelled else { return }
                 armed = false
             }
+        }
+    }
+}
+
+/// 小图标的热区(和焦点框)撑到 size × size;nil = 原样。
+private struct MinimumHitArea: ViewModifier {
+    let size: CGFloat?
+
+    func body(content: Content) -> some View {
+        if let size {
+            content.frame(minWidth: size, minHeight: size).contentShape(Rectangle())
+        } else {
+            content
         }
     }
 }
