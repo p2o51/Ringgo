@@ -6,8 +6,10 @@ import Foundation
 // Google 走 translate_a/single?client=gtx 免 key 端点、LLM 走 OpenAI 兼容 chat/completions
 // 并剥掉 <think> 推理段。只借鉴思路,代码按各家官方 API 文档独立实现,未复制其源码。
 
-/// 用户可选的翻译引擎（均输出纯文本一次性结果，不嵌套 AI Mode 网页）。
+/// 用户可选的翻译引擎（均输出纯文本一次性结果，不显示网页）。
 public enum TranslationEngineKind: String, CaseIterable, Identifiable, Sendable {
+    /// Google AI 模式（默认）：在看不见的网页里问，只取译文。
+    case googleAIMode
     /// Apple 本机 Translation 框架(离线;macOS 15+)。
     case apple
     /// Google 翻译:无 key 走免费 web 端点;填了 key 走官方 Cloud Translation v2。
@@ -28,12 +30,13 @@ public enum TranslationEngineKind: String, CaseIterable, Identifiable, Sendable 
         case .google: return "google"
         case .deepl: return "deepl"
         case .llm: return "llm"
-        case .apple: return nil
+        case .apple, .googleAIMode: return nil
         }
     }
 
     public var displayName: String {
         switch self {
+        case .googleAIMode: return L10n.t("lookup.engine.ai_mode", "Google AI 模式")
         case .apple: return L10n.t("lookup.engine.apple", "Apple 本机翻译")
         case .google: return L10n.t("lookup.engine.google", "Google 翻译")
         case .deepl: return "DeepL"
@@ -54,11 +57,20 @@ struct TranslationOutput: Sendable, Equatable {
     let text: String
     /// 引擎回报的源语言(各家代码原样,仅展示用)。
     let detectedSource: String?
+    /// 译文下面的一行说明(如没写完);nil = 没有要说的。
+    var note: String? = nil
 }
 
 protocol TranslationEngine: Sendable {
     var kind: TranslationEngineKind { get }
     func translate(_ request: TranslationRequest) async throws -> TranslationOutput
+}
+
+/// 边写边给的引擎(AI 模式)。`onPartial` 每次给「到目前为止的全部译文」。
+protocol StreamingTranslationEngine: TranslationEngine {
+    @MainActor
+    func translate(_ request: TranslationRequest,
+                   onPartial: @escaping @MainActor (String) -> Void) async throws -> TranslationOutput
 }
 
 enum TranslationEngineError: LocalizedError, Equatable {
@@ -70,6 +82,12 @@ enum TranslationEngineError: LocalizedError, Equatable {
     /// Apple:语言对受支持但模型未下载(desc 如「英语 → 日语」)。
     case modelNotInstalled(String)
     case unsupported(String)
+    /// Google 的「异常流量」人机验证页。
+    case humanCheck
+    /// Google 要先同意条款 / 登录。
+    case consentNeeded
+    /// AI 模式页面打开了,但没有译文。
+    case aiModeUnavailable
 
     var errorDescription: String? {
         switch self {
@@ -95,6 +113,12 @@ enum TranslationEngineError: LocalizedError, Equatable {
             return L10n.f("lookup.err.model_missing", "还没下载「%@」的语言包。", desc)
         case .unsupported(let desc):
             return L10n.f("lookup.err.unsupported", "本机翻译不支持「%@」。", desc)
+        case .humanCheck:
+            return L10n.t("lookup.err.human_check", "Google 想确认你不是机器人。")
+        case .consentNeeded:
+            return L10n.t("lookup.err.consent", "Google 要你先在它的页面上确认一下。")
+        case .aiModeUnavailable:
+            return L10n.t("lookup.err.ai_mode", "Google AI 模式没有给出译文。")
         }
     }
 

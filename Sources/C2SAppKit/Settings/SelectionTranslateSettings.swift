@@ -111,10 +111,8 @@ public final class SelectionTranslateSettings: ObservableObject {
     private let defaults: UserDefaults
     private var isLoading = false
 
-    static var defaultEngine: TranslationEngineKind {
-        if #available(macOS 15.0, *) { return .apple }
-        return .google
-    }
+    /// 没选过、或存着的是认不出的引擎时用它。
+    static let defaultEngine: TranslationEngineKind = .googleAIMode
 
     init(defaults: UserDefaults = .standard, secrets: SecretStore = KeychainSecretStore.shared) {
         self.defaults = defaults
@@ -139,9 +137,7 @@ public final class SelectionTranslateSettings: ObservableObject {
         } else {
             languagesToTranslate = LanguageGate.defaultLanguagesToTranslate(target: defaultTargetLanguage)
         }
-        if let v = defaults.string(forKey: Keys.engine), let kind = TranslationEngineKind(rawValue: v) {
-            engine = kind
-        }
+        engine = defaults.string(forKey: Keys.engine).flatMap(TranslationEngineKind.init(rawValue:)) ?? Self.defaultEngine
         if let v = defaults.string(forKey: Keys.searchCard), let kind = SearchCardKind(rawValue: v) {
             searchCard = kind
         }
@@ -195,7 +191,7 @@ public final class SelectionTranslateSettings: ObservableObject {
         return secrets.setSecret(value, for: account)
     }
 
-    /// 按当前设置组装文本引擎。
+    /// 按当前设置组装文本引擎(AI 模式要有窗口落脚,由调用方自己建 `AIModeTranslationEngine`)。
     @available(macOS 15.0, *)
     func makeTextEngine(appleBridge: AppleTranslationBridge) -> TranslationEngine? {
         makeTextEngine(kind: engine, appleBridge: appleBridge)
@@ -225,7 +221,7 @@ public final class SelectionTranslateSettings: ObservableObject {
                                               model: llmModel, promptTemplate: llmPrompt)
             if let transportOverride { engine.transport = transportOverride }
             return engine
-        case .apple:
+        case .apple, .googleAIMode:
             return nil
         }
     }

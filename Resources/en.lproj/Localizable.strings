@@ -284,14 +284,20 @@
 "lookup.engine.google" = "Google Translate";
 /* LLM engine display name */
 "lookup.engine.llm" = "LLM (OpenAI-Compatible)";
+/* result box error: the AI Mode page opened but had no translation */
+"lookup.err.ai_mode" = "Google AI Mode didn't return a translation.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.auth" = "The API key is wrong or doesn't have access.";
+/* result box error: Google shows its consent / sign-in page */
+"lookup.err.consent" = "Google needs you to confirm something on its page first.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.empty" = "The service didn't return anything.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "Couldn't register the Look Up shortcut (OSStatus %d). Another app may be using it — choose a different shortcut in Settings.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.http" = "The service returned an error (HTTP %d).";
+/* result box error: Google's unusual-traffic check */
+"lookup.err.human_check" = "Google wants to check that you're not a robot.";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.malformed" = "Couldn't read the service's response.";
 /* selection lookup (⌥S) / translation engines */
@@ -318,6 +324,10 @@
 "lookup.loading_ai_translate" = "Asking Google AI Mode to translate…";
 /* selection lookup (⌥S) / translation engines */
 "lookup.loading_search" = "Opening Google…";
+/* small line under a translation when the selection was too long */
+"lookup.note.clipped" = "That's a lot of text, so only the first %d characters were translated.";
+/* small line under a translation that stopped midway */
+"lookup.note.incomplete" = "Google stopped partway, so the translation may be incomplete.";
 /* button on an error that needs a key or setting */
 "lookup.open_settings" = "Open Settings";
 /* card order option */
@@ -345,7 +355,7 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.add_language" = "Add Language…";
 /* selection lookup (⌥S) / translation engines */
-"lookup.settings.ai_mode_caption" = "The top card shows only Google AI Mode's answer (about half the window). If the page layout isn't recognized, the whole page is shown.";
+"lookup.settings.ai_mode_caption" = "Your selected text is sent to Google, so you need to be online. No key needed. Text usually starts to appear in a second or two, a little slower than on-device.";
 /* Apple engine caption */
 "lookup.settings.apple_caption" = "Offline on-device translation. Download language packs from the card the first time you use them.";
 "lookup.settings.apple_caption_v2" = "Translates offline on this Mac; your text never leaves it. The first time you translate a language, click Download Pack in the result box.";
@@ -439,12 +449,16 @@
 "lookup.settings.translate_languages_caption" = "Automatically shows a translation when you select text in these languages.";
 /* empty state for translate languages */
 "lookup.settings.translate_languages_empty" = "No languages added. You can still click Translate manually in the result box.";
+/* button: show Google's check page in the result box */
+"lookup.show_page" = "Show Page";
 /* tool strip search toggle tooltip */
 "lookup.toggle_search_help" = "Show or Hide Google Search";
 /* selection lookup (⌥S) / translation engines */
 "lookup.translating" = "Translating with %@…";
 /* loading text in the result box (engine name is in the tooltip) */
 "lookup.translating_plain" = "Translating…";
+/* button: translate this one time with Apple's on-device engine */
+"lookup.use_on_device" = "Translate on This Mac";
 /* Menu bar primary action */
 "menu.capture_now" = "Circle Screen";
 /* menu bar action for translating selected text */

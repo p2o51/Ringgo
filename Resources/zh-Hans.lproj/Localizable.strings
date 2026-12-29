@@ -284,14 +284,20 @@
 "lookup.engine.google" = "Google 翻译";
 /* LLM engine display name */
 "lookup.engine.llm" = "大模型（OpenAI 兼容）";
+/* result box error: the AI Mode page opened but had no translation */
+"lookup.err.ai_mode" = "Google AI 模式没有给出译文。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.auth" = "API Key 不对，或者没有使用权限。";
+/* result box error: Google shows its consent / sign-in page */
+"lookup.err.consent" = "Google 要你先在它的页面上确认一下。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.empty" = "服务没有返回结果。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.hotkey_register" = "划词热键注册失败(OSStatus %d),可能已被其他应用占用,请在设置中更换快捷键。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.http" = "服务出错了（HTTP %d）。";
+/* result box error: Google's unusual-traffic check */
+"lookup.err.human_check" = "Google 想确认你不是机器人。";
 /* selection lookup (⌥S) / translation engines */
 "lookup.err.malformed" = "服务返回的内容读不出来。";
 /* selection lookup (⌥S) / translation engines */
@@ -318,6 +324,10 @@
 "lookup.loading_ai_translate" = "正在请 Google AI 模式翻译…";
 /* selection lookup (⌥S) / translation engines */
 "lookup.loading_search" = "正在打开 Google…";
+/* small line under a translation when the selection was too long */
+"lookup.note.clipped" = "文字太长，只翻译了前 %d 个字。";
+/* small line under a translation that stopped midway */
+"lookup.note.incomplete" = "Google 没有写完，译文可能不完整。";
 /* button on an error that needs a key or setting */
 "lookup.open_settings" = "打开设置";
 /* card order option */
@@ -345,7 +355,7 @@
 /* selection lookup (⌥S) / translation engines */
 "lookup.settings.add_language" = "添加语言…";
 /* selection lookup (⌥S) / translation engines */
-"lookup.settings.ai_mode_caption" = "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。";
+"lookup.settings.ai_mode_caption" = "选中的文字会发给 Google 翻译，需要联网，不用 Key。一般一两秒开始出字，比本机翻译慢一点。";
 /* Apple engine caption */
 "lookup.settings.apple_caption" = "本机离线翻译。首次使用某种语言时，按卡片提示下载系统语言包即可。";
 "lookup.settings.apple_caption_v2" = "在本机离线翻译，文字不出这台 Mac。第一次翻译某种语言时，在结果框里点「下载语言包」。";
@@ -439,12 +449,16 @@
 "lookup.settings.translate_languages_caption" = "选中这些语言的文字时，自动显示翻译结果。";
 /* empty state for translate languages */
 "lookup.settings.translate_languages_empty" = "未添加语言；划词时不会自动翻译，可随时在结果框里手动点「翻译」。";
+/* button: show Google's check page in the result box */
+"lookup.show_page" = "显示页面";
 /* tool strip search toggle tooltip */
 "lookup.toggle_search_help" = "显示或隐藏 Google 搜索";
 /* selection lookup (⌥S) / translation engines */
 "lookup.translating" = "正在用 %@ 翻译…";
 /* loading text in the result box (engine name is in the tooltip) */
 "lookup.translating_plain" = "正在翻译…";
+/* button: translate this one time with Apple's on-device engine */
+"lookup.use_on_device" = "用本机翻译";
 /* Menu bar primary action */
 "menu.capture_now" = "圈选屏幕";
 /* menu bar action for translating selected text */

@@ -142,6 +142,9 @@ struct SelectionTranslateSettingsContent: View {
                 }
             }
             switch store.engine {
+            case .googleAIMode:
+                caption(L10n.t("lookup.settings.ai_mode_caption",
+                               "选中的文字会发给 Google 翻译，需要联网，不用 Key。一般一两秒开始出字，比本机翻译慢一点。"))
             case .apple:
                 if #available(macOS 15.0, *) {
                     caption(L10n.t("lookup.settings.apple_caption_v2",
@@ -187,7 +190,7 @@ struct SelectionTranslateSettingsContent: View {
                                    "支持 OpenAI 兼容接口（OpenAI、DeepSeek、Ollama 等）。指令里 {text} 是选中的文字，{target_language} 是目标语言。填好后，解释、总结、润色也直接用它出结果。"))
                 }
             }
-            if store.engine != .apple {
+            if store.engine.keychainAccount != nil {
                 caption(L10n.t("lookup.settings.keys_local", "Key 只存在这台 Mac 的钥匙串里。"))
             }
         }

@@ -889,11 +889,23 @@
       "ja": "LLM（OpenAI 互換）",
       "ctx": "LLM engine display name"
     },
+    "lookup.err.ai_mode": {
+      "zh-Hans": "Google AI 模式没有给出译文。",
+      "en": "Google AI Mode didn't return a translation.",
+      "ja": "Google AI モードから訳文が返ってきませんでした。",
+      "ctx": "result box error: the AI Mode page opened but had no translation"
+    },
     "lookup.err.auth": {
       "zh-Hans": "API Key 不对，或者没有使用权限。",
       "en": "The API key is wrong or doesn't have access.",
       "ja": "API キーが正しくないか、利用権限がありません。",
       "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.consent": {
+      "zh-Hans": "Google 要你先在它的页面上确认一下。",
+      "en": "Google needs you to confirm something on its page first.",
+      "ja": "先に Google のページで確認が必要です。",
+      "ctx": "result box error: Google shows its consent / sign-in page"
     },
     "lookup.err.empty": {
       "zh-Hans": "服务没有返回结果。",
@@ -912,6 +924,12 @@
       "en": "The service returned an error (HTTP %d).",
       "ja": "サービスでエラーが発生しました（HTTP %d）。",
       "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.err.human_check": {
+      "zh-Hans": "Google 想确认你不是机器人。",
+      "en": "Google wants to check that you're not a robot.",
+      "ja": "Google がロボットではないことの確認を求めています。",
+      "ctx": "result box error: Google's unusual-traffic check"
     },
     "lookup.err.malformed": {
       "zh-Hans": "服务返回的内容读不出来。",
@@ -990,6 +1008,18 @@
       "en": "Opening Google…",
       "ja": "Google を開いています…",
       "ctx": "selection lookup (⌥S) / translation engines"
+    },
+    "lookup.note.clipped": {
+      "zh-Hans": "文字太长，只翻译了前 %d 个字。",
+      "en": "That's a lot of text, so only the first %d characters were translated.",
+      "ja": "テキストが長いため、最初の %d 文字だけを翻訳しました。",
+      "ctx": "small line under a translation when the selection was too long"
+    },
+    "lookup.note.incomplete": {
+      "zh-Hans": "Google 没有写完，译文可能不完整。",
+      "en": "Google stopped partway, so the translation may be incomplete.",
+      "ja": "Google の回答が途中で止まったため、訳文が不完全な可能性があります。",
+      "ctx": "small line under a translation that stopped midway"
     },
     "lookup.open_settings": {
       "zh-Hans": "打开设置",
@@ -1070,9 +1100,9 @@
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.ai_mode_caption": {
-      "zh-Hans": "顶部是一张只显示 Google AI 模式回答的翻译卡(约半个窗口高);页面结构认不出时会显示整页。",
-      "en": "The top card shows only Google AI Mode's answer (about half the window). If the page layout isn't recognized, the whole page is shown.",
-      "ja": "上のカードに Google AI モードの回答だけを表示します(ウインドウの約半分)。ページ構成を認識できないときはページ全体を表示します。",
+      "zh-Hans": "选中的文字会发给 Google 翻译，需要联网，不用 Key。一般一两秒开始出字，比本机翻译慢一点。",
+      "en": "Your selected text is sent to Google, so you need to be online. No key needed. Text usually starts to appear in a second or two, a little slower than on-device.",
+      "ja": "選択したテキストを Google に送って翻訳します。インターネット接続が必要で、キーは不要です。たいてい 1〜2 秒で表示が始まり、端末内翻訳より少し遅めです。",
       "ctx": "selection lookup (⌥S) / translation engines"
     },
     "lookup.settings.apple_caption": {
@@ -1368,6 +1398,12 @@
       "ja": "言語が未設定です。結果ボックスの「翻訳」からいつでも手動で翻訳できます。",
       "ctx": "empty state for translate languages"
     },
+    "lookup.show_page": {
+      "zh-Hans": "显示页面",
+      "en": "Show Page",
+      "ja": "ページを表示",
+      "ctx": "button: show Google's check page in the result box"
+    },
     "lookup.toggle_search_help": {
       "zh-Hans": "显示或隐藏 Google 搜索",
       "en": "Show or Hide Google Search",
@@ -1385,6 +1421,12 @@
       "en": "Translating…",
       "ja": "翻訳中…",
       "ctx": "loading text in the result box (engine name is in the tooltip)"
+    },
+    "lookup.use_on_device": {
+      "zh-Hans": "用本机翻译",
+      "en": "Translate on This Mac",
+      "ja": "この Mac で翻訳",
+      "ctx": "button: translate this one time with Apple's on-device engine"
     },
     "menu.capture_now": {
       "zh-Hans": "圈选屏幕",

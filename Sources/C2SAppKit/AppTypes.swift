@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import C2SCore
@@ -140,10 +141,21 @@ public struct QueryModeChip: Equatable, Sendable {
 public struct OneShotResultContent {
     public enum Body {
         case loading(String)
-        case text(String)
-        case error(message: String, actionTitle: String?, action: (() -> Void)?)
+        /// 还在写:先显示已有的部分,不能复制(半截译文)。
+        case partial(String)
+        /// `note` = 正文下面的一行小字,不会被复制。
+        case text(String, note: String? = nil)
+        case error(message: String, actions: [Action])
+        /// 要用户处理的网页(Google 人机验证)。
+        case page(NSView, actions: [Action])
         /// 未配置 OpenAI 兼容接口时的答案隔离兜底（剥离 AI Mode 顶栏/提问气泡/底部追问框，仅保留正文）。
         case isolatedWeb(URL)
+    }
+
+    /// 提示下面的按钮;第一个是主要动作。
+    public struct Action {
+        public let title: String
+        public let handler: () -> Void
     }
 
     public let title: String
