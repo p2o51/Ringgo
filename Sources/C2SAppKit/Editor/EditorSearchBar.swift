@@ -384,15 +384,19 @@ struct EditorPressStyle: ButtonStyle {
 
 // MARK: - 底部三组的摆法
 
-/// 缩放在左、操作条在中间(偏左 10,正好在两边胶囊的正中)、导出在右;「取消裁剪」放得下就挨着缩放,
+/// 缩放在左、操作条在中间(偏左 10,正好在两边胶囊的正中;窗口很窄时再往左让)、导出在右;「取消裁剪」放得下就挨着缩放,
 /// 放不下就在它上面。操作条的位置只看窗口宽,别的东西出来进去它都不动。
 struct EditorFloatingLayout: Layout {
     static let margin: CGFloat = 14, gap: CGFloat = 10
 
     static func barWidth(in width: CGFloat, zoom: CGFloat, export: CGFloat) -> CGFloat {
-        let centre = width / 2 - 10
-        let room = 2 * min(centre - margin - zoom - gap, width - margin - export - gap - centre)
+        let room = width - margin * 2 - gap * 2 - zoom - export
         return max(200, min(EditorSearchBar.barWidth(windowWidth: width), floor(room)))
+    }
+
+    /// 操作条的左边:在中间;右边的胶囊挤过来时往左让,把左边空着的用上。
+    static func barX(in width: CGFloat, bar: CGFloat, zoom: CGFloat, export: CGFloat) -> CGFloat {
+        max(margin + zoom + gap, min(width / 2 - 10 - bar / 2, width - margin - export - gap - bar))
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -404,7 +408,8 @@ struct EditorFloatingLayout: Layout {
         let floor = bounds.maxY - Self.margin
         let zoom = subviews[0].sizeThatFits(.unspecified)
         let bar = subviews[1].sizeThatFits(.unspecified)
-        let barX = bounds.midX - 10 - bar.width / 2
+        let export = subviews[2].sizeThatFits(.unspecified)
+        let barX = bounds.minX + Self.barX(in: bounds.width, bar: bar.width, zoom: zoom.width, export: export.width)
         // 三组的中线对齐(操作条高一点)
         let middle = floor - 22
         subviews[0].place(at: CGPoint(x: bounds.minX + Self.margin, y: middle), anchor: .leading, proposal: .unspecified)

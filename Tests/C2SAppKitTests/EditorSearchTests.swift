@@ -25,11 +25,41 @@ final class EditorSearchTests: XCTestCase {
     }
 
     func testBarNeverCoversItsNeighbours() {
-        for width in stride(from: CGFloat(760), through: 2600, by: 20) {
-            let bar = EditorFloatingLayout.barWidth(in: width, zoom: 103, export: 164)
-            let left = width / 2 - 10 - bar / 2
-            XCTAssertGreaterThanOrEqual(left, EditorFloatingLayout.margin + 103, "宽 \(width)")
-            XCTAssertLessThanOrEqual(left + bar, width - EditorFloatingLayout.margin - 164, "宽 \(width)")
+        for export in [CGFloat(164), 190] {
+            var last: CGFloat = 0
+            for width in stride(from: CGFloat(760), through: 2600, by: 10) {
+                let bar = EditorFloatingLayout.barWidth(in: width, zoom: 108, export: export)
+                let left = EditorFloatingLayout.barX(in: width, bar: bar, zoom: 108, export: export)
+                XCTAssertGreaterThanOrEqual(left, EditorFloatingLayout.margin + 108, "宽 \(width)")
+                XCTAssertLessThanOrEqual(left + bar, width - EditorFloatingLayout.margin - export, "宽 \(width)")
+                XCTAssertGreaterThanOrEqual(bar, last)
+                last = bar
+            }
+        }
+    }
+
+    /// 最窄的窗口里,三种语言的提示都写得下(界面文字取自 l10n.json)。
+    func testPlaceholdersFitInTheNarrowestWindow() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Scripts/l10n/l10n.json")
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        let table = (json["strings"] as? [String: Any]) ?? json
+        func text(_ key: String, _ language: String) throws -> String {
+            try XCTUnwrap((table[key] as? [String: String])?[language], key)
+        }
+        func width(_ text: String, _ size: CGFloat, _ weight: NSFont.Weight = .regular) -> CGFloat {
+            ceil((text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size, weight: weight)]).width)
+        }
+        for language in ["zh-Hans", "en", "ja"] {
+            let export = try width(text("editor.drag_me", language), 11.5, .medium) + 141.5
+            let bar = EditorFloatingLayout.barWidth(in: 760, zoom: 108, export: export)
+            let titles = try [text("editor.bar.visual_search", language), text("common.translate", language)]
+            XCTAssertTrue(EditorSearchBar.fit(titles: titles, pinned: 4, width: bar, windowWidth: 760).showsTitles, language)
+            let room = bar - 61 - titles.reduce(0) { $0 + EditorSearchBar.itemWidth($1) } - 12
+            for key in ["placeholder", "follow_up_placeholder", "edit_placeholder"] {
+                let need = try width(text("editor.bar." + key, language), 14)
+                XCTAssertGreaterThanOrEqual(room, need, "\(language) \(key)")
+            }
         }
     }
 
@@ -122,10 +152,10 @@ final class EditorSearchTests: XCTestCase {
             switch load {
             case .upload:
                 rig.loads.append("upload")
-                web.loadHTMLString("<p>", baseURL: URL(string: "https://www.google.com/")!)
-                let id = rig.loads.count
+                let id = rig.loads.count, form = "/form\(rig.search.uploadCount)-\(UUID().uuidString)"
+                web.loadHTMLString("<p>", baseURL: URL(string: "https://www.google.com" + form)!)
                 Task { @MainActor in
-                    for _ in 0..<200 where web.url?.path != "/" { try? await Task.sleep(nanoseconds: 10_000_000) }
+                    for _ in 0..<500 where web.url?.path != form || web.isLoading { try? await Task.sleep(nanoseconds: 10_000_000) }
                     try? await Task.sleep(nanoseconds: 100_000_000)
                     web.loadHTMLString("<p>matches</p>", baseURL: URL(string: "https://www.google.com/search?vsrid=S\(id)&udm=26")!)
                 }
