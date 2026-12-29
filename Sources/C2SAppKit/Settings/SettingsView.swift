@@ -399,16 +399,6 @@ private struct ScreenshotTab: View {
                        isOn: $settings.shotShutterSound)
             }
 
-            Section(L10n.t("settings.shot.section.editor", "标注编辑器")) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Toggle(L10n.t("settings.shot.editor_panel_toggle", "打开编辑器时默认展开右侧面板"),
-                           isOn: $settings.editorShowSearchPanelByDefault)
-                    Text(L10n.t("settings.shot.editor_panel_caption",
-                                "在标注编辑器右侧同步显示搜索与工具面板，可随时折叠。"))
-                        .settingsCaption()
-                }
-            }
-
             Section(L10n.t("settings.shot.section.tray", "截图预览")) {
                 Picker(L10n.t("settings.shot.tray_corner_label", "出现位置"),
                        selection: $settings.shotTrayCorner) {
@@ -613,7 +603,7 @@ private struct AppearanceAndPermissionsTab: View {
                 PermissionRow(
                     icon: "rectangle.dashed.badge.record",
                     title: L10n.t("settings.perm.screen_title", "屏幕录制"),
-                    detail: L10n.t("settings.perm.screen_detail", "用于圈选、截图和录屏，画面仅在需要时于本机读取，不会自动上传。"),
+                    detail: L10n.t("settings.perm.screen_detail", "用于圈选、截图和录屏，画面仅在需要时于本机读取，操作前不会上传图片。"),
                     granted: screenGranted,
                     actionTitle: L10n.t("common.go_authorize", "前往授权…")
                 ) {

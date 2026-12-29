@@ -115,13 +115,26 @@
 "detail.close" = "关闭详情";
 /* a11y label for detail panel browser forward button (›) */
 "detail.forward" = "前进";
-/* S5 editor ask field accessibility label */
-"editor.ai.ask" = "提问";
-"editor.ai.placeholder" = "对这张图提问…";
-/* S5 editor ask field send button */
-"editor.ai.send" = "发送";
-/* S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode */
-"editor.ai.translate" = "翻译整图";
+/* small line under an answer that stopped midway */
+"editor.answer.incomplete" = "Google 没有写完，可能不完整。";
+/* editor bar: have the AI change the picture (not annotate) */
+"editor.bar.edit_image" = "改图";
+/* editor bar field in modify mode */
+"editor.bar.edit_placeholder" = "想怎么改…";
+/* editor bar field while a result is open */
+"editor.bar.follow_up_placeholder" = "接着问…";
+/* accessibility name of the editor bar */
+"editor.bar.label" = "搜索与工具";
+/* editor bar ellipsis menu */
+"editor.bar.more" = "更多工具";
+/* editor bar field */
+"editor.bar.placeholder" = "问这张图…";
+/* accessibility value of a tool while it runs */
+"editor.bar.searching" = "正在找";
+/* editor bar send button */
+"editor.bar.send" = "发送";
+/* editor bar: search by image */
+"editor.bar.visual_search" = "识图";
 "editor.close_body" = "选择「保存」会立即导出图片；选择「暂不保存」也会保留标注草稿，下次可从预览继续编辑。";
 "editor.close_discard" = "暂不保存";
 /* F22 dirty-close alert button */
@@ -129,6 +142,8 @@
 "editor.close_title" = "要保存当前标注吗？";
 /* F22 bottom bar tooltip */
 "editor.copy" = "复制";
+/* result sheet copy button */
+"editor.copy_answer" = "复制回答";
 /* F22 bottom bar button when cropRect set */
 "editor.crop_reset" = "取消裁剪";
 /* F22 toolbar primary button: flatten+persist+close (spec S4) */
@@ -136,16 +151,6 @@
 /* F22 floating drag-out handle (grip icon drawn separately) */
 "editor.drag_me" = "拖我";
 "editor.drag_me_help" = "拖到聊天窗口或文件夹直接发送图片";
-/* Editor panel collapse tooltip */
-"editor.panel.collapse" = "收起搜索面板";
-"editor.panel.expand" = "展开搜索与工具面板";
-"editor.panel.idle_caption" = "点上方工具或直接输入问题，标注内容会一并发送；操作前不会上传图片。";
-"editor.panel.idle_title" = "搜图、翻译或直接提问";
-"editor.panel.start_visual_search" = "开始识图";
-"editor.panel.title" = "搜索与工具";
-"editor.panel.toggle" = "搜索与工具";
-/* Editor panel Lens chip */
-"editor.panel.visual_search" = "识图";
 /* F23 editor bottom bar tooltip */
 "editor.pin" = "钉在屏幕上";
 /* F22 toolbar redo button */
@@ -156,6 +161,10 @@
 "editor.save_as_help" = "另存为…（⌘⇧E）";
 /* F22 bottom bar tooltip */
 "editor.share" = "分享…";
+/* result sheet close button */
+"editor.sheet.close" = "收起";
+/* accessibility name of the result sheet */
+"editor.sheet.label" = "结果";
 /* F22 stroke width picker tooltip */
 "editor.stroke" = "粗细";
 /* F22 toolbar style button (opens palette popover) */
@@ -676,7 +685,7 @@
 "settings.perm.mic_detail" = "用于录屏时录下你的声音，只在你开启麦克风时启用。";
 "settings.perm.mic_title" = "麦克风";
 /* screen recording permission description */
-"settings.perm.screen_detail" = "用于圈选、截图和录屏，画面仅在需要时于本机读取，不会自动上传。";
+"settings.perm.screen_detail" = "用于圈选、截图和录屏，画面仅在需要时于本机读取，操作前不会上传图片。";
 /* hint row */
 "settings.perm.screen_restart_hint" = "允许后需要重新启动 Ringgo 才会生效。";
 /* section header */
@@ -765,10 +774,6 @@
 "settings.shot.dir_reset" = "还原默认";
 /* TCC folder notice */
 "settings.shot.dir_tcc_caption" = "保存到桌面、文稿或下载文件夹时，首次需要系统授权。";
-/* editor side panel caption */
-"settings.shot.editor_panel_caption" = "在标注编辑器右侧同步显示搜索与工具面板，可随时折叠。";
-/* editor side panel toggle */
-"settings.shot.editor_panel_toggle" = "打开编辑器时默认展开右侧面板";
 /* shot format caption */
 "settings.shot.format_caption" = "窗口截图固定保存为 PNG，以保留透明圆角。";
 /* picker label */
@@ -783,8 +788,6 @@
 "settings.shot.hotkey_reset" = "还原为 ⌘⇧X";
 /* auto save toggle */
 "settings.shot.save_toggle" = "自动保存截图";
-/* Settings editor section */
-"settings.shot.section.editor" = "标注编辑器";
 /* Screenshot settings section */
 "settings.shot.section.output" = "保存与剪贴板";
 /* Screenshot tray section */

@@ -117,7 +117,8 @@ final class EditorBackdropView: NSView {
 final class EditorSheetView: NSView {
     static let radius: CGFloat = 20
     private let glass: NSView
-    private let clip = NSView()
+    /// 从顶上往下排:外壳还没长到位时,内容露出的是上面一截。
+    private let clip = EditorFlippedView()
     private(set) var contentView: NSView
     /// 停稳后才收点击;还在图后面时点到的是图。
     var acceptsClicks = false
@@ -163,18 +164,23 @@ final class EditorSheetView: NSView {
 
     override var isFlipped: Bool { true }
 
-    override func updateLayer() {
-        super.updateLayer()
-        effectiveAppearance.performAsCurrentDrawingAppearance {
-            clip.layer?.borderColor = NSColor.separatorColor.cgColor
-        }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        colour()
     }
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        effectiveAppearance.performAsCurrentDrawingAppearance {
-            clip.layer?.borderColor = NSColor.separatorColor.cgColor
-        }
+        colour()
+    }
+
+    /// 玻璃上再垫一层几乎不透的底:字的底干净,自己的投影也不会从玻璃里透出来发灰。
+    private func colour() {
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        clip.layer?.backgroundColor = (dark ? NSColor(srgbRed: 0.157, green: 0.165, blue: 0.169, alpha: 0.92)
+                                            : NSColor(srgbRed: 0.99, green: 0.993, blue: 0.993, alpha: 0.9)).cgColor
+        clip.layer?.borderColor = NSColor(white: dark ? 1 : 0, alpha: 0.12).cgColor
+        layer?.shadowOpacity = dark ? 0.5 : 0.2
     }
 
     override func setFrameSize(_ newSize: NSSize) {

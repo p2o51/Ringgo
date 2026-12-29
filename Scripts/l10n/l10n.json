@@ -360,28 +360,65 @@
       "ja": "進む",
       "ctx": "a11y label for detail panel browser forward button (›)"
     },
-    "editor.ai.ask": {
-      "zh-Hans": "提问",
-      "en": "Ask",
-      "ja": "質問",
-      "ctx": "S5 editor ask field accessibility label"
+    "editor.answer.incomplete": {
+      "zh-Hans": "Google 没有写完，可能不完整。",
+      "en": "Google stopped partway, so this may be incomplete.",
+      "ja": "Google の回答が途中で止まったため、不完全な可能性があります。",
+      "ctx": "small line under an answer that stopped midway"
     },
-    "editor.ai.placeholder": {
-      "zh-Hans": "对这张图提问…",
+    "editor.bar.edit_image": {
+      "zh-Hans": "改图",
+      "en": "Modify",
+      "ja": "画像を変更",
+      "ctx": "editor bar: have the AI change the picture (not annotate)"
+    },
+    "editor.bar.edit_placeholder": {
+      "zh-Hans": "想怎么改…",
+      "en": "What should change…",
+      "ja": "どう変えますか…",
+      "ctx": "editor bar field in modify mode"
+    },
+    "editor.bar.follow_up_placeholder": {
+      "zh-Hans": "接着问…",
+      "en": "Ask more…",
+      "ja": "続けて質問…",
+      "ctx": "editor bar field while a result is open"
+    },
+    "editor.bar.label": {
+      "zh-Hans": "搜索与工具",
+      "en": "Search & Tools",
+      "ja": "検索とツール",
+      "ctx": "accessibility name of the editor bar"
+    },
+    "editor.bar.more": {
+      "zh-Hans": "更多工具",
+      "en": "More Tools",
+      "ja": "その他のツール",
+      "ctx": "editor bar ellipsis menu"
+    },
+    "editor.bar.placeholder": {
+      "zh-Hans": "问这张图…",
       "en": "Ask about this image…",
-      "ja": "この画像について質問…"
+      "ja": "この画像について質問…",
+      "ctx": "editor bar field"
     },
-    "editor.ai.send": {
+    "editor.bar.searching": {
+      "zh-Hans": "正在找",
+      "en": "Searching",
+      "ja": "検索中",
+      "ctx": "accessibility value of a tool while it runs"
+    },
+    "editor.bar.send": {
       "zh-Hans": "发送",
       "en": "Send",
       "ja": "送信",
-      "ctx": "S5 editor ask field send button"
+      "ctx": "editor bar send button"
     },
-    "editor.ai.translate": {
-      "zh-Hans": "翻译整图",
-      "en": "Translate Image",
-      "ja": "画像を翻訳",
-      "ctx": "S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode"
+    "editor.bar.visual_search": {
+      "zh-Hans": "识图",
+      "en": "Lens",
+      "ja": "画像検索",
+      "ctx": "editor bar: search by image"
     },
     "editor.close_body": {
       "zh-Hans": "选择「保存」会立即导出图片；选择「暂不保存」也会保留标注草稿，下次可从预览继续编辑。",
@@ -410,6 +447,12 @@
       "ja": "コピー",
       "ctx": "F22 bottom bar tooltip"
     },
+    "editor.copy_answer": {
+      "zh-Hans": "复制回答",
+      "en": "Copy Answer",
+      "ja": "回答をコピー",
+      "ctx": "result sheet copy button"
+    },
     "editor.crop_reset": {
       "zh-Hans": "取消裁剪",
       "en": "Clear Crop",
@@ -432,48 +475,6 @@
       "zh-Hans": "拖到聊天窗口或文件夹直接发送图片",
       "en": "Drag into a chat or folder to send the image",
       "ja": "チャットやフォルダにドラッグして画像を送信"
-    },
-    "editor.panel.collapse": {
-      "zh-Hans": "收起搜索面板",
-      "en": "Hide Search Panel",
-      "ja": "検索パネルを隠す",
-      "ctx": "Editor panel collapse tooltip"
-    },
-    "editor.panel.expand": {
-      "zh-Hans": "展开搜索与工具面板",
-      "en": "Show Search & Tools Panel",
-      "ja": "検索とツールパネルを表示"
-    },
-    "editor.panel.idle_caption": {
-      "zh-Hans": "点上方工具或直接输入问题，标注内容会一并发送；操作前不会上传图片。",
-      "en": "Pick a tool above or type a question. Your annotations are included, and nothing is uploaded until you act.",
-      "ja": "上のツールを選ぶか質問を入力すると、注釈も含めて送信されます。操作するまで画像はアップロードされません。"
-    },
-    "editor.panel.idle_title": {
-      "zh-Hans": "搜图、翻译或直接提问",
-      "en": "Search, translate, or ask",
-      "ja": "画像検索・翻訳・質問"
-    },
-    "editor.panel.start_visual_search": {
-      "zh-Hans": "开始识图",
-      "en": "Visual Search",
-      "ja": "画像検索を開始"
-    },
-    "editor.panel.title": {
-      "zh-Hans": "搜索与工具",
-      "en": "Search & Tools",
-      "ja": "検索とツール"
-    },
-    "editor.panel.toggle": {
-      "zh-Hans": "搜索与工具",
-      "en": "Search & Tools",
-      "ja": "検索とツール"
-    },
-    "editor.panel.visual_search": {
-      "zh-Hans": "识图",
-      "en": "Lens",
-      "ja": "画像検索",
-      "ctx": "Editor panel Lens chip"
     },
     "editor.pin": {
       "zh-Hans": "钉在屏幕上",
@@ -504,6 +505,18 @@
       "en": "Share…",
       "ja": "共有…",
       "ctx": "F22 bottom bar tooltip"
+    },
+    "editor.sheet.close": {
+      "zh-Hans": "收起",
+      "en": "Close",
+      "ja": "閉じる",
+      "ctx": "result sheet close button"
+    },
+    "editor.sheet.label": {
+      "zh-Hans": "结果",
+      "en": "Result",
+      "ja": "結果",
+      "ctx": "accessibility name of the result sheet"
     },
     "editor.stroke": {
       "zh-Hans": "粗细",
@@ -2105,9 +2118,9 @@
       "ja": "マイク"
     },
     "settings.perm.screen_detail": {
-      "zh-Hans": "用于圈选、截图和录屏，画面仅在需要时于本机读取，不会自动上传。",
-      "en": "Used for circling, screenshots, and recording. Captured locally only when you trigger it.",
-      "ja": "囲み検索・撮影・収録に使用します。必要なときだけローカルで読み取り、自動送信はしません。",
+      "zh-Hans": "用于圈选、截图和录屏，画面仅在需要时于本机读取，操作前不会上传图片。",
+      "en": "Used for circling, screenshots, and recording. Captured locally only when you trigger it, and no image is uploaded until you act.",
+      "ja": "囲み検索・撮影・収録に使用します。必要なときだけローカルで読み取り、操作するまで画像はアップロードされません。",
       "ctx": "screen recording permission description"
     },
     "settings.perm.screen_restart_hint": {
@@ -2382,18 +2395,6 @@
       "ja": "デスクトップ・書類・ダウンロードへ保存する場合、初回のみ許可が必要です。",
       "ctx": "TCC folder notice"
     },
-    "settings.shot.editor_panel_caption": {
-      "zh-Hans": "在标注编辑器右侧同步显示搜索与工具面板，可随时折叠。",
-      "en": "Shows search and tools next to the annotation canvas. You can collapse it anytime.",
-      "ja": "注釈エディタの右側に検索とツールを表示します。いつでも折りたためます。",
-      "ctx": "editor side panel caption"
-    },
-    "settings.shot.editor_panel_toggle": {
-      "zh-Hans": "打开编辑器时默认展开右侧面板",
-      "en": "Show Side Panel When Opening Editor",
-      "ja": "エディタ起動時にサイドパネルを開く",
-      "ctx": "editor side panel toggle"
-    },
     "settings.shot.format_caption": {
       "zh-Hans": "窗口截图固定保存为 PNG，以保留透明圆角。",
       "en": "Window captures always use PNG to keep transparent corners.",
@@ -2439,12 +2440,6 @@
       "en": "Save Screenshots Automatically",
       "ja": "スクリーンショットを自動保存",
       "ctx": "auto save toggle"
-    },
-    "settings.shot.section.editor": {
-      "zh-Hans": "标注编辑器",
-      "en": "Annotation Editor",
-      "ja": "注釈エディタ",
-      "ctx": "Settings editor section"
     },
     "settings.shot.section.output": {
       "zh-Hans": "保存与剪贴板",

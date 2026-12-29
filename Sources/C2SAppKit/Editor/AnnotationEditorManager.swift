@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import UniformTypeIdentifiers
 import C2SCore
@@ -20,10 +21,6 @@ final class AnnotationEditorManager: NSObject {
     private enum PreparedImageAction {
         case share(anchor: CGRect)
         case pin
-        case visualSearch
-        case tool(ToolDefinition)
-        case edit(String)
-        case ask(String)
     }
 
     /// item 直接存进 box:脏关窗的「保存」不得回查托盘——编辑期间项可能已被
@@ -32,14 +29,18 @@ final class AnnotationEditorManager: NSObject {
         let window: NSWindow
         let model: EditorModel
         let item: TrayShotItem
-        let searchSession: EditorSearchSession
+        let search: EditorSearchSession
+        let stage: EditorStageController
+        let answer: EditorAnswerView
+        var zoomWatch: AnyCancellable?
         var keyMonitor: Any?
-        init(window: NSWindow, model: EditorModel, item: TrayShotItem,
-             searchSession: EditorSearchSession) {
-            self.window = window
+        init(built: BuiltWindow, model: EditorModel, item: TrayShotItem) {
+            window = built.window
+            search = built.search
+            stage = built.stage
+            answer = built.answer
             self.model = model
             self.item = item
-            self.searchSession = searchSession
         }
     }
 
@@ -76,13 +77,12 @@ final class AnnotationEditorManager: NSObject {
         }
         tray?.pauseAutoDismiss(for: item.id) // 编辑中项不许被自动收起(spec S4)
 
-        let searchSession = EditorSearchSession(initiallyVisible: settings.editorShowSearchPanelByDefault)
-        searchSession.onVoiceSubmitted = { [weak self] spoken in
-            self?.sendAsk(itemID: item.id, text: spoken)
+        let built = makeWindow(for: model, item: item)
+        let window = built.window
+        let box = EditorWindowBox(built: built, model: model, item: item)
+        box.zoomWatch = model.$zoomPercent.dropFirst().sink { [weak box] percent in
+            box?.stage.zoom = percent.map { $0 / 100 }
         }
-        let window = makeWindow(for: model, item: item, searchSession: searchSession)
-        let box = EditorWindowBox(window: window, model: model, item: item,
-                                  searchSession: searchSession)
         windows[item.id] = box
         installKeyMonitor(box: box)
         window.makeKeyAndOrderFront(nil)
@@ -91,7 +91,9 @@ final class AnnotationEditorManager: NSObject {
 
     private func close(itemID: UUID) {
         guard let box = windows[itemID] else { return }
-        box.searchSession.cancel()
+        box.search.tearDown()
+        box.stage.invalidate()
+        box.zoomWatch = nil
         imageTasks.removeValue(forKey: itemID)?.cancel()
         preparedImageActions[itemID] = nil
         // 纯值状态回写托盘项;EditorModel(连同 5K 位图)随 box 释放
@@ -110,32 +112,58 @@ final class AnnotationEditorManager: NSObject {
         return CGImageSourceCreateImageAtIndex(src, 0, nil)
     }
 
-    private func makeWindow(for model: EditorModel, item: TrayShotItem,
-                            searchSession: EditorSearchSession) -> NSWindow {
+    struct BuiltWindow {
+        let window: NSWindow
+        let stage: EditorStageController
+        let search: EditorSearchSession
+        let answer: EditorAnswerView
+    }
+
+    private func makeWindow(for model: EditorModel, item: TrayShotItem) -> BuiltWindow {
+        let built = Self.build(model: model, settings: settings) { search, viewport, tint in
+            EditorRootView(
+                model: model,
+                searchSession: search,
+                tools: settings.tools,
+                viewport: viewport,
+                tint: tint,
+                reduceEffects: settings.reduceEffects,
+                onDone: { [weak self] in self?.finishDone(itemID: item.id) },
+                onSaveAs: { [weak self] in self?.saveAs(itemID: item.id) },
+                onCopy: { [weak self] in self?.copyFlattened(itemID: item.id) },
+                onShare: { [weak self] anchor in self?.share(itemID: item.id, anchor: anchor) },
+                provideDragFileURL: { [weak self] in self?.dragFileURL(itemID: item.id) },
+                onPin: { [weak self] in self?.pinCurrent(itemID: item.id) })
+        }
+        built.search.targetLanguage = { [weak self] in self?.currentTranslationTargetName() ?? "" }
+        built.window.title = model.displayName
+        built.window.delegate = self
+        return built
+    }
+
+    /// 窗口 + 舞台 + 搜索,接好线。
+    static func build(model: EditorModel, settings: SettingsStore,
+                      root: (EditorSearchSession, EditorViewport, EditorTint) -> EditorRootView) -> BuiltWindow {
         let viewport = EditorViewport()
-        let root = EditorRootView(
-            model: model,
-            searchSession: searchSession,
-            tools: settings.tools,
-            viewport: viewport,
-            reduceEffects: settings.reduceEffects,
-            onDone: { [weak self] in self?.finishDone(itemID: item.id) },
-            onSaveAs: { [weak self] in self?.saveAs(itemID: item.id) },
-            onCopy: { [weak self] in self?.copyFlattened(itemID: item.id) },
-            onShare: { [weak self] anchor in self?.share(itemID: item.id, anchor: anchor) },
-            provideDragFileURL: { [weak self] in self?.dragFileURL(itemID: item.id) },
-            onPin: { [weak self] in self?.pinCurrent(itemID: item.id) },
-            onSearchImage: { [weak self] in self?.sendVisualSearch(itemID: item.id) },
-            onRunImageTool: { [weak self] tool in self?.sendImageTool(itemID: item.id, tool: tool) },
-            onEditImage: { [weak self] text in self?.sendImageEdit(itemID: item.id, instruction: text) },
-            onAsk: { [weak self] text in self?.sendAsk(itemID: item.id, text: text) },
-            onVoiceInput: { [weak self] in self?.startVoiceInput(itemID: item.id) })
-        let sheet = NSHostingView(rootView: Color.clear)
-        let (window, stage) = Self.makeStageWindow(canvas: root, sheet: sheet, viewport: viewport, model: model)
+        let tint = EditorTint(picture: model.source)
+        let search = EditorSearchSession(model: model)
+        let sheet = EditorSheetContentView(session: search, tint: tint)
+        let (window, stage) = makeStageWindow(canvas: root(search, viewport, tint), sheet: sheet,
+                                              viewport: viewport, model: model)
         stage.reduceEffects = settings.reduceEffects
-        window.title = model.displayName
-        window.delegate = self
-        return window
+        stage.view.backdropColor = tint.canvasColor
+        sheet.stage = stage
+        search.attach(host: stage.view, pageHolder: sheet.pageHolder)
+        search.pageSize = { [weak stage] in
+            CGSize(width: EditorStage.sheetWidth,
+                   height: (stage?.pageHeight ?? HiddenWebContainer.pageSize.height) - EditorSheetContentView.stripHeight)
+        }
+        search.editModel = { [weak tools = settings.tools] in
+            tools?.tool(id: ToolDefinition.builtInImageEditID)?.model ?? .default
+        }
+        search.onRender = { [weak sheet] fresh in sheet?.render(fresh: fresh) }
+        search.onClose = { [weak stage] in stage?.hide() }
+        return BuiltWindow(window: window, stage: stage, search: search, answer: sheet.answerView)
     }
 
     /// 窗口 + 舞台(窗口、画布、结果面板同一条弹簧)。
@@ -189,15 +217,26 @@ final class AnnotationEditorManager: NSObject {
                 // 标注、⌘Z 撤的是画布而不是刚打的字。只在框里确有内容时放行——
                 // SwiftUI 会让首个输入框自动聚焦,空框也放行的话,开窗直接 ⌘C
                 // 会落进空输入框、图没复制上(同 c32b981 覆盖层 ⌘C 的教训)
-                // 右侧停靠 WebView 聚焦时放行 ⌘C（让用户复制 AI 回答或搜索结果里的文字）
+                // 正文里选中了字 → 拷那几个字;焦点在正文里没选 → 拷整段回答
+                if flags == [.command], key == "c", box.window.firstResponder === box.answer.textView, box.search.isOpen {
+                    if let selected = box.answer.textView.selectedText {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(selected, forType: .string)
+                        consume = true
+                        return
+                    }
+                    if box.search.copyAnswer() { consume = true; return }
+                }
+                // 面板里的网页聚焦时放行 ⌘C（让用户复制搜索结果里的文字）
                 if flags == [.command], key == "c",
                    OverlayWindowController.responderIsInWebView(box.window.firstResponder) {
                     return
                 }
-                if let field = box.window.firstResponder as? NSTextView {
+                if let field = box.window.firstResponder as? NSTextView, field !== box.answer.textView {
+                    if field.hasMarkedText() { return } // 输入法还在选字:Esc / 退格归它
                     let isCopy = flags == [.command] && key == "c"
                     let isTextEdit = (key == "z" && flags.contains(.command))
-                        || (flags.isEmpty && [51, 117, 53].contains(event.keyCode))
+                        || (flags.isEmpty && [51, 117].contains(event.keyCode))
                     if (isCopy && field.selectedRange().length > 0)
                         || (isTextEdit && !field.string.isEmpty) {
                         return
@@ -234,10 +273,12 @@ final class AnnotationEditorManager: NSObject {
                         model.removeSelected()
                         consume = true
                     }
-                case ([], _, 53): // Esc:取消选中(不关窗,防误触丢工作)
+                case ([], _, 53): // Esc:取消选中 → 退出改图 / 取消搜索 / 收起面板(不关窗,防误触丢工作)
                     if model.selectedID != nil {
                         model.selectedID = nil
                         consume = true
+                    } else {
+                        consume = box.search.escape()
                     }
                 default:
                     break
@@ -446,46 +487,14 @@ final class AnnotationEditorManager: NSObject {
         prepareFlattenedImage(itemID: itemID, action: .share(anchor: anchor))
     }
 
-    // MARK: F23 钉图 / S5 AI chips(发出去的都是「含标注压平的当前画布」)
+    // MARK: F23 钉图
 
     private func pinCurrent(itemID: UUID) {
         prepareFlattenedImage(itemID: itemID, action: .pin)
     }
 
-    /// 纯 Lens 识图（压平当前含标注画布）。
-    private func sendVisualSearch(itemID: UUID) {
-        prepareFlattenedImage(itemID: itemID, action: .visualSearch)
-    }
-
-    /// 统一图片工具（翻译 / 可视化 / 自定义图片 Prompt）：压平画布发往右侧搜索/AI 面板。
-    private func sendImageTool(itemID: UUID, tool: ToolDefinition) {
-        guard let box = windows[itemID] else { return }
-        if box.searchSession.activeToolID == tool.id {
-            box.searchSession.returnToBaseLens()
-            return
-        }
-        prepareFlattenedImage(itemID: itemID, action: .tool(tool))
-    }
-
-    /// Nano Banana 图片编辑指令。
-    private func sendImageEdit(itemID: UUID, instruction: String) {
-        prepareFlattenedImage(itemID: itemID, action: .edit(instruction))
-    }
-
-    /// 提问:整图 + 问题(每次发送 = 新会话重传当前压平画布,统一走 AI Mode)。
-    private func sendAsk(itemID: UUID, text: String) {
-        prepareFlattenedImage(itemID: itemID, action: .ask(text))
-    }
-
-    /// 语音提问：展开右侧面板并交由 AI Mode 内置语音入口接管（提交后自动附带当前画布提问）。
-    private func startVoiceInput(itemID: UUID) {
-        guard let box = windows[itemID] else { return }
-        ensureSearchPanelVisible(box: box)
-        box.searchSession.toggleVoiceInput()
-    }
-
-    /// 分享、钉图与 AI 都只需要一张压平图。统一后台渲染，避免每个入口各自在
-    /// MainActor 上处理全分辨率画布。
+    /// 分享、钉图都只需要一张压平图。统一后台渲染，避免每个入口各自在
+    /// MainActor 上处理全分辨率画布。(搜索自己压平,见 `EditorSearchSession.upload`。)
     private func prepareFlattenedImage(itemID: UUID, action: PreparedImageAction) {
         guard let box = windows[itemID], imageTasks[itemID] == nil else { return }
         box.model.commitTextEditing()
@@ -524,41 +533,8 @@ final class AnnotationEditorManager: NSObject {
         case .pin:
             pinManager.pin(image: image, pointSize: pointSize,
                            origin: box.item.originGlobal, item: box.item)
-        case .visualSearch:
-            ensureSearchPanelVisible(box: box)
-            box.searchSession.sendImageSearch(image: image)
-        case .tool(let tool):
-            ensureSearchPanelVisible(box: box)
-            let targetName = currentTranslationTargetName()
-            let prompt = tool.renderPrompt(selection: "", targetLanguage: targetName)
-            let chip: QueryModeChip
-            switch tool.id {
-            case ToolDefinition.builtInImageTranslateID:
-                chip = QueryModeChip(mode: .translate, icon: tool.icon,
-                                     label: L10n.f("chip.translate", "翻译 · %@", targetName))
-            case ToolDefinition.builtInImageVisualizeID:
-                chip = QueryModeChip(mode: .visualize, icon: tool.icon, label: tool.name)
-            default:
-                chip = QueryModeChip(mode: .custom(tool.id), icon: tool.icon, label: tool.name)
-            }
-            box.searchSession.sendPrompt(image: image, query: prompt, pillText: nil,
-                                         chip: chip, aiMode: true, toolID: tool.id)
-        case .edit(let instruction):
-            ensureSearchPanelVisible(box: box)
-            let prompt = L10n.f("prompt.edit_image",
-                                "请用 nano banana 编辑这张图片,直接生成编辑后的图片。编辑要求:%@", instruction)
-            box.searchSession.sendPrompt(image: image, query: prompt, pillText: instruction,
-                                         chip: QueryModeChip(mode: .editImage, icon: "wand.and.stars",
-                                                             label: L10n.t("chip.edit", "编辑 · Nano Banana")),
-                                         aiMode: true, toolID: ToolDefinition.builtInImageEditID)
-        case .ask(let text):
-            ensureSearchPanelVisible(box: box)
-            box.searchSession.sendPrompt(image: image, query: text, pillText: text,
-                                         chip: nil, aiMode: true, toolID: nil)
         }
     }
-
-    private func ensureSearchPanelVisible(box: EditorWindowBox) {}
 
     /// F10 语言 UX 同源:目标 = 设置持久值 ∨ 划词首选目标语言。
     private func currentTranslationTargetName() -> String {

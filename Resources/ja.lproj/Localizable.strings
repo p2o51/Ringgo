@@ -115,13 +115,26 @@
 "detail.close" = "詳細を閉じる";
 /* a11y label for detail panel browser forward button (›) */
 "detail.forward" = "進む";
-/* S5 editor ask field accessibility label */
-"editor.ai.ask" = "質問";
-"editor.ai.placeholder" = "この画像について質問…";
-/* S5 editor ask field send button */
-"editor.ai.send" = "送信";
-/* S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode */
-"editor.ai.translate" = "画像を翻訳";
+/* small line under an answer that stopped midway */
+"editor.answer.incomplete" = "Google の回答が途中で止まったため、不完全な可能性があります。";
+/* editor bar: have the AI change the picture (not annotate) */
+"editor.bar.edit_image" = "画像を変更";
+/* editor bar field in modify mode */
+"editor.bar.edit_placeholder" = "どう変えますか…";
+/* editor bar field while a result is open */
+"editor.bar.follow_up_placeholder" = "続けて質問…";
+/* accessibility name of the editor bar */
+"editor.bar.label" = "検索とツール";
+/* editor bar ellipsis menu */
+"editor.bar.more" = "その他のツール";
+/* editor bar field */
+"editor.bar.placeholder" = "この画像について質問…";
+/* accessibility value of a tool while it runs */
+"editor.bar.searching" = "検索中";
+/* editor bar send button */
+"editor.bar.send" = "送信";
+/* editor bar: search by image */
+"editor.bar.visual_search" = "画像検索";
 "editor.close_body" = "「保存」で画像を書き出します。「保存しない」を選んでも下書きは残り、プレビューから編集を再開できます。";
 "editor.close_discard" = "保存しない";
 /* F22 dirty-close alert button */
@@ -129,6 +142,8 @@
 "editor.close_title" = "注釈を保存しますか？";
 /* F22 bottom bar tooltip */
 "editor.copy" = "コピー";
+/* result sheet copy button */
+"editor.copy_answer" = "回答をコピー";
 /* F22 bottom bar button when cropRect set */
 "editor.crop_reset" = "切り取りを解除";
 /* F22 toolbar primary button: flatten+persist+close (spec S4) */
@@ -136,16 +151,6 @@
 /* F22 floating drag-out handle (grip icon drawn separately) */
 "editor.drag_me" = "ドラッグ";
 "editor.drag_me_help" = "チャットやフォルダにドラッグして画像を送信";
-/* Editor panel collapse tooltip */
-"editor.panel.collapse" = "検索パネルを隠す";
-"editor.panel.expand" = "検索とツールパネルを表示";
-"editor.panel.idle_caption" = "上のツールを選ぶか質問を入力すると、注釈も含めて送信されます。操作するまで画像はアップロードされません。";
-"editor.panel.idle_title" = "画像検索・翻訳・質問";
-"editor.panel.start_visual_search" = "画像検索を開始";
-"editor.panel.title" = "検索とツール";
-"editor.panel.toggle" = "検索とツール";
-/* Editor panel Lens chip */
-"editor.panel.visual_search" = "画像検索";
 /* F23 editor bottom bar tooltip */
 "editor.pin" = "画面にピン留め";
 /* F22 toolbar redo button */
@@ -156,6 +161,10 @@
 "editor.save_as_help" = "別名で保存… (⌘⇧E)";
 /* F22 bottom bar tooltip */
 "editor.share" = "共有…";
+/* result sheet close button */
+"editor.sheet.close" = "閉じる";
+/* accessibility name of the result sheet */
+"editor.sheet.label" = "結果";
 /* F22 stroke width picker tooltip */
 "editor.stroke" = "太さ";
 /* F22 toolbar style button (opens palette popover) */
@@ -676,7 +685,7 @@
 "settings.perm.mic_detail" = "画面収録であなたの声を録音するために使用します。マイクをオンにしたときだけ有効になります。";
 "settings.perm.mic_title" = "マイク";
 /* screen recording permission description */
-"settings.perm.screen_detail" = "囲み検索・撮影・収録に使用します。必要なときだけローカルで読み取り、自動送信はしません。";
+"settings.perm.screen_detail" = "囲み検索・撮影・収録に使用します。必要なときだけローカルで読み取り、操作するまで画像はアップロードされません。";
 /* hint row */
 "settings.perm.screen_restart_hint" = "許可した後、有効にするには Ringgo を再起動してください。";
 /* section header */
@@ -765,10 +774,6 @@
 "settings.shot.dir_reset" = "デフォルトに戻す";
 /* TCC folder notice */
 "settings.shot.dir_tcc_caption" = "デスクトップ・書類・ダウンロードへ保存する場合、初回のみ許可が必要です。";
-/* editor side panel caption */
-"settings.shot.editor_panel_caption" = "注釈エディタの右側に検索とツールを表示します。いつでも折りたためます。";
-/* editor side panel toggle */
-"settings.shot.editor_panel_toggle" = "エディタ起動時にサイドパネルを開く";
 /* shot format caption */
 "settings.shot.format_caption" = "ウインドウ撮影は透過角丸を保つため常に PNG で保存されます。";
 /* picker label */
@@ -783,8 +788,6 @@
 "settings.shot.hotkey_reset" = "⌘⇧X に戻す";
 /* auto save toggle */
 "settings.shot.save_toggle" = "スクリーンショットを自動保存";
-/* Settings editor section */
-"settings.shot.section.editor" = "注釈エディタ";
 /* Screenshot settings section */
 "settings.shot.section.output" = "保存とクリップボード";
 /* Screenshot tray section */

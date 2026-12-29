@@ -115,13 +115,26 @@
 "detail.close" = "Close details";
 /* a11y label for detail panel browser forward button (›) */
 "detail.forward" = "Forward";
-/* S5 editor ask field accessibility label */
-"editor.ai.ask" = "Ask";
-"editor.ai.placeholder" = "Ask about this image…";
-/* S5 editor ask field send button */
-"editor.ai.send" = "Send";
-/* S5 editor AI chip: one-shot whole-canvas translate via Lens+AI Mode */
-"editor.ai.translate" = "Translate Image";
+/* small line under an answer that stopped midway */
+"editor.answer.incomplete" = "Google stopped partway, so this may be incomplete.";
+/* editor bar: have the AI change the picture (not annotate) */
+"editor.bar.edit_image" = "Modify";
+/* editor bar field in modify mode */
+"editor.bar.edit_placeholder" = "What should change…";
+/* editor bar field while a result is open */
+"editor.bar.follow_up_placeholder" = "Ask more…";
+/* accessibility name of the editor bar */
+"editor.bar.label" = "Search & Tools";
+/* editor bar ellipsis menu */
+"editor.bar.more" = "More Tools";
+/* editor bar field */
+"editor.bar.placeholder" = "Ask about this image…";
+/* accessibility value of a tool while it runs */
+"editor.bar.searching" = "Searching";
+/* editor bar send button */
+"editor.bar.send" = "Send";
+/* editor bar: search by image */
+"editor.bar.visual_search" = "Lens";
 "editor.close_body" = "Save exports the image now. Don't Save keeps your draft annotations so you can continue later.";
 "editor.close_discard" = "Don't Save";
 /* F22 dirty-close alert button */
@@ -129,6 +142,8 @@
 "editor.close_title" = "Save your annotations?";
 /* F22 bottom bar tooltip */
 "editor.copy" = "Copy";
+/* result sheet copy button */
+"editor.copy_answer" = "Copy Answer";
 /* F22 bottom bar button when cropRect set */
 "editor.crop_reset" = "Clear Crop";
 /* F22 toolbar primary button: flatten+persist+close (spec S4) */
@@ -136,16 +151,6 @@
 /* F22 floating drag-out handle (grip icon drawn separately) */
 "editor.drag_me" = "Drag Me";
 "editor.drag_me_help" = "Drag into a chat or folder to send the image";
-/* Editor panel collapse tooltip */
-"editor.panel.collapse" = "Hide Search Panel";
-"editor.panel.expand" = "Show Search & Tools Panel";
-"editor.panel.idle_caption" = "Pick a tool above or type a question. Your annotations are included, and nothing is uploaded until you act.";
-"editor.panel.idle_title" = "Search, translate, or ask";
-"editor.panel.start_visual_search" = "Visual Search";
-"editor.panel.title" = "Search & Tools";
-"editor.panel.toggle" = "Search & Tools";
-/* Editor panel Lens chip */
-"editor.panel.visual_search" = "Lens";
 /* F23 editor bottom bar tooltip */
 "editor.pin" = "Pin to Screen";
 /* F22 toolbar redo button */
@@ -156,6 +161,10 @@
 "editor.save_as_help" = "Save As… (⌘⇧E)";
 /* F22 bottom bar tooltip */
 "editor.share" = "Share…";
+/* result sheet close button */
+"editor.sheet.close" = "Close";
+/* accessibility name of the result sheet */
+"editor.sheet.label" = "Result";
 /* F22 stroke width picker tooltip */
 "editor.stroke" = "Thickness";
 /* F22 toolbar style button (opens palette popover) */
@@ -676,7 +685,7 @@
 "settings.perm.mic_detail" = "Used to record your voice during screen recordings. Only active when you turn on the mic.";
 "settings.perm.mic_title" = "Microphone";
 /* screen recording permission description */
-"settings.perm.screen_detail" = "Used for circling, screenshots, and recording. Captured locally only when you trigger it.";
+"settings.perm.screen_detail" = "Used for circling, screenshots, and recording. Captured locally only when you trigger it, and no image is uploaded until you act.";
 /* hint row */
 "settings.perm.screen_restart_hint" = "After allowing, restart Ringgo for it to take effect.";
 /* section header */
@@ -765,10 +774,6 @@
 "settings.shot.dir_reset" = "Use Default";
 /* TCC folder notice */
 "settings.shot.dir_tcc_caption" = "macOS will ask for permission the first time you save to Desktop, Documents, or Downloads.";
-/* editor side panel caption */
-"settings.shot.editor_panel_caption" = "Shows search and tools next to the annotation canvas. You can collapse it anytime.";
-/* editor side panel toggle */
-"settings.shot.editor_panel_toggle" = "Show Side Panel When Opening Editor";
 /* shot format caption */
 "settings.shot.format_caption" = "Window captures always use PNG to keep transparent corners.";
 /* picker label */
@@ -783,8 +788,6 @@
 "settings.shot.hotkey_reset" = "Reset to ⌘⇧X";
 /* auto save toggle */
 "settings.shot.save_toggle" = "Save Screenshots Automatically";
-/* Settings editor section */
-"settings.shot.section.editor" = "Annotation Editor";
 /* Screenshot settings section */
 "settings.shot.section.output" = "Saving & Clipboard";
 /* Screenshot tray section */

@@ -6,12 +6,14 @@ import C2SCore
 /// - 原生统一工具栏(NSHostingView 场景桥接 .toolbars):红绿灯与工具同一行,
 ///   去掉旧版「空标题栏 + 工具行 + AI 行」三层叠;macOS 26 自动得到 Liquid Glass。
 /// - 颜色/粗细收进一个样式钮(弹出面板),工具栏在窄窗口下也不溢出。
-/// - 画布底部两组悬浮玻璃控件:缩放 · 导出(拖出/分享/钉图/复制)；搜索/AI 统一停靠右侧面板（可折叠）。
+/// - 画布底部三组悬浮玻璃控件:缩放 · 搜索与工具(`EditorSearchBar`) · 导出(拖出/分享/钉图/复制);
+///   搜索的结果从图后面出来(`EditorStageController`)。
 struct EditorRootView: View {
     @ObservedObject var model: EditorModel
-    @ObservedObject var searchSession: EditorSearchSession
-    @ObservedObject var tools: ToolsStore
+    let searchSession: EditorSearchSession
+    let tools: ToolsStore
     let viewport: EditorViewport
+    let tint: EditorTint
     let reduceEffects: Bool
     var onDone: () -> Void = {}
     var onSaveAs: () -> Void = {}
@@ -21,12 +23,6 @@ struct EditorRootView: View {
     var provideDragFileURL: () -> URL? = { nil }
     /// F23 钉图:当前画布(含未 Done 标注)钉成置顶浮窗。
     var onPin: () -> Void = {}
-    /// 右侧面板：纯 Lens 识图 / 运行图片工具 / Nano Banana 编辑 / 提问。
-    var onSearchImage: () -> Void = {}
-    var onRunImageTool: (ToolDefinition) -> Void = { _ in }
-    var onEditImage: (String) -> Void = { _ in }
-    var onAsk: (String) -> Void = { _ in }
-    var onVoiceInput: () -> Void = {}
 
     @State private var stylePopoverShown = false
     @State private var copyConfirmed = false
@@ -98,10 +94,11 @@ struct EditorRootView: View {
                 if model.isExporting {
                     ProgressView().controlSize(.small)
                 } else {
-                    Text(L10n.t("editor.done", "完成"))
+                    Text(L10n.t("editor.done", "完成")).foregroundStyle(tint.onAccent)
                 }
             }
             .buttonStyle(.borderedProminent)
+            .tint(tint.accent)
             .keyboardShortcut(.defaultAction)
         }
     }
@@ -129,8 +126,8 @@ struct EditorRootView: View {
                 // 工具条要的是图形,固定取拉丁变体
                 .environment(\.locale, Locale(identifier: "en_US"))
                 .frame(width: 30, height: 24)
-                .foregroundStyle(active ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
-                .background(active ? Color.accentColor.opacity(0.18) : .clear,
+                .foregroundStyle(active ? AnyShapeStyle(tint.accent) : AnyShapeStyle(.primary))
+                .background(active ? tint.accent.opacity(0.18) : .clear,
                             in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
@@ -239,6 +236,7 @@ struct EditorRootView: View {
             .allowsHitTesting(false))
         .shadow(color: .black.opacity(0.10), radius: 1.5, y: 1)
         .shadow(color: .black.opacity(0.16), radius: 18, y: 8)
+        .background(EditorSearchHalo(session: searchSession, tint: tint, reduceEffects: reduceEffects))
         .padding(Self.canvasInsets)
         .contentShape(Rectangle())
         .gesture(canvasGesture)
@@ -502,21 +500,32 @@ struct EditorRootView: View {
                width: abs(a.x - b.x), height: abs(a.y - b.y))
     }
 
-    // MARK: - 底部悬浮控件(缩放 · 导出；搜索/AI 已合并至右侧面板)
+    // MARK: - 底部悬浮控件(缩放 · 搜索与工具 · 导出)
 
     private var floatingControls: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            zoomCapsule
-            if model.document.cropRect != nil {
-                Button(L10n.t("editor.crop_reset", "取消裁剪")) { model.setCrop(nil) }
-                    .buttonStyle(EditorCapsuleButtonStyle())
+        GeometryReader { geo in
+            EditorFloatingLayout {
+                zoomCapsule
+                EditorSearchBar(session: searchSession, tools: tools, tint: tint,
+                                width: EditorFloatingLayout.barWidth(in: geo.size.width, zoom: Self.zoomWidth,
+                                                                     export: Self.exportWidth),
+                                windowWidth: geo.size.width, reduceEffects: reduceEffects)
+                exportCapsule
+                if model.document.cropRect != nil {
+                    Button(L10n.t("editor.crop_reset", "取消裁剪")) { model.setCrop(nil) }
+                        .buttonStyle(EditorCapsuleButtonStyle())
+                }
             }
-            Spacer(minLength: 0)
-            exportCapsule
         }
-        .padding(.horizontal, 14)
-        .padding(.bottom, 14)
     }
+
+    /// 两边胶囊的宽(内容固定;「拖我」随语言变)。
+    private static let zoomWidth: CGFloat = 28 * 2 + 46 + 6
+    private static let exportWidth: CGFloat = {
+        let drag = (L10n.t("editor.drag_me", "拖我") as NSString)
+            .size(withAttributes: [.font: NSFont.systemFont(ofSize: 11.5, weight: .medium)]).width
+        return ceil(drag) + 12 + 5 + 20 + 6.5 + 28 * 3 + 2 * 4 + 6
+    }()
 
     private var zoomCapsule: some View {
         HStack(spacing: 0) {
@@ -699,15 +708,6 @@ private struct EditorIconButton: View {
     }
 }
 
-private struct EditorPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.9 : 1)
-            .opacity(configuration.isPressed ? 0.75 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
 /// 独立小胶囊按钮(「取消裁剪」这类临时出现的动作)。
 private struct EditorCapsuleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -734,17 +734,16 @@ private struct LegacyToolbarGroupBackground: ViewModifier {
     }
 }
 
-private extension View {
-    /// 画布上的悬浮玻璃胶囊:macOS 26+ Liquid Glass,旧系统薄材质 + hairline + 软投影。
-    @ViewBuilder
-    func editorFloatingGlass() -> some View {
-        if #available(macOS 26.0, *) {
-            glassEffect(.regular, in: Capsule())
-        } else {
-            background(.regularMaterial, in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5))
-                .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
-        }
+/// 只有这一小块跟着「正在找」重画。
+private struct EditorSearchHalo: View {
+    @ObservedObject var session: EditorSearchSession
+    let tint: EditorTint
+    let reduceEffects: Bool
+
+    var body: some View {
+        EditorHalo(isOn: session.isBusy, tint: tint, reduceEffects: reduceEffects)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

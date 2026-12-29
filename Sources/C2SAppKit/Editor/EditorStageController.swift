@@ -142,7 +142,7 @@ final class EditorStageController: NSObject {
                           chrome: chrome, picture: pictureSize, zoom: zoom, canGrow: canGrow)
     }
 
-    private var motionReduced: Bool {
+    var reducesMotion: Bool {
         reduceEffects || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
@@ -195,7 +195,7 @@ final class EditorStageController: NSObject {
         let windowMoves = layout.window != window.frame
         if !animated {
             settle(windowMoves: windowMoves)
-        } else if motionReduced {
+        } else if reducesMotion {
             // 位置一步到位,只留面板的淡入淡出
             let fade = reveal.value
             settle(windowMoves: windowMoves, keepReveal: true)
