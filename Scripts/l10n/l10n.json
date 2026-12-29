@@ -369,13 +369,13 @@
     "editor.bar.edit_image": {
       "zh-Hans": "改图",
       "en": "Modify",
-      "ja": "画像を変更",
+      "ja": "画像を編集",
       "ctx": "editor bar: have the AI change the picture (not annotate)"
     },
     "editor.bar.edit_placeholder": {
       "zh-Hans": "想怎么改…",
-      "en": "What should change…",
-      "ja": "どう変えますか…",
+      "en": "Describe changes…",
+      "ja": "変更内容を入力…",
       "ctx": "editor bar field in modify mode"
     },
     "editor.bar.follow_up_placeholder": {
@@ -398,14 +398,14 @@
     },
     "editor.bar.placeholder": {
       "zh-Hans": "问这张图…",
-      "en": "Ask about it…",
+      "en": "Ask about this…",
       "ja": "この画像について質問…",
       "ctx": "editor bar field"
     },
     "editor.bar.searching": {
-      "zh-Hans": "正在找",
-      "en": "Searching",
-      "ja": "検索中",
+      "zh-Hans": "正在处理",
+      "en": "Working",
+      "ja": "処理中",
       "ctx": "accessibility value of a tool while it runs"
     },
     "editor.bar.send": {

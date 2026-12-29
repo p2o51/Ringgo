@@ -273,7 +273,7 @@ private struct EditorBarWord: View {
         .help(showsTitle ? "" : item.title)
         .accessibilityLabel(item.title)
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        .accessibilityValue(isBusy ? L10n.t("editor.bar.searching", "正在找") : "")
+        .accessibilityValue(isBusy ? L10n.t("editor.bar.searching", "正在处理") : "")
     }
 }
 

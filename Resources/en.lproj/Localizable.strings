@@ -120,7 +120,7 @@
 /* editor bar: have the AI change the picture (not annotate) */
 "editor.bar.edit_image" = "Modify";
 /* editor bar field in modify mode */
-"editor.bar.edit_placeholder" = "What should change…";
+"editor.bar.edit_placeholder" = "Describe changes…";
 /* editor bar field while a result is open */
 "editor.bar.follow_up_placeholder" = "Ask more…";
 /* accessibility name of the editor bar */
@@ -128,9 +128,9 @@
 /* editor bar ellipsis menu */
 "editor.bar.more" = "More Tools";
 /* editor bar field */
-"editor.bar.placeholder" = "Ask about it…";
+"editor.bar.placeholder" = "Ask about this…";
 /* accessibility value of a tool while it runs */
-"editor.bar.searching" = "Searching";
+"editor.bar.searching" = "Working";
 /* editor bar send button */
 "editor.bar.send" = "Send";
 /* editor bar: search by image */

@@ -118,9 +118,9 @@
 /* small line under an answer that stopped midway */
 "editor.answer.incomplete" = "Google の回答が途中で止まったため、不完全な可能性があります。";
 /* editor bar: have the AI change the picture (not annotate) */
-"editor.bar.edit_image" = "画像を変更";
+"editor.bar.edit_image" = "画像を編集";
 /* editor bar field in modify mode */
-"editor.bar.edit_placeholder" = "どう変えますか…";
+"editor.bar.edit_placeholder" = "変更内容を入力…";
 /* editor bar field while a result is open */
 "editor.bar.follow_up_placeholder" = "続けて質問…";
 /* accessibility name of the editor bar */
@@ -130,7 +130,7 @@
 /* editor bar field */
 "editor.bar.placeholder" = "この画像について質問…";
 /* accessibility value of a tool while it runs */
-"editor.bar.searching" = "検索中";
+"editor.bar.searching" = "処理中";
 /* editor bar send button */
 "editor.bar.send" = "送信";
 /* editor bar: search by image */

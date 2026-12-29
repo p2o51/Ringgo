@@ -130,7 +130,7 @@
 /* editor bar field */
 "editor.bar.placeholder" = "问这张图…";
 /* accessibility value of a tool while it runs */
-"editor.bar.searching" = "正在找";
+"editor.bar.searching" = "正在处理";
 /* editor bar send button */
 "editor.bar.send" = "发送";
 /* editor bar: search by image */
