@@ -1920,7 +1920,7 @@
     },
     "selection_ask.placeholder_image": {
       "zh-Hans": "对这张图提问…",
-      "en": "Ask about it…",
+      "en": "Ask about this image…",
       "ja": "この画像について質問…",
       "ctx": "contextual AI Mode ask bar placeholder for image selection"
     },
