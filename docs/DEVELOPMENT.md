@@ -31,7 +31,7 @@
 - **结果(v3,2026-07-03)**:**手机比例(390pt,≈9:19.5)独立悬浮面板**,默认停靠右侧、抓手可拖动、× 关闭;WKWebView + 骨架/错误态。不是锚定 popover;底部上滑面板因全宽利用率低被否。
 - **图搜(v2,2026-07-02 实测改版)**:结果页与**上传会话绑定**(跨会话="Image not found"),且风控网络下匿名客户端一律 403 → **上传搬进面板 WKWebView**:自动提交 multipart 表单做顶层 POST 导航(免 CORS),WebView 跟随 303 落结果页;dataStore 持久化,403 → 错误卡「重试 / 登录 Google」。URLSession 直传+拦 302 方案废弃。
 - **物体吸附**:`VNGenerateForegroundInstanceMask`/显著性/矩形检测,轻点吸附到含点最小框。
-- **翻译**:选区/图片走 Google AI Mode;整屏走 Apple Translation 框架(本地免 Key)。
+- **翻译**:选区/图片走 Google AI Mode;整屏走 Apple Translation 框架(本地免 Key)。划词(⌥S)用设置里选的翻译服务,默认 Google AI 模式(网页不显示,只取译文)。
 - **动画**:四点渐变(AE 4-color)+ 涟漪已落地,取代原项目 8 光斑公转。
 
 ---
